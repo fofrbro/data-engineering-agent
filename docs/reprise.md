@@ -8,3 +8,6 @@ Spécifier une intégration OneLake/Fabric progressive : accès en lecture seule
 
 ## Équipe
 Lire AGENTS.md et les définitions .codex/agents/. Vérifier leur découverte dans une session Codex compatible avant de considérer l'équipe opérationnelle. Les sous-agents héritent des permissions du parent ; une revue indépendante nécessite une session isolée en lecture seule.
+
+## Vérification de l’initialisation
+La configuration a été validée sur Codex CLI `0.172.0-alpha.2`. Les sept profils apparaissent dans l’outil de délégation du CLI quand la configuration du projet est chargée. Deux sous-agents Cloud ont été mobilisés et la suite locale a réussi avec 486 tests sous Python 3.14.10. Voir le [rapport d’initialisation](rapport-initialisation.md) pour les limites de la vérification.
