@@ -9,3 +9,7 @@ Contrôle strict de la configuration sur Codex CLI `0.172.0-alpha.2` et découve
 ## 2026-12-10 — DE-01
 
 Spécification des interfaces OneLake et Fabric, des permissions, de la simulation, des contrôles de publication et de la reprise après interruption. Quatre sous-agents Cloud génériques ont contribué à l’analyse. Les 486 tests existants ont réussi localement avec Python 3.14.10. Les vérifications Fabric et Power BI de cette session restent locales. Voir la [spécification](specifications/DE-01-integration-fabric.md) et les [changements de la branche de revue](https://github.com/fofrbro/data-engineering-agent/compare/codex/plan-action...codex/de-01-specification-fabric).
+
+## 2026-12-10 — DE-02, simulation locale
+
+Après la fusion de DE-01 dans `codex/plan-action` au commit `9c503af`, ajout des contrats et doubles en mémoire pour les artefacts, jobs et événements. Les contrôles portent sur le périmètre, la taille et l’intégrité des fichiers ainsi que sur les réessais bornés. Trois sous-agents Cloud génériques ont contribué à l’implémentation, aux tests et à la revue indépendante. La suite a réussi avec 500 tests sur Python 3.14.10, dont 14 tests de simulation avec connexions bloquées. L’essai réel en lecture et les limites côté transport restent à valider. [Changements DE-02](https://github.com/fofrbro/data-engineering-agent/compare/codex/plan-action...codex/de-02-simulation-fabric)

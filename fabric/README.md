@@ -56,6 +56,28 @@ Agent -> Parquet (data/fabric_export/audit/*_structured.parquet, après chaque e
   `run_id`. Seconde exécution le 2026-09-25 : « Run … déjà chargé : aucune
   table modifiée » (idempotence confirmée dans Fabric).
 
+## Simulation locale OneLake (DE-02)
+
+Cet exemple vérifie un fichier synthétique en mémoire dans un périmètre exact.
+Le simulateur utilise des doubles Python sans clé ni réseau.
+
+```python
+from src.fabric.simulation import FabricScope, LocalArtifactStore, simulate_read
+
+scope = FabricScope("tenant-test", "workspace-test", "lakehouse-test", "ventes")
+store = LocalArtifactStore(
+    {scope: {"exemple.bin": b"export synthetique"}},
+    allowed_scope=scope,
+)
+assert simulate_read(store, scope, "exemple.bin") == b"export synthetique"
+```
+
+`simulate_read` contrôle les métadonnées, la taille et l’empreinte SHA-256.
+`RetryPolicy` borne les tentatives et l’échéance des lectures transitoires.
+Les doubles de jobs et de journal vivent en mémoire pour la durée de la
+simulation. Les contrats et le plan de vérification figurent dans la
+[spécification DE-01](../docs/specifications/DE-01-integration-fabric.md).
+
 ## Dépannage
 
 - **Fichier remplacé dans `Files/` mais ancien schéma lu** : une session Spark
