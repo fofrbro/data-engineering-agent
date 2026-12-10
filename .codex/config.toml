@@ -1,0 +1,5 @@
+# Les permissions de la session parent restent applicables aux sous-agents.
+# Ne pas activer les accès privilégiés au niveau du projet.
+[agents]
+enabled = true
+max_concurrent_threads_per_session = 3
