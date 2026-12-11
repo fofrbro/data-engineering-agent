@@ -43,4 +43,4 @@ L’adaptateur de transfert OneLake a été validé hors réseau avec un export 
 
 ### Suite — DE-04
 
-Cadrer le déclenchement contrôlé d’un notebook et le suivi de son identifiant d’exécution. Le premier lot couvrira la simulation, les états terminaux et la soumission incertaine sans relance aveugle. Un déclenchement dans Fabric requiert son propre périmètre et une autorisation distincte. [Plan d’action](plan-action-codex.md)
+Le lancement et le suivi sont simulés. Le journal en mémoire conserve la tentative et rattache un run à son job. Les tests vérifient les états terminaux, les limites de suivi et l’absence de seconde soumission quand la réponse se perd. La suite consiste à rendre ce journal durable et à définir une corrélation prouvable sur l’API Fabric. Un lancement réel requiert son propre périmètre et une autorisation distincte. [Simulation DE-04](specifications/DE-04-notebooks-fabric.md)

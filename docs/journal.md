@@ -61,3 +61,7 @@ Le mainteneur a transféré un Parquet synthétique de trois lignes, total 60, d
 | Relance | `RECONCILED` | 2 | 0 | 1 443 |
 
 Les deux sorties indiquent exactement la même empreinte SHA-256 du manifeste, dont le préfixe est `b6177130`. L’essai valide une relance après publication confirmée sur ce lot. Les scénarios de coupure et de réponse perdue ont été vérifiés avec le transport simulé. [Procédure et critères](specifications/DE-03-pilote-parquet.md)
+
+## 2026-12-11 — DE-04, simulation des notebooks
+
+Le simulateur enregistre une tentative avant soumission et reprend le suivi d’un job exact après perte de réponse. Une recherche vide ou ambiguë ne déclenche aucune seconde soumission. Le suivi borne ses observations et distingue réussite, échec et annulation. La relecture indépendante a vérifié la corrélation et l’absence de réseau ou de jeton. Les 598 tests locaux ont réussi, dont 17 tests de simulation DE-04. Le journal reste en mémoire. La persistance entre processus et la corrélation du job sur le service Fabric restent à implémenter et vérifier. [Simulation DE-04](specifications/DE-04-notebooks-fabric.md)
