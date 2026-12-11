@@ -22,3 +22,7 @@ Sur un Lakehouse de test, une identité distincte disposait du droit `Read` sur 
 ## 2026-12-11 — DE-02, lecture directe via l’API OneLake
 
 Depuis Azure CLI 2.94.1 sous Linux Mint, le mainteneur a demandé les 32 premiers octets de deux fichiers synthétiques du même Lakehouse avec la même identité de test. La lecture autorisée s’est terminée avec un code de sortie `0`. La lecture témoin a renvoyé HTTP `403 Forbidden` et un code de sortie `1`. Le résultat établit le cloisonnement en lecture sur les deux fichiers testés. Les limites de durée et d’octets côté transport restent à mesurer. Les notes de reprise contiennent le cas d’évaluation RAG associé. [Notes de reprise](reprise.md#premier-cas-dévaluation-rag-et-exercice-dp-700)
+
+## 2026-12-11 — Cadrage DE-03 et cas RAG-01
+
+Le cadrage décrit le transfert d’un petit export figé, la création conditionnelle du manifeste et la reprise après réponse perdue. L’expérience locale a vérifié l’absence de manifeste avant publication, le conflit entre deux contenus concurrents et la réconciliation sans réécriture. La sémantique de création conditionnelle du service OneLake reste à démontrer sur un périmètre autorisé. Le cas RAG-01 formalise les critères de restitution des observations DE-02 et une variante sans preuve API. [Cadrage DE-03](specifications/DE-03-transfert-onelake.md) · [Cas RAG-01](evaluations/RAG-01-permissions-onelake.md)
