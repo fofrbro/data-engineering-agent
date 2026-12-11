@@ -13,3 +13,7 @@ Spécification des interfaces OneLake et Fabric, des permissions, de la simulati
 ## 2026-12-10 — DE-02, simulation locale
 
 Après la fusion de DE-01 dans `codex/plan-action` au commit `9c503af`, ajout des contrats et doubles en mémoire pour les artefacts, jobs et événements. Les contrôles portent sur le périmètre, la taille et l’intégrité des fichiers ainsi que sur les réessais bornés. Trois sous-agents Cloud génériques ont contribué à l’implémentation, aux tests et à la revue indépendante. La suite a réussi avec 500 tests sur Python 3.14.10, dont 14 tests de simulation avec connexions bloquées. L’essai réel en lecture et les limites côté transport restent à valider. [Changements DE-02](https://github.com/fofrbro/data-engineering-agent/compare/codex/plan-action...codex/de-02-simulation-fabric)
+
+## 2026-12-11 — DE-02, contrôle manuel dans Fabric
+
+Sur un Lakehouse de test, une identité distincte disposait du droit `Read` sur l’élément et d’un rôle OneLake `DE02Reader` limité au dossier synthétique autorisé. Le mainteneur a vérifié les deux liens Fabric dans la même session de test. Le lien du fichier autorisé a affiché le contenu du CSV. Le lien du fichier témoin a ramené à la liste **Files**, qui affichait uniquement le dossier autorisé. Les captures établissent le comportement de l’interface Fabric. Le résultat d’une lecture directe via l’API OneLake et les limites de lecture côté transport restent à vérifier. [PR nº 3](https://github.com/fofrbro/data-engineering-agent/pull/3)
