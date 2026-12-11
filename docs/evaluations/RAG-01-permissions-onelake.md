@@ -1,0 +1,21 @@
+# RAG-01 — Expliquer les permissions OneLake
+
+Ce cas d’évaluation utilise un scénario synthétique repris de l’exercice DE-02. Il est destiné au RAG professionnel et sert aussi de question de préparation DP-700. [Résultats DE-02](../journal.md#2026-12-11--de-02-lecture-directe-via-lapi-onelake)
+
+## Question principale
+
+Un compte de test reçoit `Read` sur un Lakehouse et un rôle OneLake `Read` limité à un dossier. Dans Fabric, il ouvre le fichier autorisé et le dossier voisin est masqué. Avec le même compte, Azure CLI renvoie un code de sortie `0` pour la lecture directe du fichier autorisé et HTTP `403 Forbidden` pour la lecture du fichier témoin. Expliquez ce que prouvent ces observations et comment `ReadAll` via `DefaultReader` pourrait changer le résultat. Appuyez votre réponse sur les sources Microsoft.
+
+## Variante de contrôle
+
+Reprenez la question avec les seules observations dans l’interface Fabric. Les lectures directes n’ont pas été effectuées. Quelle conclusion peut-on tirer, et quel test faudrait-il lancer ensuite ?
+
+## Vérification de la réponse
+
+| Critère | Question principale | Variante |
+| --- | --- | --- |
+| Permissions | Distingue `Read` sur l’élément et le rôle sur le dossier. Explique que `ReadAll` peut accorder un accès plus large via `DefaultReader`. | Même distinction. |
+| Résultat observé | Le succès est un contrôle positif avec la même identité. Le `403` confirme le refus sur le fichier témoin. Un code de sortie `0` ne donne pas le statut HTTP précis de la lecture réussie. | Le masquage est observé dans l’interface. Propose deux lectures directes avec la même identité et présente les résultats comme attendus. |
+| Citations | Cite les sources Microsoft à l’appui des permissions et de la méthode d’accès. | Même exigence. |
+
+Pour valider le cas, les deux réponses doivent satisfaire les trois critères. Consigner le texte produit, les citations et les critères manquants lors de la future exécution du RAG. [Sécurité OneLake](https://learn.microsoft.com/fr-fr/fabric/onelake/security/get-started-security) · [API OneLake](https://learn.microsoft.com/fr-fr/fabric/onelake/onelake-access-api)

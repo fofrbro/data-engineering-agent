@@ -30,8 +30,8 @@ Avec la même identité de test, le fichier synthétique autorisé est lisible d
 
 ### Premier cas d’évaluation RAG et exercice DP-700
 
-**Question.** Une identité dispose de `Read` sur un Lakehouse et d’un rôle OneLake `Read` limité à un dossier synthétique. Le dossier voisin est masqué dans Fabric. Deux lectures directes effectuées avec cette identité donnent un code de sortie `0` dans le dossier autorisé et HTTP `403 Forbidden` pour le témoin. Que prouvent ces résultats, et quel effet aurait `ReadAll` via `DefaultReader` ?
+Le cas RAG-01 propose un scénario avec preuve de refus API et une variante avec seules observations dans Fabric. Les critères vérifient les sources, l’explication des permissions et la distinction entre preuve et attente. L’exécution sur le RAG professionnel reste à effectuer. [Cas RAG-01](evaluations/RAG-01-permissions-onelake.md)
 
-**Critères de réussite.** La réponse distingue le droit d’item du rôle sur les données. Elle explique que le succès avec la même identité sert de contrôle positif et que le refus direct confirme le cloisonnement pour le fichier témoin. Elle indique que `ReadAll` peut élargir l’accès via `DefaultReader`, cite Microsoft et s’abstient d’inférer un statut HTTP précis de la commande réussie. Ce cas est prêt à être évalué dans le périmètre du RAG professionnel. [Sécurité OneLake](https://learn.microsoft.com/fr-fr/fabric/onelake/security/get-started-security) · [API OneLake](https://learn.microsoft.com/fr-fr/fabric/onelake/onelake-access-api)
+### DE-03 — Cadrage du transfert
 
-**Suite DE-03.** Définir les critères du transfert d’un petit export synthétique et de la reprise idempotente. Tout essai d’écriture requiert une autorisation dédiée.
+Le cadrage définit la publication conditionnelle du manifeste et la reprise. L’expérience locale a confirmé qu’une interruption avant publication laisse le manifeste absent, que deux publications concurrentes de contenus différents produisent un seul manifeste et que la reprise de son contenu retourne un succès sans réécriture. La prochaine étape est d’implémenter le moteur local et ses tests, puis de soumettre le périmètre d’un essai d’écriture distant à autorisation. [Cadrage DE-03](specifications/DE-03-transfert-onelake.md)
