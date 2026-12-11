@@ -30,3 +30,7 @@ Le cadrage décrit le transfert d’un petit export figé, la création conditio
 ## 2026-12-11 — DE-03, transfert simulé
 
 Le moteur vérifie l’export Parquet, construit un manifeste déterministe et crée les objets immuables sous le préfixe du run. Une reprise vérifie les objets et le manifeste avant toute nouvelle publication. Le journal de simulation indique une publication incertaine lorsque le manifeste a pu être créé et que sa relecture a dépassé l’échéance. Les 518 tests ont réussi sous Python 3.14.10, dont 18 tests DE-03 avec connexions bloquées. L’exemple du guide Fabric a également été exécuté. La taille encodée et l’échéance sont contrôlées dans le simulateur. La mesure des octets cumulés et le délai des appels distants restent à valider avec OneLake. [Exemple de transfert simulé](../fabric/README.md#transfert-simulé-onelake-de-03)
+
+## 2026-12-11 — Préparation du pilote d’écriture DE-03
+
+La procédure circonscrit l’essai à un fichier JSON synthétique et à une identité d’écriture dédiée. Elle décrit deux créations simultanées sous précondition, la relecture du contenu gagnant et les critères d’arrêt. Les écritures dans OneLake restent à autoriser. [Procédure du pilote](specifications/DE-03-pilote-ecriture-onelake.md)
