@@ -38,3 +38,7 @@ La procédure circonscrit l’essai à un fichier JSON synthétique et à une id
 ## 2026-12-11 — Autorisation et outil du pilote DE-03
 
 Le mainteneur a autorisé la création du dossier synthétique, le droit d’écriture limité et l’essai sur un seul fichier. L’outil contrôle le compte et le tenant, borne les requêtes et compare à la relecture le corps de la création gagnante. Les réponses et le transport ont été testés hors réseau. La configuration du dossier et du rôle dans le Lakehouse de test reste à confirmer avant l’essai réel. [Procédure et outil](specifications/DE-03-pilote-ecriture-onelake.md#outil-de-vérification)
+
+## 2026-12-11 — DE-03, pilote réel de création conditionnelle
+
+Le mainteneur a exécuté le pilote sous Linux Mint, dans le dossier synthétique sélectionné et avec le compte de test `DE03Writer`. Le résultat transmis indique un contrôle initial HTTP `404 BlobNotFound`, une création B acceptée (`201`), une création A refusée (`409 BlobAlreadyExists`) et une relecture HTTP `200` avec comparaison exacte au corps B. Durée totale affichée de 5,4 s. L’essai a démontré la création conditionnelle sur ce fichier JSON. Le transfert d’un export Parquet complet et la reprise avec le service distant restent à vérifier. [Procédure et critères du pilote](specifications/DE-03-pilote-ecriture-onelake.md)
