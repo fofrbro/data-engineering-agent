@@ -50,3 +50,14 @@ L’adaptateur lie un transfert à un workspace, un Lakehouse, un dataset et un 
 ## 2026-12-11 — Préparation du pilote Parquet DE-03
 
 Le lanceur prépare trois lignes synthétiques et un journal SQLite privé. Après fermeture et réouverture de l’état, le transport simulé confirme une publication avec deux écritures, puis une relecture du même manifeste avec zéro écriture. Les tests vérifient le verrou, le refus après interruption, les métadonnées Parquet inattendues et le refus de recréer un manifeste manquant lors de la relance. Les 581 tests locaux ont réussi, dont 10 tests du pilote Parquet hors réseau. L’essai réel du lot reste à autoriser. [Procédure et périmètre](specifications/DE-03-pilote-parquet.md)
+
+## 2026-12-11 — DE-03, pilote Parquet validé dans OneLake
+
+Le mainteneur a transféré un Parquet synthétique de trois lignes, total 60, dans le Lakehouse de test avec le rôle `DE03Writer`. Le pilote a relu l’objet avant de publier le manifeste, puis une deuxième invocation a rouvert le même état SQLite et relu le lot.
+
+| Lancement | Résultat | Requêtes | Écritures | Octets de corps imputés |
+| --- | --- | ---: | ---: | ---: |
+| Publication | `PUBLISHED` | 7 | 2 | 3 531 |
+| Relance | `RECONCILED` | 2 | 0 | 1 443 |
+
+Les deux sorties indiquent exactement la même empreinte SHA-256 du manifeste, dont le préfixe est `b6177130`. L’essai valide une relance après publication confirmée sur ce lot. Les scénarios de coupure et de réponse perdue ont été vérifiés avec le transport simulé. [Procédure et critères](specifications/DE-03-pilote-parquet.md)
