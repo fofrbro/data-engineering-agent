@@ -26,6 +26,18 @@ Le droit `ReadWrite` inclut la suppression dans le dossier. Avant le pilote, vé
 https://onelake.blob.fabric.microsoft.com/<workspace-id>/<lakehouse-id>/Files/de03-pilote/preuve-<UUID>.json
 ```
 
+## Outil de vérification
+
+Le [script du pilote](../../scripts/check_onelake_conditional_create.py) utilise Python 3, Azure CLI et curl 8.4.0 ou ultérieur. Il vérifie que le compte actif correspond à l’adresse saisie localement et exige le tenant confirmé pour le pilote. Sans `--execute`, il valide les arguments sans accéder au réseau ni demander de jeton.
+
+Depuis le répertoire où vous avez le script, remplacez les trois identifiants par ceux du périmètre de test. Ajoutez `--execute` uniquement après avoir vérifié dans Fabric les droits du compte d’écriture et le dossier accordé.
+
+```bash
+python3 check_onelake_conditional_create.py --tenant-id "<ID_TENANT>" --workspace-id "<ID_WORKSPACE>" --lakehouse-id "<ID_LAKEHOUSE>"
+```
+
+Le script affiche les statuts, les codes de service, la durée et le nom du fichier de preuve. Ce nom sert à retrouver le fichier synthétique créé. Le résultat peut être transmis sans URL ni identifiants de tenant, workspace ou Lakehouse.
+
 ## Opérations et critères de décision
 
 1. **Vérifier que le fichier est absent.** Envoyer un `GET` au chemin exact. Poursuivre uniquement si OneLake renvoie HTTP `404` avec le code de service `BlobNotFound`. Un refus d’accès, une erreur de capacité ou une réponse ambiguë arrête l’essai.

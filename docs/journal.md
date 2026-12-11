@@ -34,3 +34,7 @@ Le moteur vérifie l’export Parquet, construit un manifeste déterministe et c
 ## 2026-12-11 — Préparation du pilote d’écriture DE-03
 
 La procédure circonscrit l’essai à un fichier JSON synthétique et à une identité d’écriture dédiée. Elle décrit deux créations simultanées sous précondition, la relecture du contenu gagnant et les critères d’arrêt. Les écritures dans OneLake restent à autoriser. [Procédure du pilote](specifications/DE-03-pilote-ecriture-onelake.md)
+
+## 2026-12-11 — Autorisation et outil du pilote DE-03
+
+Le mainteneur a autorisé la création du dossier synthétique, le droit d’écriture limité et l’essai sur un seul fichier. L’outil contrôle le compte et le tenant, borne les requêtes et compare à la relecture le corps de la création gagnante. Les réponses et le transport ont été testés hors réseau. La configuration du dossier et du rôle dans le Lakehouse de test reste à confirmer avant l’essai réel. [Procédure et outil](specifications/DE-03-pilote-ecriture-onelake.md#outil-de-vérification)
