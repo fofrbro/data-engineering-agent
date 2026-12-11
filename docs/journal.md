@@ -16,4 +16,9 @@ Après la fusion de DE-01 dans `codex/plan-action` au commit `9c503af`, ajout de
 
 ## 2026-12-11 — DE-02, contrôle manuel dans Fabric
 
-Sur un Lakehouse de test, une identité distincte disposait du droit `Read` sur l’élément et d’un rôle OneLake `DE02Reader` limité au dossier synthétique autorisé. Le mainteneur a vérifié les deux liens Fabric dans la même session de test. Le lien du fichier autorisé a affiché le contenu du CSV. Le lien du fichier témoin a ramené à la liste **Files**, qui affichait uniquement le dossier autorisé. Les captures établissent le comportement de l’interface Fabric. Le résultat d’une lecture directe via l’API OneLake et les limites de lecture côté transport restent à vérifier. [PR nº 3](https://github.com/fofrbro/data-engineering-agent/pull/3)
+Sur un Lakehouse de test, une identité distincte disposait du droit `Read` sur l’élément et d’un rôle OneLake `DE02Reader` limité au dossier synthétique autorisé. Le mainteneur a vérifié les deux liens Fabric dans la même session de test. Le lien du fichier autorisé a affiché le contenu du CSV. Le lien du fichier témoin a ramené à la liste **Files**, qui affichait uniquement le dossier autorisé. Les captures établissent le comportement de l’interface Fabric. Le résultat via l’API OneLake est consigné dans l’entrée suivante. [PR nº 3](https://github.com/fofrbro/data-engineering-agent/pull/3)
+
+
+## 2026-12-11 — DE-02, lecture directe via l’API OneLake
+
+Depuis Azure CLI 2.94.1 sous Linux Mint, le mainteneur a demandé les 32 premiers octets de deux fichiers synthétiques du même Lakehouse avec la même identité de test. La lecture autorisée s’est terminée avec un code de sortie `0`. La lecture témoin a renvoyé HTTP `403 Forbidden` et un code de sortie `1`. Le résultat établit le cloisonnement en lecture sur les deux fichiers testés. Les limites de durée et d’octets côté transport restent à mesurer. Les notes de reprise contiennent le cas d’évaluation RAG associé. [Notes de reprise](reprise.md#premier-cas-dévaluation-rag-et-exercice-dp-700)
