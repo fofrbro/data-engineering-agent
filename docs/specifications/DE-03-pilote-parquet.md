@@ -32,3 +32,7 @@ Cette commande prépare le Parquet et le journal SQLite sans réseau. Elle affic
 5. Conservez les lignes **Résultat** et **Requêtes** pour chaque lancement. En cas d’arrêt après une écriture possible, gardez le journal et inspectez le run. Un lancement interrompu sans résultat enregistré, ou une précondition rejetée, bloque toute relance automatique.
 
 Les vérifications locales couvrent les deux lancements avec transport simulé, la fermeture puis réouverture du journal, le refus après interruption et le refus de recréer un manifeste manquant lors de la relance. La validation sur OneLake dépend du futur essai réel.
+
+## Résultat de l’essai réel
+
+Le 11 décembre 2026, le premier lancement a renvoyé `PUBLISHED` avec deux écritures. La relance avec le même journal a renvoyé `RECONCILED` avec zéro écriture et la même empreinte du manifeste. La reprise après une coupure réelle reste hors du périmètre de cet essai. [Journal DE-03](../journal.md#2026-12-11--de-03-pilote-parquet-validé-dans-onelake)
