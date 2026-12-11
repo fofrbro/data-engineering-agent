@@ -69,6 +69,7 @@ class TransferBudget:
 class TransferUsage:
     requests: int
     charged_body_bytes: int
+    write_requests: int = 0
 
 
 def _retry_after_seconds(headers: dict[str, str]) -> float | None:
@@ -119,6 +120,7 @@ class OneLakeTransferStore:
         self._clock = clock
         self._deadline = clock() + budget.total_seconds
         self._requests = 0
+        self._write_requests = 0
         self._charged_bytes = 0
         self._write_integrity_lost = False
         self._lock = Lock()
@@ -130,7 +132,7 @@ class OneLakeTransferStore:
     @property
     def usage(self) -> TransferUsage:
         with self._lock:
-            return TransferUsage(self._requests, self._charged_bytes)
+            return TransferUsage(self._requests, self._charged_bytes, self._write_requests)
 
     def _url(self, scope: FabricScope, name: str) -> str:
         _require_scope(self._scope, scope)
@@ -161,6 +163,8 @@ class OneLakeTransferStore:
                 raise TransferBudgetExceeded("Budget du transfert OneLake épuisé.")
 
             self._requests += 1
+            if method == "PUT":
+                self._write_requests += 1
             self._charged_bytes += upload_bytes
             try:
                 response = self._transport.request(
