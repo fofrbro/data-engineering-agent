@@ -113,6 +113,40 @@ données vérifie alors le manifeste et les objets déjà présents. Le pilote
 distant devra mesurer les octets cumulés et limiter chaque appel de transport.
 Voir le [cadrage DE-03](../docs/specifications/DE-03-transfert-onelake.md).
 
+## Adaptateur de transfert OneLake (DE-03)
+
+`OneLakeTransferStore` implémente le contrat de `transfer_export` avec un
+transport Blob injectable. Les tests reproduisent l’envoi et la relecture du
+Parquet, la publication du manifeste en dernier et la reprise après
+interruption. Ils s’exécutent avec connexions bloquées.
+
+```bash
+python -m pytest -q tests/test_onelake_transfer.py
+```
+
+Le transport `CurlBlobTransport` requiert curl 8.4.0 ou ultérieur. Il reçoit un
+jeton Storage obtenu par l’appelant dans le tenant approuvé. Le pilote réel
+devra vérifier le compte et le tenant avant de demander le jeton avec
+Azure CLI. Le jeton passe par l’entrée standard de curl. L’adaptateur fixe
+l’hôte Blob OneLake, le workspace, le Lakehouse, le dataset et le run.
+Il traduit `Files/de03/<dataset>/<run>/…` vers
+`Files/de03-pilote/<dataset>/<run>/…`. Les dossiers du run et `objects/`
+doivent exister avant l’envoi.
+
+Chaque création utilise `If-None-Match: *`. Les écritures exigent
+`write_approved=True` pour le stockage et `approved=True` pour le transfert.
+Les limites par défaut sont de 32 appels, 8 Mio pour les corps envoyés et reçus,
+10 secondes par requête et 120 secondes au total. Après une réponse
+interrompue, la consommation de réception est estimée par excès. Ces mesures
+portent sur les corps applicatifs.
+
+Un rejet de la précondition ou un statut de création non probant marque
+`UNVERIFIED_WRITE`. Il bloque la reprise dans le même adaptateur et dans les
+exécutions qui réutilisent le journal du run. Avant un essai réel, conserver
+cette preuve entre sessions et soumettre tout run dans cet état à inspection
+humaine. Pour le stockage distant, les limites et cette procédure de reprise
+restent à vérifier sur un export Parquet dans le périmètre autorisé.
+
 ## Dépannage
 
 - **Fichier remplacé dans `Files/` mais ancien schéma lu** : une session Spark

@@ -42,3 +42,7 @@ Le mainteneur a autorisé la création du dossier synthétique, le droit d’éc
 ## 2026-12-11 — DE-03, pilote réel de création conditionnelle
 
 Le mainteneur a exécuté le pilote sous Linux Mint, dans le dossier synthétique sélectionné et avec le compte de test `DE03Writer`. Le résultat transmis indique un contrôle initial HTTP `404 BlobNotFound`, une création B acceptée (`201`), une création A refusée (`409 BlobAlreadyExists`) et une relecture HTTP `200` avec comparaison exacte au corps B. Durée totale affichée de 5,4 s. L’essai a démontré la création conditionnelle sur ce fichier JSON. Le transfert d’un export Parquet complet et la reprise avec le service distant restent à vérifier. [Procédure et critères du pilote](specifications/DE-03-pilote-ecriture-onelake.md)
+
+## 2026-12-11 — DE-03, adaptateur OneLake vérifié hors réseau
+
+L’adaptateur lie un transfert à un workspace, un Lakehouse, un dataset et un run. Il publie le manifeste après relecture du Parquet et traite les pertes de réponse sans écrasement. Une précondition rejetée bloque les reprises du run dans l’adaptateur et dans les sessions qui réutilisent son journal. Les 571 tests locaux ont réussi, dont 30 tests de l’adaptateur et du transport simulé. Les limites des corps, du nombre de requêtes et des délais ont été vérifiées hors réseau. Le pilote réel du transfert Parquet devra confirmer le périmètre d’écriture, la préparation des dossiers et la conservation du journal entre sessions. [Guide de l’adaptateur](../fabric/README.md#adaptateur-de-transfert-onelake-de-03)
