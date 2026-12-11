@@ -24,6 +24,33 @@ class TransferConflict(ValueError):
 class TransientWriteError(OSError):
     """The result of a conditional create is unknown and must be reconciled."""
 
+    def __init__(
+        self, message: str = "Conditional create not confirmed", *, retry_after_seconds: float | None = None
+    ) -> None:
+        super().__init__(message)
+        self.retry_after_seconds = retry_after_seconds
+
+
+class UnverifiedWriteError(OSError):
+    """A create could have happened without the required guarantee. Stop this run."""
+
+
+def _transfer_path_parts(scope: FabricScope, name: str) -> list[str]:
+    parts = name.split("/")
+    if parts[:3] != ["Files", "de03", scope.dataset] or len(parts) < 5:
+        raise PermissionError("Chemin hors du préfixe de transfert.")
+    _validate_segment(parts[3])
+    if parts[4:] == ["manifest.json"]:
+        return parts
+    if (
+        len(parts) != 6
+        or parts[4] != "objects"
+        or len(parts[5]) != 64
+        or any(character not in "0123456789abcdef" for character in parts[5])
+    ):
+        raise ValueError("Chemin d’objet de transfert invalide.")
+    return parts
+
 
 class TransferStore(Protocol):
     @property
@@ -50,19 +77,7 @@ class LocalTransferStore:
 
     def _authorize(self, scope: FabricScope, name: str) -> None:
         _require_scope(self._scope, scope)
-        parts = name.split("/")
-        if parts[:3] != ["Files", "de03", scope.dataset] or len(parts) < 5:
-            raise PermissionError("Chemin hors du préfixe de transfert.")
-        _validate_segment(parts[3])
-        if parts[4:] == ["manifest.json"]:
-            return
-        if (
-            len(parts) != 6
-            or parts[4] != "objects"
-            or len(parts[5]) != 64
-            or any(character not in "0123456789abcdef" for character in parts[5])
-        ):
-            raise ValueError("Chemin d’objet de transfert invalide.")
+        _transfer_path_parts(scope, name)
 
     def read(self, scope: FabricScope, name: str, *, max_bytes: int) -> bytes:
         self._authorize(scope, name)
@@ -166,7 +181,10 @@ class _Transfer:
                 reconciled = self._read(name, max_bytes)
                 self.unconfirmed_create = None
                 if reconciled is None:
-                    raise TransientReadError("Création non confirmée après relecture.") from error
+                    raise TransientReadError(
+                        "Création non confirmée après relecture.",
+                        retry_after_seconds=error.retry_after_seconds,
+                    ) from error
                 self.verify(reconciled, expected)
                 return False
 
@@ -198,6 +216,10 @@ def transfer_export(
     if approved is not True:
         raise PermissionError("Le transfert simulé doit être approuvé.")
     _require_scope(store.allowed_scope, scope)
+    if ledger is not None and any(
+        event.stage == "UNVERIFIED_WRITE" for event in ledger.history(scope, run_id)
+    ):
+        raise UnverifiedWriteError("Ce run requiert une inspection avant toute autre intervention.")
     transfer = _Transfer(store, scope, policy, clock, sleep)
     prepared = prepare_export(
         scope, run_id, contract_version, artifacts, max_bytes=max_bytes, max_files=max_files,
@@ -226,6 +248,9 @@ def transfer_export(
                 transfer.ensure(f"{prefix}/{name}", content, len(content))
             record("VERIFIED")
             published = transfer.ensure(manifest_path, prepared.manifest, MAX_MANIFEST_BYTES)
+    except UnverifiedWriteError:
+        record("UNVERIFIED_WRITE")
+        raise
     except Exception:
         record("PUBLICATION_UNCERTAIN" if transfer.unconfirmed_create == manifest_path else "FAILED")
         raise
