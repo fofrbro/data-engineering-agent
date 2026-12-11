@@ -189,6 +189,30 @@ def request_one_file(
         return HttpResponse(int(result.stdout), headers, payload)
 
 
+def storage_token(expected_user: str, tenant_id: UUID, deadline: float) -> str:
+    session = azure_cli([
+        "account", "show", "--query", "{user:user.name,tenant:tenantId}", "-o", "json",
+    ], deadline)
+    try:
+        identity = json.loads(session)
+        session_matches = (
+            expected_user and identity["user"].casefold() == expected_user.casefold()
+            and UUID(identity["tenant"]) == tenant_id
+        )
+    except (ValueError, KeyError, TypeError, AttributeError):
+        session_matches = False
+    if not session_matches:
+        raise ProbeError("La session Azure CLI ne correspond pas au compte ou au tenant attendu.")
+    token = azure_cli([
+        "account", "get-access-token", "--tenant", str(tenant_id),
+        "--resource", "https://storage.azure.com/",
+        "--query", "accessToken", "-o", "tsv",
+    ], deadline)
+    if not re.fullmatch(r"[A-Za-z0-9._~+/=-]+", token):
+        raise ProbeError("Format du jeton Storage inattendu.")
+    return token
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tenant-id", type=UUID)
@@ -208,26 +232,7 @@ def main(argv: list[str] | None = None) -> int:
         started = monotonic()
         deadline = started + TOTAL_SECONDS
         check_curl()
-        session = azure_cli([
-            "account", "show", "--query", "{user:user.name,tenant:tenantId}", "-o", "json",
-        ], deadline)
-        try:
-            identity = json.loads(session)
-            session_matches = (
-                expected_user and identity["user"].casefold() == expected_user.casefold()
-                and UUID(identity["tenant"]) == options.tenant_id
-            )
-        except (ValueError, KeyError, TypeError, AttributeError):
-            session_matches = False
-        if not session_matches:
-            raise ProbeError("La session Azure CLI ne correspond pas au compte ou au tenant attendu.")
-        token = azure_cli([
-            "account", "get-access-token", "--tenant", str(options.tenant_id),
-            "--resource", "https://storage.azure.com/",
-            "--query", "accessToken", "-o", "tsv",
-        ], deadline)
-        if not re.fullmatch(r"[A-Za-z0-9._~+/=-]+", token):
-            raise ProbeError("Format du jeton Storage inattendu.")
+        token = storage_token(expected_user, options.tenant_id, deadline)
 
         file_name = f"preuve-{uuid4()}.json"
         url = (

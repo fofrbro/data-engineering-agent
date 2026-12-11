@@ -46,3 +46,7 @@ Le mainteneur a exécuté le pilote sous Linux Mint, dans le dossier synthétiqu
 ## 2026-12-11 — DE-03, adaptateur OneLake vérifié hors réseau
 
 L’adaptateur lie un transfert à un workspace, un Lakehouse, un dataset et un run. Il publie le manifeste après relecture du Parquet et traite les pertes de réponse sans écrasement. Une précondition rejetée bloque les reprises du run dans l’adaptateur et dans les sessions qui réutilisent son journal. Les 571 tests locaux ont réussi, dont 30 tests de l’adaptateur et du transport simulé. Les limites des corps, du nombre de requêtes et des délais ont été vérifiées hors réseau. Le pilote réel du transfert Parquet devra confirmer le périmètre d’écriture, la préparation des dossiers et la conservation du journal entre sessions. [Guide de l’adaptateur](../fabric/README.md#adaptateur-de-transfert-onelake-de-03)
+
+## 2026-12-11 — Préparation du pilote Parquet DE-03
+
+Le lanceur prépare trois lignes synthétiques et un journal SQLite privé. Après fermeture et réouverture de l’état, le transport simulé confirme une publication avec deux écritures, puis une relecture du même manifeste avec zéro écriture. Les tests vérifient le verrou, le refus après interruption, les métadonnées Parquet inattendues et le refus de recréer un manifeste manquant lors de la relance. Les 581 tests locaux ont réussi, dont 10 tests du pilote Parquet hors réseau. L’essai réel du lot reste à autoriser. [Procédure et périmètre](specifications/DE-03-pilote-parquet.md)
