@@ -26,3 +26,7 @@ Depuis Azure CLI 2.94.1 sous Linux Mint, le mainteneur a demandé les 32 premier
 ## 2026-12-11 — Cadrage DE-03 et cas RAG-01
 
 Le cadrage décrit le transfert d’un petit export figé, la création conditionnelle du manifeste et la reprise après réponse perdue. L’expérience locale a vérifié l’absence de manifeste avant publication, le conflit entre deux contenus concurrents et la réconciliation sans réécriture. La sémantique de création conditionnelle du service OneLake reste à démontrer sur un périmètre autorisé. Le cas RAG-01 formalise les critères de restitution des observations DE-02 et une variante sans preuve API. [Cadrage DE-03](specifications/DE-03-transfert-onelake.md) · [Cas RAG-01](evaluations/RAG-01-permissions-onelake.md)
+
+## 2026-12-11 — DE-03, transfert simulé
+
+Le moteur vérifie l’export Parquet, construit un manifeste déterministe et crée les objets immuables sous le préfixe du run. Une reprise vérifie les objets et le manifeste avant toute nouvelle publication. Le journal de simulation indique une publication incertaine lorsque le manifeste a pu être créé et que sa relecture a dépassé l’échéance. Les 518 tests ont réussi sous Python 3.14.10, dont 18 tests DE-03 avec connexions bloquées. L’exemple du guide Fabric a également été exécuté. La taille encodée et l’échéance sont contrôlées dans le simulateur. La mesure des octets cumulés et le délai des appels distants restent à valider avec OneLake. [Exemple de transfert simulé](../fabric/README.md#transfert-simulé-onelake-de-03)

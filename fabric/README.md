@@ -78,6 +78,41 @@ Les doubles de jobs et de journal vivent en mémoire pour la durée de la
 simulation. Les contrats et le plan de vérification figurent dans la
 [spécification DE-01](../docs/specifications/DE-01-integration-fabric.md).
 
+## Transfert simulé OneLake (DE-03)
+
+Cet exemple publie un export Parquet synthétique en mémoire. Le second appel
+vérifie le manifeste et réutilise l’objet déjà publié.
+
+```python
+import pyarrow as pa
+import pyarrow.parquet as pq
+
+from src.fabric.simulation import FabricScope
+from src.fabric.transfer import LocalTransferStore, transfer_export
+from src.fabric.transfer_manifest import ExportArtifact
+
+scope = FabricScope("tenant-test", "workspace-test", "lakehouse-test", "ventes")
+store = LocalTransferStore(allowed_scope=scope)
+buffer = pa.BufferOutputStream()
+pq.write_table(pa.table({"montant": [10, 20]}), buffer)
+artifact = ExportArtifact("ventes", buffer.getvalue().to_pybytes(), 2, {"montant": 30})
+
+first = transfer_export(store, scope, "run-test", "v1", (artifact,), approved=True)
+second = transfer_export(store, scope, "run-test", "v1", (artifact,), approved=True)
+
+assert first.status == "PUBLISHED"
+assert second.status == "RECONCILED"
+assert first.manifest_sha256 == second.manifest_sha256
+```
+
+Le simulateur limite la taille de l’export Parquet encodé et le nombre de
+fichiers. Il borne les tentatives par opération sous une échéance globale.
+Une publication interrompue au moment de la vérification peut apparaître dans
+le journal sous `PUBLICATION_UNCERTAIN`. Une nouvelle exécution avec les mêmes
+données vérifie alors le manifeste et les objets déjà présents. Le pilote
+distant devra mesurer les octets cumulés et limiter chaque appel de transport.
+Voir le [cadrage DE-03](../docs/specifications/DE-03-transfert-onelake.md).
+
 ## Dépannage
 
 - **Fichier remplacé dans `Files/` mais ancien schéma lu** : une session Spark
