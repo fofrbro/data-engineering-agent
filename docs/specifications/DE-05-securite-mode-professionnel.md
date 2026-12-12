@@ -1,6 +1,6 @@
 # DE-05 — Accès au mode professionnel
 
-Le premier lot définit qui pourra soumettre, suivre, approuver et exécuter un plan. Il livre un premier contrôle sur la lecture de l’audit dans l’espace sélectionné. Les essais utilisent deux espaces locaux et des données synthétiques. L’authentification de deux comptes par un fournisseur d’identité reste à réaliser. [Plan d’action](../plan-action-codex.md)
+Le premier lot définit qui pourra soumettre, suivre, approuver et exécuter un plan. Il livre un premier contrôle sur la lecture de l’audit dans l’espace sélectionné. Le pilote a validé l’authentification de deux comptes Microsoft Entra sur des exemples du dépôt. [Plan d’action](../plan-action-codex.md) · [Résultat du pilote](DE-05-pilote-entra.md#résultat-de-lessai-sur-deux-comptes-entra)
 
 ## Points d’entrée actuels
 

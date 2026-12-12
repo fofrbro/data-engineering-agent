@@ -46,3 +46,14 @@ kill -0 "$de05_server_pid" && .venv/bin/python -m scripts.check_professional_ent
 Le navigateur demande les connexions A puis B. Sélectionnez les deux comptes attendus. Le lanceur conserve leurs jetons en mémoire et les transmet à FastAPI sur `127.0.0.1`. Il vérifie d’abord le `401` sans jeton, puis prépare un plan par compte. Le succès exige une liste contenant le seul lot du compte, un HTTP `200` pour son plan et un HTTP `404` pour celui de l’autre compte, dans les deux sens.
 
 Relevez la ligne **Sans jeton**, les deux lignes **Compte** et la ligne **Résultat**. En cas d’arrêt, relevez uniquement le statut HTTP ou le code `AADSTS` donné par le lanceur. Arrêtez le processus du pilote avec `kill "$de05_server_pid"` une fois les preuves relevées. Conservez le dossier temporaire si le diagnostic est encore en cours.
+
+## Résultat de l’essai sur deux comptes Entra
+
+Le mainteneur a inscrit l’API et le client dans le tenant utilisé pour les essais Fabric et a accordé le consentement administrateur au scope délégué `DataEngineering.Access`. Sur Linux Mint, le lanceur a terminé avec `VALIDÉ` après les deux connexions.
+
+| Compte | Liste des lots | Plan propre | Plan de l’autre compte |
+| --- | --- | --- | --- |
+| A | Un seul lot, celui créé par A | HTTP `200` | HTTP `404` |
+| B | Un seul lot, celui créé par B | HTTP `200` | HTTP `404` |
+
+Ce résultat valide l’authentification Entra et l’isolation des lots et des plans synthétiques sur l’API locale. La suite de DE-05 couvre l’approbateur authentifié et les limites de requêtes et de mémoire. [Journal technique](../journal.md#2026-12-12--de-05-validation-sur-deux-comptes-entra)
