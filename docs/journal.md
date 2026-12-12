@@ -104,3 +104,7 @@ L’essai valide la soumission par l’API du planificateur et la reprise en lec
 ## 2026-12-12 — DE-05, règles d’accès et lecture de l’audit
 
 Le cadrage recense les routes et les stockages actuels, puis définit les droits et les critères de vérification du mode professionnel. La route de questionnement transmet désormais le chemin d’audit du service sélectionné. Deux visiteurs locaux ont retrouvé chacun leur propre lot dans la démo. Le test de régression a vérifié la lecture de deux journaux synthétiques contenant le même identifiant de run. Les 651 tests locaux ont réussi sous Python 3.14.10. La prochaine étape est l’authentification à l’entrée de l’API et son raccordement à l’espace de travail. [Spécification et exercice DP-700](specifications/DE-05-securite-mode-professionnel.md)
+
+## 2026-12-12 — DE-05, pilote Entra et plans isolés
+
+Le pilote professionnel vérifie les jetons d’accès Entra et choisit un espace pour chaque compte admis du tenant configuré. Le test HTTP avec deux identités synthétiques a confirmé que chacune peut créer et lire son plan. La lecture du plan de l’autre compte et la création à partir de son lot reçoivent un `404`. Le point d’entrée `api:app` a été vérifié avec la configuration du pilote et des identifiants fictifs. L’essai réel avec Entra reste à autoriser. [Configuration et périmètre](specifications/DE-05-securite-mode-professionnel.md#pilote-dauthentification-entra-id)

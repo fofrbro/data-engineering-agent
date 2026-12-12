@@ -49,6 +49,6 @@ Après un premier essai `411`, le transport corrigé a obtenu HTTP `202` avec un
 
 ### DE-05 — Premier lot et point de reprise
 
-La matrice d’accès définit les conditions de soumission, suivi, approbation et exécution. La route de questionnement lit l’audit de l’espace sélectionné. Le contrôle local a distingué deux visiteurs de démo et deux journaux synthétiques. Le prochain lot doit raccorder une identité vérifiée au choix de l’espace sur les routes métier et tester les refus d’accès. Les quotas professionnels, l’approbateur authentifié et l’essai sur deux comptes réels restent à valider. [Spécification DE-05](specifications/DE-05-securite-mode-professionnel.md)
+La matrice d’accès définit les conditions de soumission, suivi, approbation et exécution. La route de questionnement lit l’audit de l’espace sélectionné. Le pilote professionnel rattache maintenant une identité vérifiée au chargement d’exemples et à la création et à la consultation de plans. Avec deux jetons synthétiques, chaque compte a obtenu son propre plan et un `404` pour celui de l’autre. La validation sur deux comptes réels dépend du périmètre Entra de test et de son autorisation. L’approbateur authentifié et les limites professionnelles restent à implémenter. [Spécification DE-05](specifications/DE-05-securite-mode-professionnel.md)
 
 Le cas RAG-01 sur les permissions OneLake reste prêt à exécuter sur le RAG professionnel. [Cas RAG-01](evaluations/RAG-01-permissions-onelake.md)
