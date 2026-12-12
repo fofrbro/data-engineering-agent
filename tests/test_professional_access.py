@@ -1,0 +1,195 @@
+import socket
+from time import time
+from types import SimpleNamespace
+
+import jwt
+import pytest
+from cryptography.hazmat.primitives.asymmetric import rsa
+from fastapi import HTTPException
+from fastapi.testclient import TestClient
+
+from api import create_professional_app
+from src.professional_access import EntraAccess
+
+
+TENANT = "7d6a467c-72a1-4de6-b4fb-2b64aa937a3b"
+AUDIENCE = "12345678-1234-4234-8234-123456789abc"
+CLIENT_ID = "e5400e94-07d2-485c-a220-965ebeadf1a2"
+ALPHA = "87654321-4321-4321-8321-cba987654321"
+BETA = "5e8ce349-bc89-4512-9aa4-c340b883129c"
+NOT_ALLOWED = "fa26cc11-ade9-4444-8111-c23142dda7bd"
+ISSUER = f"https://login.microsoftonline.com/{TENANT}/v2.0"
+KEY_ID = "fixture-rsa"
+
+
+@pytest.fixture(autouse=True)
+def forbid_network(monkeypatch):
+    def unexpected_network(*args, **kwargs):
+        pytest.fail("Ces tests doivent utiliser uniquement les clés synthétiques locales.")
+
+    monkeypatch.setattr(socket.socket, "connect", unexpected_network)
+    monkeypatch.setattr(socket.socket, "connect_ex", unexpected_network)
+    monkeypatch.setattr(socket, "getaddrinfo", unexpected_network)
+
+
+@pytest.fixture(scope="module")
+def signing_key():
+    return rsa.generate_private_key(public_exponent=65537, key_size=2048)
+
+
+@pytest.fixture
+def access(tmp_path, monkeypatch, signing_key):
+    provider = EntraAccess(
+        tenant_id=TENANT,
+        audience=AUDIENCE,
+        client_id=CLIENT_ID,
+        allowed_users=[ALPHA, BETA],
+        workspace_root=tmp_path / "workspaces",
+    )
+
+    def find_key(kid):
+        assert kid == KEY_ID
+        return SimpleNamespace(key=signing_key.public_key())
+
+    monkeypatch.setattr(provider._jwks, "get_signing_key", find_key)
+    return provider
+
+
+def bearer(key, *, removed_claim=None, **claims):
+    now = int(time())
+    payload = {
+        "iss": ISSUER,
+        "aud": AUDIENCE,
+        "azp": CLIENT_ID,
+        "tid": TENANT,
+        "oid": ALPHA,
+        "sub": "synthetic-subject",
+        "ver": "2.0",
+        "iat": now,
+        "nbf": now - 60,
+        "exp": now + 600,
+        "scp": "DataEngineering.Access",
+        **claims,
+    }
+    if removed_claim is not None:
+        del payload[removed_claim]
+    return "Bearer " + jwt.encode(payload, key, algorithm="RS256", headers={"kid": KEY_ID})
+
+
+@pytest.mark.parametrize("authorization", [None, "", "Basic c3ludGhldGlj", "Bearer", "Bearer invalid"])
+def test_professional_access_requires_a_valid_bearer_token(access, authorization):
+    with pytest.raises(HTTPException) as error:
+        access.workspace(authorization)
+
+    assert error.value.status_code == 401
+    assert error.value.headers == {"WWW-Authenticate": "Bearer"}
+
+
+@pytest.mark.parametrize(
+    "claims",
+    [
+        {"iss": "https://issuer.example.invalid/v2.0"},
+        {"aud": NOT_ALLOWED},
+        {"tid": NOT_ALLOWED},
+        {"oid": "not-a-uuid"},
+        {"ver": "1.0"},
+        {"exp": 1},
+        {"nbf": 4_102_444_800},
+    ],
+)
+def test_professional_access_rejects_wrong_identity_context_or_validity(access, signing_key, claims):
+    with pytest.raises(HTTPException) as error:
+        access.workspace(bearer(signing_key, **claims))
+
+    assert error.value.status_code == 401
+
+
+@pytest.mark.parametrize("missing", ["oid", "sub", "exp"])
+def test_professional_access_rejects_incomplete_identity(access, signing_key, missing):
+    with pytest.raises(HTTPException) as error:
+        access.workspace(bearer(signing_key, removed_claim=missing))
+
+    assert error.value.status_code == 401
+
+
+def test_professional_access_rejects_signature_from_another_key(access):
+    other_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+
+    with pytest.raises(HTTPException) as error:
+        access.workspace(bearer(other_key))
+
+    assert error.value.status_code == 401
+
+
+@pytest.mark.parametrize(
+    "claims", [{"oid": NOT_ALLOWED}, {"scp": "DataEngineering.Read"}, {"azp": NOT_ALLOWED}],
+)
+def test_professional_access_denies_an_unassigned_user_scope_or_client(access, signing_key, claims):
+    with pytest.raises(HTTPException) as error:
+        access.workspace(bearer(signing_key, **claims))
+
+    assert error.value.status_code == 403
+
+
+@pytest.mark.parametrize(
+    ("failure", "status"),
+    [(jwt.PyJWKClientError, 401), (jwt.PyJWKClientConnectionError, 503)],
+)
+def test_professional_access_fails_closed_when_signing_key_cannot_be_resolved(
+    access, signing_key, monkeypatch, failure, status,
+):
+    def unresolved(kid):
+        raise failure("détail synthétique du fournisseur de clés")
+
+    monkeypatch.setattr(access._jwks, "get_signing_key", unresolved)
+    with pytest.raises(HTTPException) as error:
+        access.workspace(bearer(signing_key))
+
+    assert error.value.status_code == status
+    assert "détail synthétique" not in error.value.detail
+
+
+def test_professional_access_provides_distinct_stable_workspaces(access, signing_key):
+    alpha = access.workspace(bearer(signing_key, oid=ALPHA, sub="synthetic-alpha"))
+    beta = access.workspace(bearer(signing_key, oid=BETA, sub="synthetic-beta"))
+    alpha_again = access.workspace(bearer(signing_key, oid=ALPHA, sub="synthetic-alpha"))
+
+    assert alpha_again is alpha
+    assert alpha is not beta
+    assert alpha.upload_dir != beta.upload_dir
+    assert alpha.archive_dir != beta.archive_dir
+    assert alpha.service is not beta.service
+    assert alpha.sessions is not beta.sessions
+    assert alpha.llm_client is beta.llm_client is None
+
+
+def test_professional_routes_select_plans_using_the_verified_identity(access, signing_key):
+    with TestClient(create_professional_app(access)) as client:
+        assert client.get("/health").status_code == 200
+        assert client.get("/api/files").status_code == 401
+        created = []
+        for user, sample in ((ALPHA, "ventes"), (BETA, "rejet")):
+            authenticate = {"Authorization": bearer(signing_key, oid=user)}
+            batch = client.post(f"/api/samples/{sample}", headers=authenticate)
+            assert batch.status_code == 200
+            file_id = batch.json()["file_id"]
+            plan = client.post("/api/workflow/plan", json={"file_id": file_id}, headers=authenticate)
+            assert plan.status_code == 200
+            created.append((authenticate, file_id, plan.json()["plans"][0]))
+
+        for own, other in (created, created[::-1]):
+            authenticate, file_id, plan = own
+            other_plan = other[2]
+            own_response = client.get(f"/api/workflow/{plan['plan_id']}", headers=authenticate)
+            assert own_response.status_code == 200
+            assert own_response.json() == plan
+            files = client.get("/api/files", headers=authenticate).json()["files"]
+            assert [item["file_id"] for item in files] == [file_id]
+            inaccessible = client.get(f"/api/workflow/{other_plan['plan_id']}", headers=authenticate)
+            absent = client.get("/api/workflow/nonexistent", headers=authenticate)
+            assert inaccessible.status_code == absent.status_code == 404
+            assert inaccessible.json() == absent.json()
+            foreign_batch = client.post("/api/workflow/plan", json={"file_id": other[1]}, headers=authenticate)
+            assert foreign_batch.status_code == 404
+            assert client.post(f"/api/workflow/{plan['plan_id']}/execute", headers=authenticate).status_code == 404
+            assert client.post("/api/contracts/approve", headers=authenticate).status_code == 404

@@ -37,3 +37,20 @@ L’espace applicatif désigne les données et le journal gérés par l’agent.
 Deux sessions synthétiques de démo ont chacune chargé un exemple. Après réutilisation de leur cookie avec la dépendance de l’API, chaque liste contenait exactement le lot du visiteur. Un test de régression couvre aussi deux journaux contenant le même identifiant de run et des fichiers sources distincts. Chaque appel à la route de questionnement a restitué le fichier de son propre espace. Le modèle a été simulé. Ce test commence après la sélection de l’espace. [Test de la route](../../tests/test_api.py)
 
 **Exercice DP-700.** Un collègue a le droit de consulter le résultat d’un notebook. Quel droit supplémentaire faudrait-il pour lui confier la validation d’un contrat dans l’agent, et quelle trace permettrait ensuite de lui attribuer cette décision ?
+
+## Pilote d’authentification Entra ID
+
+Le pilote active une API distincte pour préparer et consulter des plans à partir des exemples du dépôt. Les opérations ouvertes sont `GET /api/config`, `POST /api/samples/{key}`, `GET /api/files`, `POST /api/workflow/plan` et `GET /api/workflow/{plan_id}`. Les routes métier exigent un jeton Bearer. Un seul processus conserve les plans et les lots en mémoire. Le pilote expose également `GET /health` pour la supervision.
+
+| Variable | Valeur attendue |
+| --- | --- |
+| `PROFESSIONAL_MODE` | `true` |
+| `ENTRA_TENANT_ID` | Identifiant du tenant de test |
+| `ENTRA_API_CLIENT_ID` | Identifiant de l’application qui expose l’API pour laquelle Entra émet des jetons d’accès v2 |
+| `ENTRA_CALLER_CLIENT_ID` | Identifiant de l’application cliente autorisée à demander le jeton pour l’utilisateur |
+| `ENTRA_ALLOWED_USERS` | Identifiants d’objet des utilisateurs admis, séparés par des virgules |
+| `PROFESSIONAL_WORKSPACE_ROOT` | Racine du stockage privé, réservée au pilote |
+
+L’application cliente demande le scope délégué `api://<identifiant-de-l-api>/DataEngineering.Access` lorsque l’URI d’application suit le format par défaut. L’API vérifie la signature avec les clés publiques du tenant configuré. Elle contrôle l’émetteur, l’audience, la version, les dates de validité, le client et le scope, puis associe l’identifiant d’objet admis à un espace. Une configuration manquante ou l’activation simultanée de la démo fait échouer le démarrage du pilote. [Validation des revendications Entra](https://learn.microsoft.com/fr-fr/entra/identity-platform/claims-validation)
+
+Le test HTTP local a soumis deux jetons signés avec une clé synthétique. Chaque compte a chargé un exemple, créé un plan et retrouvé son propre lot. Dans les deux sens, la consultation du plan de l’autre compte a retourné le même `404` qu’un plan absent. Les opérations d’upload libre, d’approbation et d’exécution restent à raccorder. L’essai réel nécessite les inscriptions Entra, le consentement au scope, deux comptes dans le tenant de test et un périmètre de lancement autorisé.

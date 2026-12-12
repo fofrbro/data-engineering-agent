@@ -36,6 +36,7 @@ from src.demo.workspace import (
 )
 from src.discovery.format_detector import SUPPORTED_EXTENSIONS
 from src.discovery.archive import ArchiveError, extract_data_files
+from src.professional_access import EntraAccess
 from src.semantic.column_naming import parse_column_names
 from src.contract.contract_lifecycle import (
     ContractStatusError,
@@ -668,6 +669,71 @@ async def get_api_info():
             "execute": "POST /api/workflow/{plan_id}/execute"
         }
     }
+
+
+class ProfessionalPlanRequest(BaseModel):
+    model_config = {"extra": "forbid"}
+
+    file_id: str
+
+
+def create_professional_app(access: EntraAccess) -> FastAPI:
+    """Expose le dépôt d’exemples et le suivi de plans par identité."""
+    professional_app = FastAPI(
+        title="Data Engineering Agent API", docs_url=None, redoc_url=None, openapi_url=None,
+    )
+    professional_app.get("/health")(health_check)
+
+    def authenticated_workspace(request: Request) -> Workspace:
+        return access.workspace(request.headers.get("authorization"))
+
+    def plan_summary(plan: dict) -> dict:
+        return {key: plan[key] for key in ("plan_id", "dataset", "status", "contract_status", "validation")}
+
+    @professional_app.get("/api/config")
+    async def professional_config(workspace: Workspace = Depends(authenticated_workspace)):
+        return {"professional": True, "samples": [sample.to_dict() for sample in SAMPLES]}
+
+    @professional_app.post("/api/samples/{key}")
+    async def professional_sample(key: str, workspace: Workspace = Depends(authenticated_workspace)):
+        batch = await load_sample(key, workspace)
+        return {"file_id": batch["file_id"]}
+
+    @professional_app.get("/api/files")
+    async def professional_files(workspace: Workspace = Depends(authenticated_workspace)):
+        return {"files": [
+            {"file_id": file_id, "file_name": session["file_name"]}
+            for file_id, session in workspace.sessions.copy().items()
+        ]}
+
+    @professional_app.post("/api/workflow/plan")
+    async def professional_plan(request: ProfessionalPlanRequest, workspace: Workspace = Depends(authenticated_workspace)):
+        response = await create_workflow_plan(WorkflowPlanRequest(file_id=request.file_id), workspace)
+        return {"plans": [plan_summary(plan) for plan in response["plans"]]}
+
+    @professional_app.get("/api/workflow/{plan_id}")
+    async def professional_plan_status(plan_id: str, workspace: Workspace = Depends(authenticated_workspace)):
+        try:
+            return plan_summary(workspace.service.view(plan_id))
+        except KeyError:
+            raise HTTPException(404, "Plan introuvable.") from None
+
+    return professional_app
+
+
+professional_mode = os.getenv("PROFESSIONAL_MODE", "false").strip().lower()
+if professional_mode not in ("true", "false"):
+    raise ValueError("PROFESSIONAL_MODE doit être true ou false.")
+if professional_mode == "true":
+    if DEMO_MODE:
+        raise ValueError("Choisir un seul mode parmi le mode professionnel et la démo.")
+    app = create_professional_app(EntraAccess(
+        tenant_id=os.environ["ENTRA_TENANT_ID"],
+        audience=os.environ["ENTRA_API_CLIENT_ID"],
+        client_id=os.environ["ENTRA_CALLER_CLIENT_ID"],
+        allowed_users=[user.strip() for user in os.environ["ENTRA_ALLOWED_USERS"].split(",")],
+        workspace_root=Path(os.environ["PROFESSIONAL_WORKSPACE_ROOT"]),
+    ))
 
 
 if __name__ == "__main__":
