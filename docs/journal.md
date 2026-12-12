@@ -120,3 +120,7 @@ Le mainteneur a accordé le consentement administrateur à l’autorisation dél
 ## 2026-12-12 — DE-05, attribution de l’approbation d’un contrat
 
 Le propriétaire peut confier une proposition à un autre compte Entra habilité. Le test HTTP local vérifie l’accès au seul contrat attribué, le refus d’une révision périmée, le rejet d’un champ d’identité fourni par le client et la réutilisation du reçu après une répétition. Le journal SQLite contient une seule décision et le contrat revu. L’identité de l’approbateur provient du jeton vérifié. L’essai réel de cette nouvelle étape reste à effectuer. [Spécification de la revue](specifications/DE-05-securite-mode-professionnel.md#approbation-dun-contrat-par-une-identité-entra)
+
+## 2026-12-12 — DE-05, préparation de l’essai interactif d’approbation
+
+Le lanceur de validation Entra permet de confier le contrat du compte A au compte B. Il présente la proposition du compte B, attend la confirmation humaine, puis vérifie l’approbateur, la révision et la relecture du même reçu par A. Les tests sur l’API locale couvrent la confirmation et l’interruption avec deux jetons signés localement. Le contrôle réel reprend le tenant et les comptes de l’essai d’isolation. [Procédure d’approbation](specifications/DE-05-pilote-entra.md#vérifier-lapprobation-sur-linux-mint)

@@ -57,3 +57,27 @@ Le mainteneur a inscrit l’API et le client dans le tenant utilisé pour les es
 | B | Un seul lot, celui créé par B | HTTP `200` | HTTP `404` |
 
 Ce résultat valide l’authentification Entra et l’isolation des lots et des plans synthétiques sur l’API locale. La suite de DE-05 couvre l’approbateur authentifié et les limites de requêtes et de mémoire. [Journal technique](../journal.md#2026-12-12--de-05-validation-sur-deux-comptes-entra)
+
+## Vérifier l’approbation sur Linux Mint
+
+Utilisez les mêmes inscriptions Entra, le même consentement et les deux comptes du premier essai. Relisez la configuration ci-dessus dans le terminal qui lancera le serveur et le contrôle. Le compte A crée le plan. Le compte B est le seul approbateur déclaré pour cet essai. Arrêtez l’instance précédente du pilote si elle tourne encore, mettez le dépôt à jour sur `codex/plan-action`, puis démarrez un processus neuf.
+
+```bash
+export ENTRA_APPROVER_USERS="$de05_user_b"
+PROFESSIONAL_WORKSPACE_ROOT=$(mktemp -d /tmp/de05-approbation.XXXXXXXX)
+export PROFESSIONAL_WORKSPACE_ROOT
+
+.venv/bin/python -m uvicorn api:app --host 127.0.0.1 --port 8765 &
+de05_server_pid=$!
+```
+
+Une fois le serveur à l’écoute, lancez le contrôle avec l’ID d’objet du compte B.
+
+```bash
+kill -0 "$de05_server_pid" &&
+.venv/bin/python -m scripts.check_professional_entra --approver-id "$de05_user_b"
+```
+
+Le navigateur ouvre les connexions A et B. Le lanceur reproduit le test d’isolation, puis A confie son contrat à B. Relisez la proposition affichée dans le terminal. Tapez `APPROUVER` pour enregistrer la décision ou appuyez sur Entrée pour interrompre le test. Après validation, le lanceur vérifie l’identité et la révision du reçu et confirme que A retrouve ce même reçu.
+
+Relevez les lignes **Approbation** et **Résultat**. Elles suffisent pour consigner le résultat du pilote. En cas d’arrêt, relevez uniquement le message d’arrêt. Une interruption avant confirmation laisse l’attribution en mémoire. Un nouvel essai commence avec un processus neuf et un autre répertoire temporaire. Le journal de décision se trouve dans l’espace temporaire du compte A. [Contrat de l’API](DE-05-securite-mode-professionnel.md#approbation-dun-contrat-par-une-identité-entra)

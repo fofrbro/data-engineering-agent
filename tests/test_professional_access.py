@@ -4,6 +4,7 @@ import socket
 import sqlite3
 from time import time
 from types import SimpleNamespace
+from uuid import UUID
 
 import jwt
 import pytest
@@ -12,7 +13,7 @@ from fastapi import HTTPException
 from fastapi.testclient import TestClient
 
 from api import create_professional_app
-from scripts.check_professional_entra import check_accounts, check_server
+from scripts.check_professional_entra import PilotError, check_accounts, check_approval, check_server
 from src.fabric import private_sqlite
 from src.professional_access import EntraAccess
 
@@ -212,6 +213,32 @@ def test_local_pilot_checks_two_accounts_without_reporting_identifiers(access, s
     assert "Sans jeton · HTTP 401" in output
     assert output.count("plan propre HTTP 200 · plan de l’autre compte HTTP 404") == 2
     assert all(value not in output for value in (first, second, ALPHA, BETA))
+
+
+@pytest.mark.parametrize("confirmation", ["APPROUVER", ""])
+def test_local_pilot_waits_for_confirmation_before_approval(access, signing_key, capsys, monkeypatch, confirmation):
+    author, reviewer = (bearer(signing_key, oid=user).removeprefix("Bearer ") for user in (ALPHA, BETA))
+    with TestClient(create_professional_app(access)) as client:
+        plan_id, _ = check_accounts(client, author, reviewer)
+        monkeypatch.setattr("builtins.input", lambda prompt: confirmation)
+        arguments = {
+            "tenant": UUID(TENANT), "approver": UUID(BETA), "plan_id": plan_id,
+            "author_token": author, "approver_token": reviewer,
+        }
+        if confirmation:
+            check_approval(client, **arguments)
+        else:
+            with pytest.raises(PilotError, match="Approbation interrompue"):
+                check_approval(client, **arguments)
+        plan = client.get(
+            f"/api/workflow/{plan_id}", headers={"Authorization": f"Bearer {author}"},
+        ).json()
+        assert ("contract_approval" in plan) == bool(confirmation)
+
+    output = capsys.readouterr().out
+    assert "Contrat synthétique présenté au compte B." in output
+    assert ("compte B confirmé" in output) == bool(confirmation)
+    assert all(value not in output for value in (author, reviewer, TENANT, ALPHA, BETA, plan_id))
 
 
 def test_contract_approval_records_only_the_assigned_reviewer_and_revision(access, signing_key, monkeypatch):
