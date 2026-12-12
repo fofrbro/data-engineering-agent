@@ -43,9 +43,53 @@ assert any(event.stage == "SUBMISSION_UNKNOWN" for event in events)
 
 Le runner et le journal utilisent des doubles en mémoire. Le verrou protège les appels qui partagent ce journal dans un processus. L’horloge borne les observations et les pauses. Un futur transport devra aussi borner la durée de chaque appel.
 
-## Suite avant un essai Fabric
+## Journal durable et reprise
 
-Conserver la réservation de soumission et la corrélation dans un journal durable partagé entre processus. Côté Fabric, valider le workspace, le notebook, l’hôte et le chemin de toute référence de suivi avant émission d’un jeton. Confirmer comment un lancement dont la réponse se perd peut être relié au run sans se fonder uniquement sur son heure. En l’absence de preuve exacte, garder l’état incertain et demander une intervention. Le déclenchement dans le workspace de test et toute annulation nécessitent un périmètre approuvé. [API des notebooks Fabric](https://learn.microsoft.com/fr-fr/fabric/data-engineering/notebook-public-api) · [Planificateur de jobs Fabric](https://learn.microsoft.com/fr-fr/rest/api/fabric/core/job-scheduler)
+`open_notebook_journal` ouvre un journal SQLite privé lié au tenant, au workspace, au Lakehouse, au dataset et au notebook. Le verrou Linux est conservé durant toute la session. Le moteur valide l’événement de tentative dans SQLite avant d’appeler le runner. Une relance réutilise le même répertoire. L’ouverture sans `create=True` refuse un journal absent.
+
+```python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from src.fabric.notebook_journal import open_notebook_journal
+from src.fabric.notebook_orchestration import PollPolicy, run_notebook
+from src.fabric.notebook_simulation import LocalNotebookRunner, NotebookTarget
+from src.fabric.simulation import FabricScope
+
+target = NotebookTarget(
+    FabricScope("tenant-test", "workspace-test", "lakehouse-test", "ventes"),
+    "notebook-test",
+)
+runner = LocalNotebookRunner(
+    allowed_target=target, statuses=("PENDING", "RUNNING", "SUCCEEDED"),
+)
+policy = PollPolicy(max_observations=1)
+with TemporaryDirectory() as folder:
+    directory = Path(folder) / "notebook"
+    with open_notebook_journal(directory, allowed_target=target, create=True) as journal:
+        first = run_notebook(runner, journal, target, "run-test", approved=True, policy=policy)
+    with open_notebook_journal(directory, allowed_target=target) as journal:
+        resumed = run_notebook(runner, journal, target, "run-test", approved=True, policy=policy)
+        events = journal.history(target, "run-test")
+
+assert first.status == "PENDING"
+assert resumed.status == "SUCCEEDED"
+assert first.job_id == resumed.job_id
+assert sum(event.stage == "SUBMISSION_STARTED" for event in events) == 1
+```
+
+Utiliser un seul journal canonique par cible. Le verrou exclut les autres processus qui ouvrent ce répertoire Linux. Des copies ou une recréation du journal ne coordonnent pas les soumissions entre elles. Après un arrêt de processus durant la soumission, le marqueur déjà enregistré provoque une recherche du job, jamais une nouvelle soumission.
+
+## Corrélation disponible dans Fabric
+
+| Preuve disponible | Décision |
+| --- | --- |
+| Réponse `202 Accepted` et en-tête `Location` | L’exemple officiel du planificateur fournit l’URL exacte du job avec workspace, item et identifiant d’instance. Vérifier l’origine HTTPS, la route et les identifiants attendus avant usage. Extraire et enregistrer le `jobInstanceId` avec le run, puis attendre la durée demandée par `Retry-After` avant la première lecture. |
+| Identifiant d’instance conservé | Reprendre par **Get Item Job Instance** et vérifier au minimum `id`, `itemId` et le type attendu. Mapper les états documentés. Le statut `Deduped` signifie que cette invocation a été ignorée en présence d’une autre du même type. Il ne prouve ni le succès de notre run ni l’identité du job à suivre. |
+| Réponse de soumission entièrement perdue | **List Item Job Instances** expose les identifiants d’instance, l’item, le type, les états, les dates et `rootActivityId`. Les schémas publics de lecture et de liste ne renvoient ni l’identifiant de run du client ni les paramètres transmis à la soumission. `rootActivityId` sert au traçage Microsoft et le contrat ne le relie pas à un identifiant fourni par le client. Même une seule entrée dans une fenêtre horaire est insuffisante. |
+| Recherche sans preuve exacte | Conserver `SUBMISSION_UNKNOWN`. La liste est paginée et les historiques sont limités pour la plupart des types d’items. Une liste vide ne prouve pas l’absence du job. Toute indication issue des journaux ou d’un marqueur de corrélation devra être qualifiée avant d’autoriser une association. |
+
+Vérification du 12 décembre 2026 à partir de la documentation et des schémas publics Microsoft. Le suivi réel devra borner chaque appel et désactiver les redirections authentifiées. Le lancement et l’annulation dans Fabric restent soumis à leur propre périmètre et à une autorisation. [Soumission](https://learn.microsoft.com/en-us/rest/api/fabric/core/job-scheduler/run-on-demand-item-job) · [Lecture d’un job](https://learn.microsoft.com/en-us/rest/api/fabric/core/job-scheduler/get-item-job-instance) · [Liste des jobs](https://learn.microsoft.com/en-us/rest/api/fabric/core/job-scheduler/list-item-job-instances) · [Schéma du planificateur](https://github.com/microsoft/fabric-rest-api-specs/blob/main/platform/swagger.json) · [Schémas de réponse](https://github.com/microsoft/fabric-rest-api-specs/blob/main/platform/definitions/platform.json)
 
 ## Exercice DP-700
 

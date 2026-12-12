@@ -65,3 +65,9 @@ Les deux sorties indiquent exactement la même empreinte SHA-256 du manifeste, d
 ## 2026-12-11 — DE-04, simulation des notebooks
 
 Le simulateur enregistre une tentative avant soumission et reprend le suivi d’un job exact après perte de réponse. Une recherche vide ou ambiguë ne déclenche aucune seconde soumission. Le suivi borne ses observations et distingue réussite, échec et annulation. La relecture indépendante a vérifié la corrélation et l’absence de réseau ou de jeton. Les 598 tests locaux ont réussi, dont 17 tests de simulation DE-04. Le journal reste en mémoire. La persistance entre processus et la corrélation du job sur le service Fabric restent à implémenter et vérifier. [Simulation DE-04](specifications/DE-04-notebooks-fabric.md)
+
+## 2026-12-12 — DE-04, journal durable et contrat de corrélation Fabric
+
+Le journal SQLite privé fixe la cible et conserve la tentative avant l’appel de soumission. Un arrêt brutal simulé du processus laisse une tentative durable. La reprise recherche le job et garde l’état incertain lorsque la recherche est vide. Lorsqu’un job est déjà lié, la reprise suit le même identifiant. Les 609 tests locaux ont réussi, dont 11 tests du journal durable. Les tests précédents du pilote Parquet réussissent avec le même verrou SQLite mutualisé.
+
+Les spécifications Microsoft confirment que la réponse `202` fournit la référence précise du job. Les réponses documentées de lecture et de liste ne renvoient pas l’identifiant du run du client en cas de perte complète de cette référence. La suite consiste à adapter le suivi Fabric aux références validées et à conserver un état incertain lorsque la preuve manque. [Journal et contrat DE-04](specifications/DE-04-notebooks-fabric.md)

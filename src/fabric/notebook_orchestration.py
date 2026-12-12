@@ -2,11 +2,11 @@
 
 import math
 from collections.abc import Callable, Iterator
-from contextlib import contextmanager
+from contextlib import AbstractContextManager, contextmanager
 from dataclasses import dataclass
 from threading import Lock
 from time import monotonic, sleep as wait
-from typing import Literal
+from typing import Literal, Protocol
 
 from src.fabric.notebook_simulation import (
     NotebookJob,
@@ -47,6 +47,14 @@ class PollPolicy:
 class NotebookRunResult:
     status: NotebookStatus | Literal["SUBMISSION_UNKNOWN", "SUBMISSION_REJECTED"]
     job_id: str | None
+
+
+class NotebookJournal(Protocol):
+    def exclusive(self, target: NotebookTarget) -> AbstractContextManager[None]: ...
+
+    def record(self, target: NotebookTarget, event: RunEvent) -> None: ...
+
+    def history(self, target: NotebookTarget, run_id: str) -> tuple[RunEvent, ...]: ...
 
 
 class LocalNotebookJournal:
@@ -116,7 +124,7 @@ def _find_exact(
 
 def _observe_until_terminal(
     runner: NotebookJobRunner,
-    journal: LocalNotebookJournal,
+    journal: NotebookJournal,
     target: NotebookTarget,
     run_id: str,
     job_id: str,
@@ -150,7 +158,7 @@ def _observe_until_terminal(
 
 def run_notebook(
     runner: NotebookJobRunner,
-    journal: LocalNotebookJournal,
+    journal: NotebookJournal,
     target: NotebookTarget,
     run_id: str,
     *,
