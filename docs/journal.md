@@ -89,3 +89,14 @@ Le mainteneur a validé la création de `DE04_Pilote` dans l’espace Fabric de 
 Le mainteneur a vérifié le mode **Exécuter uniquement** dans Fabric pour le compte partagé et obtenu un jeton Fabric via Azure CLI sur Linux Mint. La sortie du pilote indique `SUBMISSION_UNKNOWN`, `POST 1`, `GET 0` et HTTP `411`. Le journal reste la trace de cette tentative, sans référence de job à suivre.
 
 Le contrat Microsoft prévoit un corps facultatif. L’ancien transport ne donnait aucune longueur pour le POST vide. curl a reproduit le `411` contre un serveur HTTP local exigeant une longueur, puis a obtenu un `202` simulé avec `Content-Length: 0`. Le correctif ajoute cet en-tête au seul POST Fabric. Les 650 tests passent sous Python 3.14.10, dont la vérification qu’un `411` bloque toute relance avec le même journal. La validation du correctif sur Fabric reste à autoriser. [Contrat Fabric](https://github.com/microsoft/fabric-rest-api-specs/blob/f9be01fed991e2cb7d96f003dbd0ca09efaf870a/platform/swagger.json) · [RFC 9110, HTTP 411](https://www.rfc-editor.org/rfc/rfc9110.html#section-15.5.12)
+
+## 2026-12-12 — DE-04, pilote notebook validé sur Fabric
+
+Le mainteneur a autorisé un essai distinct du transport corrigé sur le même notebook de test. L’onglet **Spark** des exécutions récentes était vide avant cet essai. Depuis Linux Mint et avec le compte de test, le mainteneur a soumis le notebook et rouvert le journal du second essai pour le suivi.
+
+| Étape | Résultat rapporté | POST | GET |
+| --- | --- | ---: | ---: |
+| Soumission | HTTP `202`, `PENDING`, délai demandé de 60 s | 1 | 0 |
+| Suivi | `SUCCEEDED`, même empreinte du job | 0 | 1 |
+
+L’essai valide la soumission par l’API du planificateur et la reprise en lecture du job journalisé jusqu’au succès. Le premier journal conserve séparément la trace du `411`. La reprise après perte complète du reçu reste couverte en simulation. Le prochain lot du plan est DE-05, la sécurité du mode professionnel. [Procédure et résultat](specifications/DE-04-pilote-notebook.md#résultats-sur-fabric) · [Plan d’action](plan-action-codex.md#suite-ordonnée-après-validation-de-de-01)
