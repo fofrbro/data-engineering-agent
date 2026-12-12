@@ -1,6 +1,7 @@
 """Vérifie le pilote professionnel sur un serveur local avec deux comptes Entra."""
 
 import argparse
+import json
 import os
 from uuid import UUID
 
@@ -26,7 +27,7 @@ def check_server(client):
     print("Sans jeton · HTTP 401")
 
 
-def check_accounts(client, first_token: str, second_token: str) -> None:
+def check_accounts(client, first_token: str, second_token: str) -> list[str]:
     accounts = [
         ("A", "ventes", {"Authorization": f"Bearer {first_token}"}),
         ("B", "rejet", {"Authorization": f"Bearer {second_token}"}),
@@ -64,6 +65,52 @@ def check_accounts(client, first_token: str, second_token: str) -> None:
         other = f"/api/workflow/{plan_ids[1 - index]}"
         expect(client, "GET", other, 404, f"Plan de l’autre compte vu par {label}", headers=headers)
         print(f"Compte {label} · lot isolé · plan propre HTTP 200 · plan de l’autre compte HTTP 404")
+    return plan_ids
+
+
+def check_approval(
+    client, *, tenant: UUID, approver: UUID, plan_id: str, author_token: str, approver_token: str,
+) -> None:
+    path = f"/api/workflow/{UUID(plan_id)}"
+    author = {"Authorization": f"Bearer {author_token}"}
+    reviewer = {"Authorization": f"Bearer {approver_token}"}
+    expect(client, "GET", f"{path}/contract-review", 404, "Revue avant attribution", headers=reviewer)
+    assignment = expect(
+        client, "POST", f"{path}/assign-approver", 200, "Attribution par A",
+        headers=author, json={"approver_id": str(approver)},
+    ).json()
+    proposal = expect(
+        client, "GET", f"{path}/contract-review", 200, "Lecture par B", headers=reviewer,
+    ).json()
+    if proposal != assignment or proposal["plan_id"] != plan_id:
+        raise PilotError("La proposition reçue par B diffère de celle attribuée par A.")
+    revision = proposal["contract_revision"]
+    print("Contrat synthétique présenté au compte B.")
+    print(json.dumps(proposal["contract"], ensure_ascii=False, indent=2))
+    try:
+        confirmation = input("Saisis APPROUVER pour valider cette révision (Entrée pour arrêter) : ")
+    except (EOFError, KeyboardInterrupt):
+        raise PilotError("Approbation interrompue.") from None
+    if confirmation != "APPROUVER":
+        raise PilotError("Approbation interrompue.")
+
+    receipt = expect(
+        client, "POST", f"{path}/approve-contract", 200, "Approbation par B",
+        headers=reviewer, json={"contract_revision": revision},
+    ).json()
+    expected = {
+        "action": "APPROVE_CONTRACT",
+        "status": "VALIDATED",
+        "reviewed_by": f"entra:{tenant}:{approver}",
+        "plan_id": plan_id,
+        "contract_revision": revision,
+    }
+    if any(receipt.get(key) != value for key, value in expected.items()):
+        raise PilotError("Le reçu ne correspond pas à l’identité ou à la révision attendue.")
+    plan = expect(client, "GET", path, 200, "Relecture par A", headers=author).json()
+    if plan.get("contract_approval") != receipt:
+        raise PilotError("A ne retrouve pas le même reçu dans son plan.")
+    print("Approbation · compte B confirmé · révision confirmée · reçu retrouvé par A")
 
 
 def sign_in(msal, tenant: UUID, caller: UUID, scope: str, label: str) -> str:
@@ -83,6 +130,9 @@ def sign_in(msal, tenant: UUID, caller: UUID, scope: str, label: str) -> str:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument(
+        "--approver-id", type=UUID, help="ID d’objet du compte B pour le test interactif d’approbation.",
+    )
     args = parser.parse_args(argv)
     if not 1 <= args.port <= 65535:
         parser.error("Le port doit être compris entre 1 et 65535.")
@@ -102,14 +152,20 @@ def main(argv: list[str] | None = None) -> int:
         ) as client:
             check_server(client)
             tokens = [sign_in(msal, tenant, caller, scope, label) for label in ("A", "B")]
-            check_accounts(client, *tokens)
+            plan_ids = check_accounts(client, *tokens)
+            if args.approver_id is not None:
+                check_approval(
+                    client, tenant=tenant, approver=args.approver_id, plan_id=plan_ids[0],
+                    author_token=tokens[0], approver_token=tokens[1],
+                )
     except PilotError as error:
         print(f"Pilote arrêté · {error}")
         return 1
     except (httpx.HTTPError, KeyError, ValueError, TypeError, OSError):
         print("Pilote arrêté · vérifiez la configuration, le navigateur et le serveur local.")
         return 1
-    print("Résultat · VALIDÉ · deux comptes et deux plans isolés")
+    result = "deux comptes et deux plans isolés" if args.approver_id is None else "approbation attribuée au compte B"
+    print(f"Résultat · VALIDÉ · {result}")
     return 0
 
 
