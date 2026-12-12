@@ -81,3 +81,7 @@ kill -0 "$de05_server_pid" &&
 Le navigateur ouvre les connexions A et B. Le lanceur reproduit le test d’isolation, puis A confie son contrat à B. Relisez la proposition affichée dans le terminal. Tapez `APPROUVER` pour enregistrer la décision ou appuyez sur Entrée pour interrompre le test. Après validation, le lanceur vérifie l’identité et la révision du reçu et confirme que A retrouve ce même reçu.
 
 Relevez les lignes **Approbation** et **Résultat**. Elles suffisent pour consigner le résultat du pilote. En cas d’arrêt, relevez uniquement le message d’arrêt. Une interruption avant confirmation laisse l’attribution en mémoire. Un nouvel essai commence avec un processus neuf et un autre répertoire temporaire. Le journal de décision se trouve dans l’espace temporaire du compte A. [Contrat de l’API](DE-05-securite-mode-professionnel.md#approbation-dun-contrat-par-une-identité-entra)
+
+## Résultat de l’approbation avec Entra
+
+Le 12 décembre 2026, le mainteneur a vérifié l’approbation d’un contrat synthétique avec deux comptes Entra sur l’API locale. Après avoir lu la proposition, il a saisi `APPROUVER`. Le POST du compte B et la lecture du compte A ont chacun renvoyé HTTP `200`. Le lanceur a affiché `VALIDÉ` après avoir vérifié l’identité de l’approbateur et la révision, puis comparé les deux reçus. L’intégration du reçu au moteur d’exécution reste à réaliser. [Journal technique](../journal.md#2026-12-12--de-05-approbation-validée-sur-deux-comptes-entra)
