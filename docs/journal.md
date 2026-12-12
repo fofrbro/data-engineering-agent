@@ -112,3 +112,7 @@ Le pilote professionnel vérifie les jetons d’accès Entra et choisit un espac
 ## 2026-12-12 — DE-05, préparation de l’essai sur deux comptes
 
 Le lanceur prépare deux plans depuis les exemples, vérifie les listes et compare les accès des deux comptes. Le parcours HTTP a réussi avec des jetons signés localement. Les 675 tests ont réussi. Une sonde de la métadonnée publique OpenID Connect a reçu un refus du proxy Cloud avant la connexion à Microsoft. La procédure décrit le test sur Linux Mint avec deux inscriptions d’application et le scope délégué de l’API. Le consentement et les connexions réelles restent à réaliser dans le tenant retenu. [Procédure d’essai Entra](specifications/DE-05-pilote-entra.md)
+
+## 2026-12-12 — DE-05, validation sur deux comptes Entra
+
+Le mainteneur a accordé le consentement administrateur à l’autorisation déléguée du pilote dans le tenant des essais Fabric. Il a lancé le contrôle sur l’API locale de Linux Mint et transmis le résultat `VALIDÉ`. Les deux comptes retrouvent chacun leur seul lot. Pour chacun, la consultation de son plan renvoie HTTP `200`, et celle du plan de l’autre compte HTTP `404`. Les contrôles portent sur les exemples du dépôt. La prochaine étape est l’approbation attribuée à une identité vérifiée. [Résultat de l’essai](specifications/DE-05-pilote-entra.md#résultat-de-lessai-sur-deux-comptes-entra)
