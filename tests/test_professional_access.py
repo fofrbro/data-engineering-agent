@@ -1,4 +1,7 @@
+from contextlib import closing
+import json
 import socket
+import sqlite3
 from time import time
 from types import SimpleNamespace
 
@@ -45,6 +48,7 @@ def access(tmp_path, monkeypatch, signing_key):
         audience=AUDIENCE,
         client_id=CLIENT_ID,
         allowed_users=[ALPHA, BETA],
+        approver_users=(BETA,),
         workspace_root=tmp_path / "workspaces",
     )
 
@@ -207,3 +211,58 @@ def test_local_pilot_checks_two_accounts_without_reporting_identifiers(access, s
     assert "Sans jeton · HTTP 401" in output
     assert output.count("plan propre HTTP 200 · plan de l’autre compte HTTP 404") == 2
     assert all(value not in output for value in (first, second, ALPHA, BETA))
+
+
+def test_contract_approval_records_only_the_assigned_reviewer_and_revision(access, signing_key, monkeypatch):
+    author = {"Authorization": bearer(signing_key, oid=ALPHA)}
+    reviewer = {"Authorization": bearer(signing_key, oid=BETA)}
+    with TestClient(create_professional_app(access)) as client:
+        batch = client.post("/api/samples/ventes", headers=author).json()
+        plan = client.post("/api/workflow/plan", headers=author, json=batch).json()["plans"][0]
+        unrelated = client.post("/api/workflow/plan", headers=author, json=batch).json()["plans"][0]
+        path = f"/api/workflow/{plan['plan_id']}"
+        assign = f"{path}/assign-approver"
+        approve = f"{path}/approve-contract"
+        view = f"{path}/contract-review"
+
+        assert client.get(view, headers=reviewer).status_code == 404
+        assert client.post(assign, headers=author, json={"approver_id": ALPHA}).status_code == 403
+        assignment = client.post(assign, headers=author, json={"approver_id": BETA})
+        assert assignment.status_code == 200
+        proposal = client.get(view, headers=reviewer).json()
+        assert proposal == assignment.json()
+        assert proposal["contract"]["dataset"] == plan["dataset"]
+        assert "source_file" not in proposal["contract"]
+        assert client.get(path, headers=reviewer).status_code == 404
+        assert client.get(
+            f"/api/workflow/{unrelated['plan_id']}/contract-review", headers=reviewer,
+        ).status_code == 404
+
+        body = {"contract_revision": proposal["contract_revision"]}
+        assert client.post(approve, json=body).status_code == 401
+        assert client.post(approve, headers=author, json=body).status_code == 404
+        assert client.post(approve, headers=reviewer, json={**body, "reviewer": ALPHA}).status_code == 422
+        assert client.post(
+            approve, headers=reviewer, json={"contract_revision": "0" * 64},
+        ).status_code == 409
+        current = access.workspace(author["Authorization"]).service.get(plan["plan_id"])
+        with monkeypatch.context() as change:
+            change.setitem(current.contract, "description", "Nouvelle description synthétique")
+            assert client.post(approve, headers=reviewer, json=body).status_code == 409
+        assert client.get(path, headers=author).json() == plan
+
+        response = client.post(approve, headers=reviewer, json=body)
+        assert response.status_code == 200
+        decision = response.json()
+        assert decision["reviewed_by"] == f"entra:{TENANT}:{BETA}"
+        assert decision["contract_revision"] == body["contract_revision"]
+        assert decision["status"] == "VALIDATED"
+        assert client.post(approve, headers=reviewer, json=body).json() == decision
+        assert client.get(path, headers=author).json()["contract_approval"] == decision
+        assert client.post(f"{path}/execute", headers=author).status_code == 404
+
+    root = access.workspace(author["Authorization"]).upload_dir.parent
+    with closing(sqlite3.connect(root / "contract_reviews" / "approvals.sqlite3")) as connection:
+        [(saved_decision, saved_contract)] = connection.execute("SELECT decision, contract FROM approvals").fetchall()
+    assert json.loads(saved_decision) == decision
+    assert json.loads(saved_contract)["review"]["reviewed_by"] == decision["reviewed_by"]

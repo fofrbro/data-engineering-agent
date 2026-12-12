@@ -49,8 +49,21 @@ Le pilote active une API distincte pour préparer et consulter des plans à part
 | `ENTRA_API_CLIENT_ID` | Identifiant de l’application qui expose l’API pour laquelle Entra émet des jetons d’accès v2 |
 | `ENTRA_CALLER_CLIENT_ID` | Identifiant de l’application cliente autorisée à demander le jeton pour l’utilisateur |
 | `ENTRA_ALLOWED_USERS` | Identifiants d’objet des utilisateurs admis, séparés par des virgules |
+| `ENTRA_APPROVER_USERS` | Identifiants d’objet des approbateurs admis, séparés par des virgules. Valeur vide par défaut |
 | `PROFESSIONAL_WORKSPACE_ROOT` | Racine du stockage privé, réservée au pilote |
 
 L’application cliente demande le scope délégué `api://<identifiant-de-l-api>/DataEngineering.Access` lorsque l’URI d’application suit le format par défaut. L’API vérifie la signature avec les clés publiques du tenant configuré. Elle contrôle l’émetteur, l’audience, la version, les dates de validité, le client et le scope, puis associe l’identifiant d’objet admis à un espace. Une configuration manquante ou l’activation simultanée de la démo fait échouer le démarrage du pilote. [Validation des revendications Entra](https://learn.microsoft.com/fr-fr/entra/identity-platform/claims-validation)
 
-Le test HTTP local a soumis deux jetons signés avec une clé synthétique. Chaque compte a chargé un exemple, créé un plan et retrouvé son propre lot. Dans les deux sens, la consultation du plan de l’autre compte a retourné le même `404` qu’un plan absent. Les opérations d’upload libre, d’approbation et d’exécution restent à raccorder. La procédure Entra décrit les inscriptions, le consentement et le contrôle sur deux comptes. [Procédure du pilote](DE-05-pilote-entra.md)
+Le test HTTP local a soumis deux jetons signés avec une clé synthétique. Chaque compte a chargé un exemple, créé un plan et retrouvé son propre lot. Dans les deux sens, la consultation du plan de l’autre compte a retourné le même `404` qu’un plan absent. La procédure Entra décrit les inscriptions, le consentement et le contrôle sur deux comptes. [Procédure du pilote](DE-05-pilote-entra.md)
+
+## Approbation d’un contrat par une identité Entra
+
+L’opérateur désigne les comptes autorisés à approuver avec `ENTRA_APPROVER_USERS`. Ces comptes doivent figurer dans `ENTRA_ALLOWED_USERS`. Le pilote utilise la même autorisation déléguée que pour la planification. L’habilitation applicative et l’attribution d’un contrat déterminent le droit de revue.
+
+| Route du pilote | Opération |
+| --- | --- |
+| `POST /api/workflow/{plan_id}/assign-approver` | Le propriétaire transmet `approver_id`, l’ID d’objet d’un autre compte habilité. Le serveur fixe l’approbateur et la révision de la proposition pour ce plan. |
+| `GET /api/workflow/{plan_id}/contract-review` | L’approbateur désigné reçoit la proposition et son empreinte `contract_revision`. La réponse omet le chemin local du fichier source. |
+| `POST /api/workflow/{plan_id}/approve-contract` | L’approbateur transmet `contract_revision`. L’API refuse une proposition modifiée et inscrit la décision sous l’identité Entra vérifiée. Le propriétaire retrouve ce reçu dans `contract_approval` sur la route de statut de son plan. |
+
+Le journal SQLite privé du propriétaire conserve ensemble le contrat revu et la décision. Le reçu contient le plan, son empreinte, l’identité de l’approbateur sous la forme `entra:<tenant>:<objet>`, le statut et l’heure UTC. Une répétition de la même approbation restitue le premier reçu. L’attribution et les plans sont en mémoire dans le processus du pilote. Le reçu et le contrat revu sont persistés sur disque. Le raccordement du reçu au moteur d’exécution et la validation de cette revue avec deux comptes réels restent des étapes ultérieures.
