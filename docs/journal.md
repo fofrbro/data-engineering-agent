@@ -79,3 +79,7 @@ L’adaptateur contrôle la route et les identifiants de `Location`, rattache le
 ## 2026-12-12 — DE-04, préparation du pilote notebook
 
 Le lanceur prépare le journal sans authentification. La soumission vérifiée par simulation envoie un seul POST, puis persiste le lien du job. Le suivi rouvre le journal, exige une référence de job unique et borne les lectures. Les 648 tests locaux ont réussi sous Python 3.14.10, dont 11 cas du lanceur hors réseau. La commande de préparation a été exécutée avec des identifiants synthétiques. Le notebook, son partage et le test réel restent à autoriser. [Périmètre et procédure](specifications/DE-04-pilote-notebook.md)
+
+## 2026-12-12 — DE-04, essai réel autorisé
+
+Le mainteneur a validé la création de `DE04_Pilote` dans l’espace Fabric de test, un partage en lecture et exécution avec le compte de test, une seule soumission et un suivi d’au plus trois lectures. Les sondes sans authentification ont reçu un refus du proxy de l’environnement Codex Cloud pendant l’ouverture de la connexion à l’interface et à l’API Fabric. Le refus intervient avant tout échange avec Fabric. Aucun notebook n’a été créé ou soumis depuis Codex Cloud. L’essai reste à effectuer depuis le poste Linux Mint utilisé pour les pilotes précédents. [Procédure et preuves attendues](specifications/DE-04-pilote-notebook.md)
