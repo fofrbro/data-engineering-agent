@@ -132,7 +132,7 @@ def azure_cli(arguments: list[str], deadline: float) -> str:
     except (OSError, subprocess.TimeoutExpired):
         raise ProbeError("Azure CLI indisponible ou délai dépassé.") from None
     if result.returncode or not result.stdout.strip():
-        raise ProbeError("Azure CLI n’a pas confirmé la session ou délivré un jeton Storage.")
+        raise ProbeError("Azure CLI n’a pas confirmé la session ou délivré le jeton attendu.")
     return result.stdout.strip()
 
 
@@ -189,7 +189,7 @@ def request_one_file(
         return HttpResponse(int(result.stdout), headers, payload)
 
 
-def storage_token(expected_user: str, tenant_id: UUID, deadline: float) -> str:
+def azure_token(expected_user: str, tenant_id: UUID, deadline: float, *, resource: str) -> str:
     session = azure_cli([
         "account", "show", "--query", "{user:user.name,tenant:tenantId}", "-o", "json",
     ], deadline)
@@ -205,12 +205,16 @@ def storage_token(expected_user: str, tenant_id: UUID, deadline: float) -> str:
         raise ProbeError("La session Azure CLI ne correspond pas au compte ou au tenant attendu.")
     token = azure_cli([
         "account", "get-access-token", "--tenant", str(tenant_id),
-        "--resource", "https://storage.azure.com/",
+        "--resource", resource,
         "--query", "accessToken", "-o", "tsv",
     ], deadline)
     if not re.fullmatch(r"[A-Za-z0-9._~+/=-]+", token):
-        raise ProbeError("Format du jeton Storage inattendu.")
+        raise ProbeError("Format du jeton Azure inattendu.")
     return token
+
+
+def storage_token(expected_user: str, tenant_id: UUID, deadline: float) -> str:
+    return azure_token(expected_user, tenant_id, deadline, resource="https://storage.azure.com/")
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -198,6 +198,7 @@ def run_notebook(
     run_id: str,
     *,
     approved: bool = False,
+    follow: bool = True,
     policy: PollPolicy = PollPolicy(),
     clock: Callable[[], float] = monotonic,
     sleep: Callable[[float], None] = wait,
@@ -248,6 +249,8 @@ def run_notebook(
                 journal.record(target, RunEvent(run_id, job.status, job_id))
                 return NotebookRunResult(job.status, job_id)
 
+        if not follow:
+            return NotebookRunResult("PENDING", job_id)
         return _observe_until_terminal(
             runner, journal, target, run_id, job_id, policy, deadline, clock, sleep,
             wall_clock, poll_not_before,
