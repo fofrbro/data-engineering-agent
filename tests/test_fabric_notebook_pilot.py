@@ -181,9 +181,10 @@ def test_pilot_submits_once_and_observes_using_the_reopened_journal(options, mon
     assert TEST_ACCOUNT not in captured.out + captured.err
 
 
-def test_pilot_refuses_additional_requests_after_lost_submission(options, monkeypatch, capsys):
+@pytest.mark.parametrize("outcome", [FabricTransportError("réponse perdue"), FabricResponse(411, {}, b"")])
+def test_pilot_refuses_additional_requests_after_unconfirmed_submission(options, monkeypatch, capsys, outcome):
     assert pilot.main(options) == 0
-    transport = FakeTransport(FabricTransportError("réponse perdue"))
+    transport = FakeTransport(outcome)
     credentials = mock_identity(monkeypatch, options, transport)
 
     assert pilot.main([*options, "--submit"]) == 1
@@ -195,5 +196,7 @@ def test_pilot_refuses_additional_requests_after_lost_submission(options, monkey
     assert len(credentials) == 1
     assert transport.operations == [("POST", f"{job_root(options)}/RunNotebook/instances")]
     captured = capsys.readouterr()
+    if isinstance(outcome, FabricResponse):
+        assert "Soumission HTTP · 411" in captured.out
     assert TEST_TOKEN not in captured.out + captured.err
     assert any(event.stage == "SUBMISSION_UNKNOWN" for event in journal_history(options))

@@ -83,3 +83,9 @@ Le lanceur prépare le journal sans authentification. La soumission vérifiée p
 ## 2026-12-12 — DE-04, essai réel autorisé
 
 Le mainteneur a validé la création de `DE04_Pilote` dans l’espace Fabric de test, un partage en lecture et exécution avec le compte de test, une seule soumission et un suivi d’au plus trois lectures. Les sondes sans authentification ont reçu un refus du proxy de l’environnement Codex Cloud pendant l’ouverture de la connexion à l’interface et à l’API Fabric. Le refus intervient avant tout échange avec Fabric. Aucun notebook n’a été créé ou soumis depuis Codex Cloud. L’essai reste à effectuer depuis le poste Linux Mint utilisé pour les pilotes précédents. [Procédure et preuves attendues](specifications/DE-04-pilote-notebook.md)
+
+## 2026-12-12 — DE-04, HTTP 411 pendant la soumission réelle
+
+Le mainteneur a vérifié le mode **Exécuter uniquement** dans Fabric pour le compte partagé et obtenu un jeton Fabric via Azure CLI sur Linux Mint. La sortie du pilote indique `SUBMISSION_UNKNOWN`, `POST 1`, `GET 0` et HTTP `411`. Le journal reste la trace de cette tentative, sans référence de job à suivre.
+
+Le contrat Microsoft prévoit un corps facultatif. L’ancien transport ne donnait aucune longueur pour le POST vide. curl a reproduit le `411` contre un serveur HTTP local exigeant une longueur, puis a obtenu un `202` simulé avec `Content-Length: 0`. Le correctif ajoute cet en-tête au seul POST Fabric. Les 650 tests passent sous Python 3.14.10, dont la vérification qu’un `411` bloque toute relance avec le même journal. La validation du correctif sur Fabric reste à autoriser. [Contrat Fabric](https://github.com/microsoft/fabric-rest-api-specs/blob/f9be01fed991e2cb7d96f003dbd0ca09efaf870a/platform/swagger.json) · [RFC 9110, HTTP 411](https://www.rfc-editor.org/rfc/rfc9110.html#section-15.5.12)

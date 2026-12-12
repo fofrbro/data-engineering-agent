@@ -36,6 +36,7 @@ class CurlFabricJobTransport:
             raise ValueError("Méthode ou destination de job Fabric invalide.")
         if not math.isfinite(timeout_seconds) or timeout_seconds <= 0:
             raise ValueError("Délai de requête Fabric invalide.")
+        headers = {"Content-Length": "0"} if method == "POST" else {}
         return _curl_request(
-            self._token, method, url, {}, None, _MAX_RESPONSE_BYTES, timeout_seconds,
+            self._token, method, url, headers, None, _MAX_RESPONSE_BYTES, timeout_seconds,
         )

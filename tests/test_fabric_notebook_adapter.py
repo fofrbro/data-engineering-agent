@@ -298,9 +298,11 @@ def test_v1_journal_migration_preserves_notebook_job(tmp_path, target):
         assert connection.execute("PRAGMA user_version").fetchone() == (2,)
 
 
-def test_http_transport_sends_bodyless_post_with_bounded_io_and_stdin_token(target, monkeypatch):
+@pytest.mark.parametrize("method", ["POST", "GET"])
+def test_http_transport_sends_empty_requests_with_bounded_io_and_stdin_token(target, monkeypatch, method):
     token = "jeton.fabric.synthetique"
     commands = []
+    url = submit_url(target) if method == "POST" else observe_url(target)
 
     def fake_curl(argv, **kwargs):
         commands.append(argv)
@@ -310,27 +312,37 @@ def test_http_transport_sends_bodyless_post_with_bounded_io_and_stdin_token(targ
         def argument(option):
             return argv[argv.index(option) + 1]
 
-        assert argument("--url") == submit_url(target)
-        assert argument("--request") == "POST"
+        assert argument("--url") == url
+        assert argument("--request") == method
         assert argument("--proto") == "=https"
         assert argument("--retry") == "0"
         assert argument("--max-redirs") == "0"
         assert float(argument("--max-time")) == kwargs["timeout"] == 2.0
         assert int(argument("--max-filesize")) == 64 * 1024
+        if method == "POST":
+            assert argument("--header") == "Content-Length: 0"
+            assert argv.count("--header") == 1
+        else:
+            assert "--header" not in argv
         assert "--data-binary" not in argv
         assert "--location" not in argv
         assert all(token not in item for item in argv)
         assert kwargs["input"] == f'header = "Authorization: Bearer {token}"\n'.encode()
-        Path(argument("--dump-header")).write_text(
-            f"HTTP/1.1 202 Accepted\nLocation: {observe_url(target)}\nRetry-After: 60\n"
-        )
-        return subprocess.CompletedProcess(argv, 0, stdout=b"202")
+        response_headers = Path(argument("--dump-header"))
+        if method == "POST":
+            response_headers.write_text(f"HTTP/1.1 202 Accepted\nLocation: {observe_url(target)}\nRetry-After: 60\n")
+            return subprocess.CompletedProcess(argv, 0, stdout=b"202")
+        response_headers.write_text("HTTP/1.1 200 OK\n")
+        return subprocess.CompletedProcess(argv, 0, stdout=b"200")
 
     monkeypatch.setattr(subprocess, "run", fake_curl)
     transport = CurlFabricJobTransport(token)
     with pytest.raises(ValueError):
         transport.request("GET", observe_url(target).replace(ORIGIN, "https://other.invalid"), timeout_seconds=2)
-    result = transport.request("POST", submit_url(target), timeout_seconds=2)
+    result = transport.request(method, url, timeout_seconds=2)
 
     assert len(commands) == 2
-    assert result == FabricResponse(202, {"location": observe_url(target), "retry-after": "60"}, b"")
+    if method == "POST":
+        assert result == FabricResponse(202, {"location": observe_url(target), "retry-after": "60"}, b"")
+    else:
+        assert result == FabricResponse(200, {}, b"")

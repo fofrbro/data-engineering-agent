@@ -1,6 +1,6 @@
 # DE-04 — Pilote d’exécution d’un notebook Fabric
 
-Le pilote soumet une fois un notebook synthétique, puis rouvre le journal SQLite pour suivre cette même exécution. Le critère de réussite est une soumission `202`, suivie de `SUCCEEDED` avec la même empreinte du job et zéro nouveau `POST`. Les commandes ont été vérifiées hors réseau. Le mainteneur a autorisé l’essai sur l’espace de travail de test le 12 décembre 2026. La politique réseau de l’environnement Codex Cloud bloque Fabric. L’essai reste à effectuer depuis le poste Linux Mint. [Contrat de corrélation](DE-04-notebooks-fabric.md#corrélation-disponible-dans-fabric)
+Le pilote soumet une fois un notebook synthétique, puis rouvre le journal SQLite pour suivre cette même exécution. Le critère de réussite est une soumission `202`, suivie de `SUCCEEDED` avec la même empreinte du job et zéro nouveau `POST`. La politique réseau de l’environnement Codex Cloud bloque Fabric. Le premier essai depuis le poste Linux Mint a reçu un HTTP `411`. [Contrat de corrélation](DE-04-notebooks-fabric.md#corrélation-disponible-dans-fabric)
 
 ## Préparer Fabric dans l’espace de test
 
@@ -47,6 +47,10 @@ La commande sans option de mode prépare le journal privé sans appeler Azure CL
 2. Soumettez une seule fois avec `"${pilot[@]}" --submit`. Saisissez localement l’adresse du compte attendu. Le résultat attendu affiche `PENDING`, une empreinte, le délai avant suivi, `POST 1 · GET 0` et `Soumission HTTP · 202`. Le journal enregistre la tentative avant l’appel, puis le reçu et l’heure minimale de lecture. Une relance de `--submit` avec ce journal est refusée.
 3. Attendez le délai affiché, puis lancez `"${pilot[@]}" --observe`. Cette invocation effectue au plus trois `GET` sur le job journalisé et aucun `POST`. Chaque requête dure au plus dix secondes et le suivi est limité à trente secondes, hors authentification. Le résultat attendu est `SUCCEEDED` avec la même empreinte. Si `PENDING` persiste après cette invocation, conservez le journal pour décider de la suite.
 4. Pour la preuve, relevez uniquement les états, l’empreinte, les compteurs et le code HTTP de soumission. Si la réponse de soumission est perdue ou inutilisable, gardez `SUBMISSION_UNKNOWN` et préservez le journal. Ce cas, un refus d’autorisation ou un état `DEDUPED` ne valide pas le pilote. Ne recréez pas le journal pour relancer le notebook.
+
+## Résultat du premier essai réel
+
+Le 12 décembre 2026, le pilote a rapporté `SUBMISSION_UNKNOWN`, `POST 1 · GET 0` et `Soumission HTTP · 411`. Le transport corrigé envoie `Content-Length: 0` sur le POST vide. Le journal du premier essai doit rester disponible. Un essai distinct du transport corrigé requiert un nouvel accord. [Journal DE-04](../journal.md#2026-12-12--de-04-http-411-pendant-la-soumission-réelle)
 
 ## Exercice DP-700
 
