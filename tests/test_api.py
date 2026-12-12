@@ -8,12 +8,14 @@ import asyncio
 import io
 import json
 from datetime import datetime, timedelta
+from unittest.mock import Mock
 
 import pytest
 from fastapi import HTTPException
 from starlette.datastructures import UploadFile
 
 import api
+from src.audit_store import append_audit
 from src.demo.workspace import Workspace
 from src.workflow.workflow_service import WorkflowService
 
@@ -139,6 +141,22 @@ def test_natural_language_request_without_llm_is_a_503(ws):
 
     assert code == 503
     assert "OPENAI_API_KEY" in detail
+
+
+def test_ask_explains_the_run_in_the_selected_workspace(tmp_path):
+    workspaces = [make_workspace(tmp_path / name) for name in ("alpha", "beta")]
+    for workspace in workspaces:
+        source = workspace.upload_dir.parent.name + ".csv"
+        append_audit({"run_id": "test-run", "source_file": source}, workspace.service.audit_path)
+        workspace.llm_client = Mock()
+        workspace.llm_client.responses.create.return_value.output_text = json.dumps(
+            {"action": "EXPLAIN_RUN", "run_id": "test-run"}
+        )
+
+    request = api.WorkflowAskRequest(message="Explique ce run.")
+    for workspace in workspaces:
+        result = run(api.ask_workflow(request, workspace=workspace))
+        assert f"Fichier : {workspace.upload_dir.parent.name}.csv" in result["explanation"].splitlines()
 
 
 def test_deleting_an_upload_removes_its_files(ws):

@@ -47,6 +47,8 @@ Le journal SQLite conserve la tentative et le lien vers le job après arrêt ou 
 
 Après un premier essai `411`, le transport corrigé a obtenu HTTP `202` avec un seul POST sur le notebook synthétique. Le délai de suivi annoncé était de 60 secondes. Après réouverture du journal, une seule lecture a renvoyé `SUCCEEDED` avec la même empreinte et zéro nouveau POST. Les deux journaux restent privés. La perte complète du reçu reste vérifiée en simulation. [Preuve DE-04](journal.md#2026-12-12--de-04-pilote-notebook-validé-sur-fabric) · [Procédure du pilote](specifications/DE-04-pilote-notebook.md)
 
-### Suite — DE-05
+### DE-05 — Premier lot et point de reprise
 
-Cadrer la sécurité du mode professionnel. Recenser les points d’entrée et les restrictions de la démo publique à préserver, puis définir les contrôles vérifiables pour l’authentification, l’isolation des utilisateurs, l’identité de l’approbateur et les limites de requêtes et de mémoire. Le cas RAG-01 reste prêt à exécuter dans le périmètre distinct du RAG professionnel. [Plan d’action](plan-action-codex.md#suite-ordonnée-après-validation-de-de-01) · [Cas RAG-01](evaluations/RAG-01-permissions-onelake.md)
+La matrice d’accès définit les conditions de soumission, suivi, approbation et exécution. La route de questionnement lit l’audit de l’espace sélectionné. Le contrôle local a distingué deux visiteurs de démo et deux journaux synthétiques. Le prochain lot doit raccorder une identité vérifiée au choix de l’espace sur les routes métier et tester les refus d’accès. Les quotas professionnels, l’approbateur authentifié et l’essai sur deux comptes réels restent à valider. [Spécification DE-05](specifications/DE-05-securite-mode-professionnel.md)
+
+Le cas RAG-01 sur les permissions OneLake reste prêt à exécuter sur le RAG professionnel. [Cas RAG-01](evaluations/RAG-01-permissions-onelake.md)

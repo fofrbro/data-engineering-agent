@@ -100,3 +100,7 @@ Le mainteneur a autorisé un essai distinct du transport corrigé sur le même n
 | Suivi | `SUCCEEDED`, même empreinte du job | 0 | 1 |
 
 L’essai valide la soumission par l’API du planificateur et la reprise en lecture du job journalisé jusqu’au succès. Le premier journal conserve séparément la trace du `411`. La reprise après perte complète du reçu reste couverte en simulation. Le prochain lot du plan est DE-05, la sécurité du mode professionnel. [Procédure et résultat](specifications/DE-04-pilote-notebook.md#résultats-sur-fabric) · [Plan d’action](plan-action-codex.md#suite-ordonnée-après-validation-de-de-01)
+
+## 2026-12-12 — DE-05, règles d’accès et lecture de l’audit
+
+Le cadrage recense les routes et les stockages actuels, puis définit les droits et les critères de vérification du mode professionnel. La route de questionnement transmet désormais le chemin d’audit du service sélectionné. Deux visiteurs locaux ont retrouvé chacun leur propre lot dans la démo. Le test de régression a vérifié la lecture de deux journaux synthétiques contenant le même identifiant de run. Les 651 tests locaux ont réussi sous Python 3.14.10. La prochaine étape est l’authentification à l’entrée de l’API et son raccordement à l’espace de travail. [Spécification et exercice DP-700](specifications/DE-05-securite-mode-professionnel.md)

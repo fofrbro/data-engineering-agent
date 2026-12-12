@@ -1,0 +1,39 @@
+# DE-05 — Accès au mode professionnel
+
+Le premier lot définit qui pourra soumettre, suivre, approuver et exécuter un plan. Il livre un premier contrôle sur la lecture de l’audit dans l’espace sélectionné. Les essais utilisent deux espaces locaux et des données synthétiques. L’authentification de deux comptes par un fournisseur d’identité reste à réaliser. [Plan d’action](../plan-action-codex.md)
+
+## Points d’entrée actuels
+
+| Surface | Comportement observé dans le code |
+| --- | --- |
+| Interface et API | FastAPI sert l’interface et les routes de données. Hors démo, la dépendance `get_workspace` fournit un espace local commun. En démo, un cookie de visiteur sélectionne un espace temporaire. [API](../../api.py) · [Espaces](../../src/demo/workspace.py) |
+| Dépôt, fichiers et plans | Le lot appartient au dictionnaire de sessions de l’espace. Chaque service garde ses plans en mémoire. Les contrats, données du lac, résultats, exports et journaux ont des emplacements configurables. [Service du workflow](../../src/workflow/workflow_service.py) |
+| Revue et exécution | Les routes de revue du workflow transmettent le champ `reviewer` à la logique métier. L’interface mémorise ce nom dans le navigateur. Les deux routes historiques de revue directe de contrats utilisent le répertoire de contrats local par défaut. La démo refuse la revue directe et le dépôt libre de fichiers. [API](../../api.py) · [Interface](../../public/index.html) · [Cycle de vie des contrats](../../src/contract/contract_lifecycle.py) |
+| Langage naturel et audit | Le modèle propose une intention. Pour expliquer un run, la route transmet désormais le journal du service sélectionné. Pour planifier, le mode professionnel devra résoudre les références de fichiers et de contrats dans l’espace autorisé, y compris les références proposées par le modèle. [Interpréteur](../../src/workflow/request_interpreter.py) |
+| Ressources | L’API vérifie la taille de chaque fichier après lecture. L’extracteur ZIP borne le nombre de membres et les octets décompressés. Les quotas journaliers de la démo portent sur les plans, les exécutions et les appels au modèle. [API](../../api.py) · [Archives](../../src/discovery/archive.py) · [Quotas](../../src/demo/quota.py) |
+
+## Autorisations proposées
+
+L’espace applicatif désigne les données et le journal gérés par l’agent. Les droits Fabric s’appliquent séparément aux appels distants. La proposition part d’un espace privé par utilisateur. Un approbateur peut intervenir dans un autre espace uniquement si une habilitation explicite y couvre le plan concerné.
+
+| Action | Condition à vérifier côté serveur |
+| --- | --- |
+| Soumettre un fichier ou un plan, demander une suggestion | Identité authentifiée avec droit de contribution dans l’espace. Résoudre chaque référence dans les ressources de cet espace. |
+| Suivre un plan ou un run, consulter le résultat et l’audit | Identité habilitée à lire la ressource dans l’espace. Appliquer ce contrôle à la liste, à la consultation individuelle et à l’explication en langage naturel. |
+| Valider le contrat, le nommage, une décision sémantique, une transformation ou le tableau de bord | Droit d’approbation sur le plan. Enregistrer l’identité vérifiée de l’approbateur, l’objet et sa version, la décision et l’heure. Une évolution du contrat ou du plan doit invalider les approbations devenues obsolètes. |
+| Exécuter un plan | Droit d’exécution dans l’espace et validations métier acquises sur la version demandée. Journaliser l’acteur qui déclenche l’opération. |
+| Supprimer un fichier ou examiner directement un contrat | Vérifier le droit sur l’objet et résoudre son emplacement côté serveur. Les routes historiques restent réservées à l’usage local tant qu’elles dépendent du stockage global. |
+
+## Vérification et mise en œuvre
+
+1. **Authentifier à l’entrée.** Introduire un mode professionnel explicite. Pour Microsoft Entra ID, utiliser un jeton d’accès destiné à l’API de l’agent. Vérifier la signature par les clés de l’émetteur autorisé, la validité temporelle, l’émetteur, l’audience, le tenant, le sujet utilisateur et les permissions déléguées requises. Dériver la clé utilisateur d’identifiants stables vérifiés, par exemple `tid` et `oid`. Un démarrage professionnel mal configuré doit échouer. Tester localement les réponses aux jetons valides, expirés, destinés à une autre audience et absents. [Validation des revendications Entra](https://learn.microsoft.com/fr-fr/entra/identity-platform/claims-validation)
+2. **Résoudre l’espace et l’objet.** Faire passer toutes les routes métier par la même résolution, y compris la configuration personnalisée, les exemples, les contrats et les appels au modèle. Préserver la propriété des données lors d’une reprise, d’une exécution concurrente ou d’un changement de processus. Les dossiers locaux historiques restent sous leur propriétaire actuel jusqu’à attribution explicite. Les règles de purge de la démo sont propres à ses espaces temporaires.
+3. **Vérifier avec deux identités.** A et B déposent chacun un lot synthétique. Chaque liste, résultat et explication correspond au lot du demandeur. Une référence hors espace reçoit la même réponse qu’un objet absent. Un utilisateur authentifié sans le rôle requis reçoit un refus avant mutation. Accorder ensuite à B l’approbation du seul plan de A et vérifier que l’audit nomme B, y compris lorsque le formulaire contient une autre valeur. Tester séparément l’exécution après les validations requises.
+4. **Borner la consommation.** Définir les budgets par identité et au niveau global pour les requêtes, les actions coûteuses et leur concurrence. Borner le corps HTTP et la taille cumulée du lot avant mise en mémoire, ainsi que l’expansion ZIP, la rétention des sessions et des plans et la lecture d’audits. Tester la limite exacte et son dépassement, les refus `413` et `429`, l’absence d’artefacts partiels et la restitution des ressources après échec.
+5. **Qualifier le mode.** Rejouer les tests de démo sur le cookie, les exemples, les quotas, les refus d’upload et de revue directe. Valider ensuite les accès réels dans un périmètre de test convenu. En cas d’échec, désactiver le point d’entrée professionnel et conserver les données dans leurs espaces pour le diagnostic.
+
+## Première preuve locale
+
+Deux sessions synthétiques de démo ont chacune chargé un exemple. Après réutilisation de leur cookie avec la dépendance de l’API, chaque liste contenait exactement le lot du visiteur. Un test de régression couvre aussi deux journaux contenant le même identifiant de run et des fichiers sources distincts. Chaque appel à la route de questionnement a restitué le fichier de son propre espace. Le modèle a été simulé. Ce test commence après la sélection de l’espace. [Test de la route](../../tests/test_api.py)
+
+**Exercice DP-700.** Un collègue a le droit de consulter le résultat d’un notebook. Quel droit supplémentaire faudrait-il pour lui confier la validation d’un contrat dans l’agent, et quelle trace permettrait ensuite de lui attribuer cette décision ?
