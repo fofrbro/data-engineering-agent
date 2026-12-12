@@ -1,0 +1,48 @@
+# DE-05 — Validation Entra avec deux comptes
+
+L’essai utilise deux comptes Entra distincts et autorisés, les exemples du dépôt et un serveur FastAPI sur la boucle locale du poste Linux Mint. Le proxy de l’environnement Codex Cloud bloque l’accès à l’émetteur Entra. Les inscriptions d’applications et le consentement s’effectuent dans le tenant retenu pour l’essai par une personne habilitée.
+
+## Préparer le tenant
+
+1. Dans le centre d’administration Microsoft Entra, ouvrez **Identité → Applications → Inscriptions d’applications**. Créez `DE05-API-Pilote` pour les comptes de cet annuaire uniquement. Relevez l’ID d’annuaire et l’ID d’application. Dans le manifeste Microsoft Graph de l’API, fixez `api.requestedAccessTokenVersion` à `2`. Sous **Exposer une API**, définissez l’URI `api://<ID de DE05-API-Pilote>` et ajoutez le scope délégué `DataEngineering.Access`. Choisissez les personnes habilitées à consentir selon la politique du tenant. [Inscription et exposition de l’API](https://learn.microsoft.com/fr-fr/entra/identity-platform/quickstart-configure-app-expose-web-apis) · [Manifeste](https://learn.microsoft.com/fr-fr/entra/identity-platform/reference-microsoft-graph-app-manifest#api-attribute)
+2. Créez `DE05-Client-Pilote` dans le même annuaire. Dans **Authentification → Ajouter une plateforme**, choisissez **Applications mobiles et de bureau** et ajoutez `http://localhost`. MSAL utilise cette redirection locale avec PKCE. Dans **Autorisations de l’API → Ajouter une autorisation → Mes API**, choisissez `DE05-API-Pilote` et le scope délégué `DataEngineering.Access`. Faites accorder le consentement selon la politique du tenant. Le client public utilise la connexion interactive. [Configuration du client](https://learn.microsoft.com/fr-fr/entra/identity-platform/scenario-desktop-app-configuration) · [Permissions déléguées](https://learn.microsoft.com/fr-fr/entra/identity-platform/quickstart-configure-app-access-web-apis)
+3. Dans **Utilisateurs**, relevez l’**ID d’objet** de chacun des deux comptes de test. Conservez les cinq identifiants dans le terminal local. Le serveur compare le tenant et l’ID d’objet du jeton vérifié à sa configuration. [Validation des revendications Entra](https://learn.microsoft.com/fr-fr/entra/identity-platform/claims-validation)
+
+## Démarrer le serveur sur Linux Mint
+
+Depuis la racine du dépôt à jour sur `codex/plan-action`, préparez un environnement Python 3.14 et installez les dépendances du projet et le client MSAL. Exécutez les commandes suivantes dans le même terminal Bash.
+
+```bash
+python3.14 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt 'msal>=1.30,<2'
+```
+
+```bash
+read -r -p 'ID du tenant Entra : ' ENTRA_TENANT_ID
+read -r -p 'ID d’application de DE05-API-Pilote : ' ENTRA_API_CLIENT_ID
+read -r -p 'ID d’application de DE05-Client-Pilote : ' ENTRA_CALLER_CLIENT_ID
+read -r -p 'ID d’objet du compte de test A : ' de05_user_a
+read -r -p 'ID d’objet du compte de test B : ' de05_user_b
+export ENTRA_TENANT_ID ENTRA_API_CLIENT_ID ENTRA_CALLER_CLIENT_ID
+export ENTRA_ALLOWED_USERS="$de05_user_a,$de05_user_b"
+export PROFESSIONAL_MODE=true DEMO_MODE=false
+PROFESSIONAL_WORKSPACE_ROOT=$(mktemp -d /tmp/de05-entra.XXXXXXXX)
+export PROFESSIONAL_WORKSPACE_ROOT
+
+.venv/bin/python -m uvicorn api:app --host 127.0.0.1 --port 8765 &
+de05_server_pid=$!
+```
+
+Le pilote attend un processus neuf et deux espaces vides. Si le serveur signale un port occupé, utilisez le même port local libre dans la commande Uvicorn et dans `check_professional_entra --port`. Le serveur contacte Entra pour obtenir les clés publiques nécessaires à la vérification des jetons.
+
+## Lancer le contrôle
+
+Quand l’instance Uvicorn que vous venez de lancer indique qu’elle écoute sur `127.0.0.1:8765`, lancez le contrôle depuis le même terminal.
+
+```bash
+kill -0 "$de05_server_pid" && .venv/bin/python -m scripts.check_professional_entra
+```
+
+Le navigateur demande les connexions A puis B. Sélectionnez les deux comptes attendus. Le lanceur conserve leurs jetons en mémoire et les transmet à FastAPI sur `127.0.0.1`. Il vérifie d’abord le `401` sans jeton, puis prépare un plan par compte. Le succès exige une liste contenant le seul lot du compte, un HTTP `200` pour son plan et un HTTP `404` pour celui de l’autre compte, dans les deux sens.
+
+Relevez la ligne **Sans jeton**, les deux lignes **Compte** et la ligne **Résultat**. En cas d’arrêt, relevez uniquement le statut HTTP ou le code `AADSTS` donné par le lanceur. Arrêtez le processus du pilote avec `kill "$de05_server_pid"` une fois les preuves relevées. Conservez le dossier temporaire si le diagnostic est encore en cours.
