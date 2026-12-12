@@ -126,7 +126,7 @@ def _parse_headers(path: Path) -> dict[str, str]:
     with path.open("rb") as stream:
         raw = stream.read(_MAX_HEADER_BYTES + 1)
     if len(raw) > _MAX_HEADER_BYTES:
-        raise BlobResponseTooLarge("Les en-têtes de réponse Blob dépassent la limite.")
+        raise BlobResponseTooLarge("Les en-têtes de réponse HTTP dépassent la limite.")
     headers = {}
     for line in raw.decode("iso-8859-1").split("\n"):
         if line.startswith("HTTP/"):
@@ -162,61 +162,78 @@ class CurlBlobTransport:
             raise ValueError("Limite de lecture Blob invalide.")
         if not math.isfinite(timeout_seconds) or timeout_seconds <= 0:
             raise ValueError("Délai de requête Blob invalide.")
-        try:
-            with TemporaryDirectory(prefix="onelake-blob-") as directory:
-                return self._request_in(
-                    Path(directory), method, url, headers, body,
-                    max_response_bytes, timeout_seconds,
-                )
-        except BlobTransportError:
-            raise
-        except (OSError, subprocess.TimeoutExpired):
-            raise BlobTransportError("Requête Blob interrompue avant confirmation.") from None
-
-    def _request_in(
-        self,
-        directory: Path,
-        method: str,
-        url: str,
-        headers: dict[str, str],
-        body: bytes | None,
-        max_response_bytes: int,
-        timeout_seconds: float,
-    ) -> BlobResponse:
-        response_headers = directory / "headers"
-        response_body = directory / "body"
-        response_body.touch()
-        command = [
-            "curl", "--disable", "--config", "-", "--silent", "--globoff",
-            "--proto", "=https", "--max-redirs", "0", "--retry", "0",
-            "--max-time", f"{timeout_seconds:.6f}",
-            "--max-filesize", str(max_response_bytes),
-            "--suppress-connect-headers",
-            "--dump-header", str(response_headers),
-            "--output", str(response_body), "--request", method,
-            "--write-out", "%{http_code}",
-        ]
-        for name, value in headers.items():
-            command.extend(("--header", f"{name}: {value}"))
-        if body is not None:
-            request_body = directory / "request"
-            request_body.write_bytes(body)
-            command.extend(("--data-binary", f"@{request_body}"))
-        command.extend(("--url", url))
-        result = subprocess.run(
-            command,
-            input=f'header = "Authorization: Bearer {self._token}"\n'.encode("ascii"),
-            stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL,
-            timeout=timeout_seconds,
-            check=False,
+        return _curl_request(
+            self._token, method, url, headers, body,
+            max_response_bytes, timeout_seconds,
         )
-        if result.returncode == 63:
-            raise BlobResponseTooLarge("La réponse Blob dépasse la limite de lecture.")
-        if result.returncode or not re.fullmatch(rb"[1-5][0-9]{2}", result.stdout):
-            raise BlobTransportError("Requête Blob interrompue ou statut HTTP indisponible.")
-        with response_body.open("rb") as stream:
-            content = stream.read(max_response_bytes + 1)
-        if len(content) > max_response_bytes:
-            raise BlobResponseTooLarge("La réponse Blob dépasse la limite de lecture.")
-        return BlobResponse(int(result.stdout), _parse_headers(response_headers), content)
+
+
+def _curl_request(
+    token: str,
+    method: str,
+    url: str,
+    headers: dict[str, str],
+    body: bytes | None,
+    max_response_bytes: int,
+    timeout_seconds: float,
+) -> BlobResponse:
+    """Exécute une requête dont la destination et les en-têtes sont déjà validés."""
+    try:
+        with TemporaryDirectory(prefix="fabric-http-") as directory:
+            return _curl_request_in(
+                Path(directory), token, method, url, headers, body,
+                max_response_bytes, timeout_seconds,
+            )
+    except BlobTransportError:
+        raise
+    except (OSError, subprocess.TimeoutExpired):
+        raise BlobTransportError("Requête HTTP interrompue avant confirmation.") from None
+
+
+def _curl_request_in(
+    directory: Path,
+    token: str,
+    method: str,
+    url: str,
+    headers: dict[str, str],
+    body: bytes | None,
+    max_response_bytes: int,
+    timeout_seconds: float,
+) -> BlobResponse:
+    response_headers = directory / "headers"
+    response_body = directory / "body"
+    response_body.touch()
+    command = [
+        "curl", "--disable", "--config", "-", "--silent", "--globoff",
+        "--proto", "=https", "--max-redirs", "0", "--retry", "0",
+        "--max-time", f"{timeout_seconds:.6f}",
+        "--max-filesize", str(max_response_bytes),
+        "--suppress-connect-headers",
+        "--dump-header", str(response_headers),
+        "--output", str(response_body), "--request", method,
+        "--write-out", "%{http_code}",
+    ]
+    for name, value in headers.items():
+        command.extend(("--header", f"{name}: {value}"))
+    if body is not None:
+        request_body = directory / "request"
+        request_body.write_bytes(body)
+        command.extend(("--data-binary", f"@{request_body}"))
+    command.extend(("--url", url))
+    result = subprocess.run(
+        command,
+        input=f'header = "Authorization: Bearer {token}"\n'.encode("ascii"),
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+        timeout=timeout_seconds,
+        check=False,
+    )
+    if result.returncode == 63:
+        raise BlobResponseTooLarge("La réponse HTTP dépasse la limite de lecture.")
+    if result.returncode or not re.fullmatch(rb"[1-5][0-9]{2}", result.stdout):
+        raise BlobTransportError("Requête interrompue ou statut HTTP indisponible.")
+    with response_body.open("rb") as stream:
+        content = stream.read(max_response_bytes + 1)
+    if len(content) > max_response_bytes:
+        raise BlobResponseTooLarge("La réponse HTTP dépasse la limite de lecture.")
+    return BlobResponse(int(result.stdout), _parse_headers(response_headers), content)

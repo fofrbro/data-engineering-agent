@@ -5,7 +5,7 @@ from collections.abc import Callable, Iterator
 from contextlib import AbstractContextManager, contextmanager
 from dataclasses import dataclass
 from threading import Lock
-from time import monotonic, sleep as wait
+from time import monotonic, sleep as wait, time
 from typing import Literal, Protocol
 
 from src.fabric.notebook_simulation import (
@@ -18,7 +18,7 @@ from src.fabric.notebook_simulation import (
     _TERMINAL_STATUSES,
 )
 from src.fabric.retry import TransientReadError
-from src.fabric.simulation import LocalRunLedger, RunEvent, _validate_segment
+from src.fabric.simulation import LocalRunLedger, RunEvent, _validate_poll_timestamp, _validate_segment
 
 
 class NotebookProtocolError(ValueError):
@@ -104,6 +104,18 @@ def _check_job(
         _validate_segment(job.job_id)
     except (ValueError, TypeError):
         raise NotebookProtocolError("Identifiant de job invalide.") from None
+    try:
+        _validate_poll_timestamp(job.poll_not_before)
+    except ValueError:
+        raise NotebookProtocolError("Timestamp de suivi du job invalide.") from None
+
+
+def _wall_time(wall_clock: Callable[[], float]) -> float:
+    instant = wall_clock()
+    _validate_poll_timestamp(instant)
+    if instant is None:
+        raise ValueError("L’horloge UTC doit retourner un timestamp valide.")
+    return instant
 
 
 def _find_exact(
@@ -132,23 +144,46 @@ def _observe_until_terminal(
     deadline: float,
     clock: Callable[[], float],
     sleep: Callable[[float], None],
+    wall_clock: Callable[[], float],
+    poll_not_before: float | None,
 ) -> NotebookRunResult:
     for observation in range(policy.max_observations):
         if clock() >= deadline:
             break
+        if poll_not_before is not None:
+            remaining = poll_not_before - _wall_time(wall_clock)
+            if remaining >= deadline - clock():
+                break
+            if remaining > 0:
+                sleep(remaining)
+                if clock() >= deadline or _wall_time(wall_clock) < poll_not_before:
+                    break
         delay = policy.poll_interval_seconds
         try:
             job = runner.observe(target, job_id)
         except TransientReadError as error:
             delay = max(delay, error.retry_after_seconds or 0)
-            journal.record(target, RunEvent(run_id, "OBSERVATION_RETRY", job_id))
+            retry_at = (
+                _wall_time(wall_clock) + error.retry_after_seconds
+                if error.retry_after_seconds is not None else None
+            )
+            if retry_at is not None:
+                poll_not_before = max(poll_not_before or 0, retry_at)
+            journal.record(target, RunEvent(run_id, "OBSERVATION_RETRY", job_id, retry_at))
         else:
-            if clock() >= deadline:
-                break
             _check_job(job, target, run_id, job_id=job_id)
-            journal.record(target, RunEvent(run_id, job.status, job_id))
+            timestamp = job.poll_not_before
+            if timestamp is not None:
+                poll_not_before = max(poll_not_before or 0, timestamp)
+            if clock() >= deadline:
+                if timestamp is not None:
+                    journal.record(target, RunEvent(run_id, "OBSERVATION_RETRY", job_id, timestamp))
+                break
+            journal.record(target, RunEvent(run_id, job.status, job_id, timestamp))
             if job.status in _TERMINAL_STATUSES:
                 return NotebookRunResult(job.status, job_id)
+        if poll_not_before is not None:
+            delay = max(delay, poll_not_before - _wall_time(wall_clock))
         if observation + 1 == policy.max_observations or delay >= deadline - clock():
             break
         sleep(delay)
@@ -166,6 +201,7 @@ def run_notebook(
     policy: PollPolicy = PollPolicy(),
     clock: Callable[[], float] = monotonic,
     sleep: Callable[[float], None] = wait,
+    wall_clock: Callable[[], float] = time,
 ) -> NotebookRunResult:
     """Soumet un run une fois, puis suit le même job tant que le journal est conservé."""
     if approved is not True:
@@ -180,6 +216,11 @@ def run_notebook(
             return NotebookRunResult(last.stage, last.job_id)
 
         job_id = next((event.job_id for event in history if event.stage == "JOB_LINKED"), None)
+        poll_not_before = max(
+            (event.poll_not_before for event in history
+             if event.job_id == job_id and event.poll_not_before is not None),
+            default=None,
+        )
         if job_id is None:
             job = None
             if not history:
@@ -201,9 +242,13 @@ def run_notebook(
                     return NotebookRunResult("SUBMISSION_UNKNOWN", None)
             _check_job(job, target, run_id)
             job_id = job.job_id
-            journal.record(target, RunEvent(run_id, "JOB_LINKED", job_id))
+            poll_not_before = job.poll_not_before
+            journal.record(target, RunEvent(run_id, "JOB_LINKED", job_id, poll_not_before))
             if clock() < deadline and job.status in _TERMINAL_STATUSES:
                 journal.record(target, RunEvent(run_id, job.status, job_id))
                 return NotebookRunResult(job.status, job_id)
 
-        return _observe_until_terminal(runner, journal, target, run_id, job_id, policy, deadline, clock, sleep)
+        return _observe_until_terminal(
+            runner, journal, target, run_id, job_id, policy, deadline, clock, sleep,
+            wall_clock, poll_not_before,
+        )

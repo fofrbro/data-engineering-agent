@@ -8,8 +8,8 @@ from uuid import uuid4
 from src.fabric.simulation import FabricScope, _validate_segment
 
 
-NotebookStatus = Literal["PENDING", "RUNNING", "SUCCEEDED", "FAILED", "CANCELLED"]
-_TERMINAL_STATUSES = {"SUCCEEDED", "FAILED", "CANCELLED"}
+NotebookStatus = Literal["PENDING", "RUNNING", "SUCCEEDED", "FAILED", "CANCELLED", "DEDUPED"]
+_TERMINAL_STATUSES = {"SUCCEEDED", "FAILED", "CANCELLED", "DEDUPED"}
 _STATUSES = {"PENDING", "RUNNING"} | _TERMINAL_STATUSES
 
 
@@ -28,6 +28,7 @@ class NotebookJob:
     run_id: str
     job_id: str
     status: NotebookStatus
+    poll_not_before: float | None = None
 
 
 class NotebookSubmissionUnknown(OSError):
