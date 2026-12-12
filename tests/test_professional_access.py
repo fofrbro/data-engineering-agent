@@ -13,6 +13,7 @@ from fastapi.testclient import TestClient
 
 from api import create_professional_app
 from scripts.check_professional_entra import check_accounts, check_server
+from src.fabric import private_sqlite
 from src.professional_access import EntraAccess
 
 
@@ -249,6 +250,13 @@ def test_contract_approval_records_only_the_assigned_reviewer_and_revision(acces
         with monkeypatch.context() as change:
             change.setitem(current.contract, "description", "Nouvelle description synthétique")
             assert client.post(approve, headers=reviewer, json=body).status_code == 409
+
+        def unavailable_journal(*args, **kwargs):
+            raise private_sqlite.PrivateSqliteError("Journal synthétique indisponible.")
+
+        with monkeypatch.context() as failure:
+            failure.setattr(private_sqlite, "open_private_sqlite", unavailable_journal)
+            assert client.post(approve, headers=reviewer, json=body).status_code == 503
         assert client.get(path, headers=author).json() == plan
 
         response = client.post(approve, headers=reviewer, json=body)
