@@ -1,17 +1,15 @@
 """État SQLite du pilote DE-03, réservé à l’utilisateur courant."""
 
 from collections.abc import Callable, Iterator
-from contextlib import closing, contextmanager
+from contextlib import contextmanager
 from dataclasses import dataclass
-import fcntl
 import json
-import os
 from pathlib import Path
 import re
 import sqlite3
-import stat
 from uuid import uuid4
 
+from src.fabric.private_sqlite import PrivateSqliteError, open_private_sqlite
 from src.fabric.simulation import FabricScope, RunEvent
 
 
@@ -22,19 +20,6 @@ class PilotStateError(RuntimeError):
 _DATABASE = "pilot.sqlite3"
 _LOCK = "pilot.lock"
 _RUN_ID = re.compile(r"run-[0-9a-f]{32}")
-
-
-def _check_private(info: os.stat_result, *, directory: bool = False) -> None:
-    if directory:
-        valid = stat.S_ISDIR(info.st_mode) and stat.S_IMODE(info.st_mode) == 0o700
-    else:
-        valid = (
-            stat.S_ISREG(info.st_mode)
-            and stat.S_IMODE(info.st_mode) == 0o600
-            and info.st_nlink == 1
-        )
-    if not valid or info.st_uid != os.geteuid():
-        raise PermissionError("L’état du pilote doit appartenir à l’utilisateur et être privé.")
 
 
 def _scope_key(scope: FabricScope) -> str:
@@ -105,18 +90,6 @@ def _load(
     return PilotState(saved[1], saved[2], scope, connection)
 
 
-def _open_private_file(name: str, directory: int, flags: int) -> int:
-    descriptor = os.open(
-        name, flags | os.O_NOFOLLOW | os.O_NONBLOCK, 0o600, dir_fd=directory,
-    )
-    try:
-        _check_private(os.fstat(descriptor))
-    except BaseException:
-        os.close(descriptor)
-        raise
-    return descriptor
-
-
 @contextmanager
 def open_pilot_state(
     directory: Path,
@@ -126,55 +99,13 @@ def open_pilot_state(
 ) -> Iterator[PilotState]:
     """Ouvre le run préparé et maintient son verrou jusqu’à la fin du contexte."""
 
-    if prepare_artifact is not None:
-        directory.mkdir(mode=0o700, exist_ok=True)
     try:
-        directory_fd = os.open(directory, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
-    except FileNotFoundError:
-        raise PilotStateError("Le répertoire du pilote n’a pas été préparé.") from None
-    try:
-        _check_private(os.fstat(directory_fd), directory=True)
-        try:
-            lock_flags = os.O_RDWR | (os.O_CREAT if prepare_artifact is not None else 0)
-            lock_fd = _open_private_file(_LOCK, directory_fd, lock_flags)
-        except FileNotFoundError:
-            raise PilotStateError("L’état local du pilote n’a pas été préparé.") from None
-        try:
-            try:
-                fcntl.flock(lock_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            except BlockingIOError:
-                raise PilotStateError("Une autre exécution détient le verrou du pilote.") from None
-            yield from _open_database(directory_fd, scope, prepare_artifact)
-        finally:
-            os.close(lock_fd)
-    finally:
-        os.close(directory_fd)
-
-
-def _open_database(
-    directory_fd: int,
-    scope: FabricScope,
-    prepare_artifact: Callable[[], bytes] | None,
-) -> Iterator[PilotState]:
-    flags = os.O_RDWR | (os.O_CREAT if prepare_artifact is not None else 0)
-    try:
-        database_fd = _open_private_file(_DATABASE, directory_fd, flags)
-    except FileNotFoundError:
-        raise PilotStateError("L’état local du pilote n’a pas été préparé.") from None
-    try:
-        for suffix in ("-journal", "-wal", "-shm"):
-            try:
-                info = os.stat(_DATABASE + suffix, dir_fd=directory_fd, follow_symlinks=False)
-            except FileNotFoundError:
-                continue
-            _check_private(info)
-        location = f"file:/proc/self/fd/{directory_fd}/{_DATABASE}?mode=rw"
-        with closing(sqlite3.connect(location, uri=True)) as connection:
-            connection.execute("PRAGMA trusted_schema = OFF")
-            connection.execute("PRAGMA journal_mode = DELETE")
-            connection.execute("PRAGMA synchronous = EXTRA")
-            state = _load(connection, scope, prepare_artifact)
-            os.fsync(directory_fd)
-            yield state
-    finally:
-        os.close(database_fd)
+        with open_private_sqlite(
+            directory,
+            database_name=_DATABASE,
+            lock_name=_LOCK,
+            create=prepare_artifact is not None,
+        ) as connection:
+            yield _load(connection, scope, prepare_artifact)
+    except PrivateSqliteError as exc:
+        raise PilotStateError(str(exc)) from exc
