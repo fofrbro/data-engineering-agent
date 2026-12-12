@@ -19,6 +19,7 @@ from pydantic import BaseModel, Field
 from typing import Optional, Dict, Any, List
 import os
 import uuid
+from uuid import UUID
 from datetime import datetime, timezone
 from pathlib import Path
 from dotenv import load_dotenv
@@ -36,7 +37,8 @@ from src.demo.workspace import (
 )
 from src.discovery.format_detector import SUPPORTED_EXTENSIONS
 from src.discovery.archive import ArchiveError, extract_data_files
-from src.professional_access import EntraAccess
+from src.professional_access import EntraAccess, ProfessionalIdentity
+from src.professional_reviews import ProfessionalReviews
 from src.semantic.column_naming import parse_column_names
 from src.contract.contract_lifecycle import (
     ContractStatusError,
@@ -677,15 +679,31 @@ class ProfessionalPlanRequest(BaseModel):
     file_id: str
 
 
+class AssignApproverRequest(BaseModel):
+    model_config = {"extra": "forbid"}
+
+    approver_id: UUID
+
+
+class ApproveProfessionalContractRequest(BaseModel):
+    model_config = {"extra": "forbid"}
+
+    contract_revision: str = Field(pattern=r"^[a-f0-9]{64}$")
+
+
 def create_professional_app(access: EntraAccess) -> FastAPI:
     """Expose le dépôt d’exemples et le suivi de plans par identité."""
     professional_app = FastAPI(
         title="Data Engineering Agent API", docs_url=None, redoc_url=None, openapi_url=None,
     )
     professional_app.get("/health")(health_check)
+    reviews = ProfessionalReviews(access.approver_users)
 
-    def authenticated_workspace(request: Request) -> Workspace:
-        return access.workspace(request.headers.get("authorization"))
+    def authenticated_identity(request: Request) -> ProfessionalIdentity:
+        return access.identity(request.headers.get("authorization"))
+
+    def authenticated_workspace(actor: ProfessionalIdentity = Depends(authenticated_identity)) -> Workspace:
+        return actor.workspace
 
     def plan_summary(plan: dict) -> dict:
         return {key: plan[key] for key in ("plan_id", "dataset", "status", "contract_status", "validation")}
@@ -712,11 +730,32 @@ def create_professional_app(access: EntraAccess) -> FastAPI:
         return {"plans": [plan_summary(plan) for plan in response["plans"]]}
 
     @professional_app.get("/api/workflow/{plan_id}")
-    async def professional_plan_status(plan_id: str, workspace: Workspace = Depends(authenticated_workspace)):
+    async def professional_plan_status(plan_id: str, actor: ProfessionalIdentity = Depends(authenticated_identity)):
         try:
-            return plan_summary(workspace.service.view(plan_id))
+            summary = plan_summary(actor.workspace.service.view(plan_id))
         except KeyError:
             raise HTTPException(404, "Plan introuvable.") from None
+        decision = reviews.owner_decision(actor, plan_id)
+        if decision is not None:
+            summary["contract_approval"] = decision
+        return summary
+
+    @professional_app.post("/api/workflow/{plan_id}/assign-approver")
+    async def assign_approver(
+        plan_id: str, request: AssignApproverRequest, actor: ProfessionalIdentity = Depends(authenticated_identity),
+    ):
+        return reviews.assign(actor, plan_id, request.approver_id)
+
+    @professional_app.get("/api/workflow/{plan_id}/contract-review")
+    async def contract_review(plan_id: str, actor: ProfessionalIdentity = Depends(authenticated_identity)):
+        return reviews.proposal(actor, plan_id)
+
+    @professional_app.post("/api/workflow/{plan_id}/approve-contract")
+    async def approve_professional_contract(
+        plan_id: str, request: ApproveProfessionalContractRequest,
+        actor: ProfessionalIdentity = Depends(authenticated_identity),
+    ):
+        return reviews.approve(actor, plan_id, request.contract_revision)
 
     return professional_app
 
@@ -732,6 +771,7 @@ if professional_mode == "true":
         audience=os.environ["ENTRA_API_CLIENT_ID"],
         client_id=os.environ["ENTRA_CALLER_CLIENT_ID"],
         allowed_users=[user.strip() for user in os.environ["ENTRA_ALLOWED_USERS"].split(",")],
+        approver_users=tuple(user.strip() for user in os.getenv("ENTRA_APPROVER_USERS", "").split(",") if user.strip()),
         workspace_root=Path(os.environ["PROFESSIONAL_WORKSPACE_ROOT"]),
     ))
 

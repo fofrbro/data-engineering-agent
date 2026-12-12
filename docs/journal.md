@@ -116,3 +116,7 @@ Le lanceur prépare deux plans depuis les exemples, vérifie les listes et compa
 ## 2026-12-12 — DE-05, validation sur deux comptes Entra
 
 Le mainteneur a accordé le consentement administrateur à l’autorisation déléguée du pilote dans le tenant des essais Fabric. Il a lancé le contrôle sur l’API locale de Linux Mint et transmis le résultat `VALIDÉ`. Les deux comptes retrouvent chacun leur seul lot. Pour chacun, la consultation de son plan renvoie HTTP `200`, et celle du plan de l’autre compte HTTP `404`. Les contrôles portent sur les exemples du dépôt. La prochaine étape est l’approbation attribuée à une identité vérifiée. [Résultat de l’essai](specifications/DE-05-pilote-entra.md#résultat-de-lessai-sur-deux-comptes-entra)
+
+## 2026-12-12 — DE-05, attribution de l’approbation d’un contrat
+
+Le propriétaire peut confier une proposition à un autre compte Entra habilité. Le test HTTP local vérifie l’accès au seul contrat attribué, le refus d’une révision périmée, le rejet d’un champ d’identité fourni par le client et la réutilisation du reçu après une répétition. Le journal SQLite contient une seule décision et le contrat revu. L’identité de l’approbateur provient du jeton vérifié. L’essai réel de cette nouvelle étape reste à effectuer. [Spécification de la revue](specifications/DE-05-securite-mode-professionnel.md#approbation-dun-contrat-par-une-identité-entra)
