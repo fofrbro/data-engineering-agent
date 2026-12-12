@@ -462,6 +462,7 @@ async def ask_workflow(
                 request.message,
                 workspace.service,
                 file_path=file_path,
+                audit_path=workspace.service.audit_path,
                 dataset=dataset,
             )
         )
