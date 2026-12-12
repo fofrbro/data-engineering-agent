@@ -75,3 +75,7 @@ Les spécifications Microsoft confirment que la réponse `202` fournit la réfé
 ## 2026-12-12 — DE-04, adaptateur Fabric vérifié hors réseau
 
 L’adaptateur contrôle la route et les identifiants de `Location`, rattache le job exact au run et persiste l’heure minimale de lecture. Le suivi refuse une réponse hors périmètre et traite `Deduped` comme un état distinct. Une réponse de lancement perdue conserve `SUBMISSION_UNKNOWN` sans second POST. Les 637 tests locaux ont réussi, dont 28 nouveaux cas sur le transport, le reçu, la migration SQLite et l’attente minimale. Le pilote réel devra confirmer la route et le périmètre sur un notebook synthétique autorisé. [Adaptateur et critères](specifications/DE-04-notebooks-fabric.md#adaptateur-fabric-vérifié-hors-réseau)
+
+## 2026-12-12 — DE-04, préparation du pilote notebook
+
+Le lanceur prépare le journal sans authentification. La soumission vérifiée par simulation envoie un seul POST, puis persiste le lien du job. Le suivi rouvre le journal, exige une référence de job unique et borne les lectures. Les 648 tests locaux ont réussi sous Python 3.14.10, dont 11 cas du lanceur hors réseau. La commande de préparation a été exécutée avec des identifiants synthétiques. Le notebook, son partage et le test réel restent à autoriser. [Périmètre et procédure](specifications/DE-04-pilote-notebook.md)
