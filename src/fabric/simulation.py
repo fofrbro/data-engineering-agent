@@ -4,6 +4,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass, replace
 from hashlib import sha256
 import re
+from sys import float_info
 from threading import Lock
 from time import monotonic, sleep as wait
 from typing import Literal, Protocol
@@ -184,11 +185,22 @@ class LocalJobRunner:
             return cancelled
 
 
+def _validate_poll_timestamp(value: float | None) -> None:
+    if value is not None and (
+        type(value) not in (int, float) or not 0 <= value <= float_info.max
+    ):
+        raise ValueError("Le timestamp de suivi doit être fini et positif ou nul.")
+
+
 @dataclass(frozen=True)
 class RunEvent:
     run_id: str
     stage: str
     job_id: str | None = None
+    poll_not_before: float | None = None
+
+    def __post_init__(self) -> None:
+        _validate_poll_timestamp(self.poll_not_before)
 
 
 class RunLedger(Protocol):

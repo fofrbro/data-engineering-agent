@@ -249,7 +249,8 @@ def test_notebook_respects_observation_retry_after(target, journal, monkeypatch)
     monkeypatch.setattr(runner, "observe", observe)
     calls = track_calls(monkeypatch, runner)
     result = run_notebook(
-        runner, journal, target, RUN_ID, approved=True, clock=timer.clock, sleep=timer.sleep,
+        runner, journal, target, RUN_ID, approved=True,
+        clock=timer.clock, wall_clock=timer.clock, sleep=timer.sleep,
     )
 
     assert result.status == "SUCCEEDED"
@@ -363,3 +364,29 @@ def test_late_submit_receipt_is_preserved_without_polling_past_deadline(target, 
     assert resumed.status == "SUCCEEDED"
     assert resumed.job_id == pending.job_id
     assert calls == ["submit", "observe"]
+
+
+def test_short_sleep_cannot_advance_observation_before_retry_after(target, journal, monkeypatch):
+    timer = FakeTime()
+    runner = LocalNotebookRunner(allowed_target=target, statuses=("PENDING", "SUCCEEDED"))
+    original_observe = runner.observe
+    observation_times = []
+
+    def observe(*args, **kwargs):
+        observation_times.append(timer.now)
+        if len(observation_times) == 1:
+            raise TransientReadError(retry_after_seconds=3.0)
+        return original_observe(*args, **kwargs)
+
+    def interrupted_sleep(seconds):
+        timer.sleep(min(seconds, 1))
+
+    monkeypatch.setattr(runner, "observe", observe)
+    result = run_notebook(
+        runner, journal, target, RUN_ID, approved=True, clock=timer.clock,
+        wall_clock=timer.clock, sleep=interrupted_sleep,
+    )
+
+    assert result.status == "PENDING"
+    assert observation_times == [0.0]
+    assert journal.history(target, RUN_ID)[-2].poll_not_before == 3.0

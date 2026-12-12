@@ -91,6 +91,20 @@ Utiliser un seul journal canonique par cible. Le verrou exclut les autres proces
 
 Vérification du 12 décembre 2026 à partir de la documentation et des schémas publics Microsoft. Le suivi réel devra borner chaque appel et désactiver les redirections authentifiées. Le lancement et l’annulation dans Fabric restent soumis à leur propre périmètre et à une autorisation. [Soumission](https://learn.microsoft.com/en-us/rest/api/fabric/core/job-scheduler/run-on-demand-item-job) · [Lecture d’un job](https://learn.microsoft.com/en-us/rest/api/fabric/core/job-scheduler/get-item-job-instance) · [Liste des jobs](https://learn.microsoft.com/en-us/rest/api/fabric/core/job-scheduler/list-item-job-instances) · [Schéma du planificateur](https://github.com/microsoft/fabric-rest-api-specs/blob/main/platform/swagger.json) · [Schémas de réponse](https://github.com/microsoft/fabric-rest-api-specs/blob/main/platform/definitions/platform.json)
 
+## Adaptateur Fabric vérifié hors réseau
+
+L’adaptateur `FabricNotebookRunner` utilise le contrat générique du planificateur. Le lancement vise uniquement `POST /v1/workspaces/{workspaceId}/items/{itemId}/jobs/RunNotebook/instances`. Le suivi vise `GET /v1/workspaces/{workspaceId}/items/{itemId}/jobs/instances/{jobInstanceId}`. Le type de job et les identifiants sont vérifiés dans la réponse. Le statut `Deduped` est rapporté séparément d’une réussite. Le transport curl limite les réponses à 64 Kio et utilise la destination HTTPS exacte. Le jeton, obtenu avec l’identité approuvée pour l’audience `https://api.fabric.microsoft.com/`, passe par l’entrée standard de curl. [Planificateur Fabric](https://github.com/microsoft/fabric-rest-api-specs/blob/main/platform/swagger.json)
+
+Pour le lancement, la réponse `202` doit fournir un `Location` dans le périmètre et un `Retry-After` en secondes. Le journal enregistre ensemble l’identifiant du job et l’heure minimale de lecture. La migration SQLite ajoute ce champ aux anciens journaux sans supprimer leurs événements. Le suivi conserve également le délai annoncé par une limitation `429`.
+
+Appelez l’adaptateur via `run_notebook` avec le journal du run. Le moteur transmet uniquement l’identifiant validé et conservé dans ce journal. Si la réponse de lancement est perdue ou inutilisable, le résultat reste `SUBMISSION_UNKNOWN`. L’adaptateur ne tente aucune corrélation à partir de la seule liste publique des jobs. Un refus explicite `401` ou `403` arrête la tentative. L’activation de la soumission est désactivée par défaut.
+
+Le transport et les transitions ont été vérifiés avec des réponses simulées. La compatibilité de la route générique avec le notebook de test reste à établir lors d’un essai autorisé. Le premier pilote réel devra préciser le notebook, le compte, le nombre de lectures et les limites de délai.
+
+```bash
+python -m pytest -q tests/test_fabric_notebook_adapter.py
+```
+
 ## Exercice DP-700
 
 Un notebook a peut-être déjà démarré, mais le délai de la requête est dépassé avant la réponse. Quel événement faut-il consigner ? Quelle preuve permet de reprendre le suivi ? Expliquez pourquoi l’absence d’un résultat de recherche ne suffit pas à autoriser une seconde soumission.

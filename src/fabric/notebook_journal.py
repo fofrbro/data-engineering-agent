@@ -15,7 +15,7 @@ from src.fabric.simulation import RunEvent, _validate_segment
 
 _DATABASE = "notebook.sqlite3"
 _LOCK = "notebook.lock"
-_SCHEMA_VERSION = 1
+_SCHEMA_VERSION = 2
 
 
 class NotebookJournalError(RuntimeError):
@@ -49,17 +49,21 @@ class DurableNotebookJournal:
         _validate_segment(event.run_id)
         with self._connection:
             self._connection.execute(
-                "INSERT INTO events (run_id, stage, job_id) VALUES (?, ?, ?)",
-                (event.run_id, event.stage, event.job_id),
+                "INSERT INTO events (run_id, stage, job_id, poll_not_before) VALUES (?, ?, ?, ?)",
+                (event.run_id, event.stage, event.job_id, event.poll_not_before),
             )
 
     def history(self, target: NotebookTarget, run_id: str) -> tuple[RunEvent, ...]:
         self._authorize(target)
         _validate_segment(run_id)
         rows = self._connection.execute(
-            "SELECT stage, job_id FROM events WHERE run_id = ? ORDER BY id", (run_id,),
+            "SELECT stage, job_id, poll_not_before FROM events WHERE run_id = ? ORDER BY id",
+            (run_id,),
         )
-        return tuple(RunEvent(run_id, stage, job_id) for stage, job_id in rows)
+        return tuple(
+            RunEvent(run_id, stage, job_id, poll_not_before)
+            for stage, job_id, poll_not_before in rows
+        )
 
 
 def _check_schema(connection: sqlite3.Connection, target: NotebookTarget, *, create: bool) -> None:
@@ -76,19 +80,24 @@ def _check_schema(connection: sqlite3.Connection, target: NotebookTarget, *, cre
             )
             connection.execute(
                 "CREATE TABLE events (id INTEGER PRIMARY KEY, run_id TEXT NOT NULL, "
-                "stage TEXT NOT NULL, job_id TEXT)"
+                "stage TEXT NOT NULL, job_id TEXT, poll_not_before REAL)"
             )
             connection.execute("CREATE INDEX events_by_run ON events (run_id, id)")
             connection.execute("INSERT INTO journal_target VALUES (1, ?)", (target_json,))
             connection.execute(f"PRAGMA user_version = {_SCHEMA_VERSION}")
         return
-    if version != _SCHEMA_VERSION:
+    if version not in (1, _SCHEMA_VERSION):
         raise NotebookJournalError("Version du journal du notebook incompatible.")
     saved = connection.execute("SELECT target FROM journal_target WHERE id = 1").fetchone()
     if saved is None:
         raise NotebookJournalError("Le journal du notebook est incomplet.")
     if saved[0] != target_json:
         raise PermissionError("Ce journal appartient à un autre notebook ou périmètre.")
+    if version == 1:
+        with connection:
+            connection.execute("BEGIN")
+            connection.execute("ALTER TABLE events ADD COLUMN poll_not_before REAL")
+            connection.execute(f"PRAGMA user_version = {_SCHEMA_VERSION}")
 
 
 @contextmanager
