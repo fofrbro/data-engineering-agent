@@ -1,8 +1,8 @@
 # DE-04 — Pilote d’exécution d’un notebook Fabric
 
-Le pilote soumet une fois un notebook synthétique, puis rouvre le journal SQLite pour suivre cette même exécution. Le critère de réussite est une soumission `202`, suivie de `SUCCEEDED` avec la même empreinte du job et zéro nouveau `POST`. Les commandes ont été vérifiées hors réseau. L’essai réel reste à autoriser. [Contrat de corrélation](DE-04-notebooks-fabric.md#corrélation-disponible-dans-fabric)
+Le pilote soumet une fois un notebook synthétique, puis rouvre le journal SQLite pour suivre cette même exécution. Le critère de réussite est une soumission `202`, suivie de `SUCCEEDED` avec la même empreinte du job et zéro nouveau `POST`. Les commandes ont été vérifiées hors réseau. Le mainteneur a autorisé l’essai sur l’espace de travail de test le 12 décembre 2026. La politique réseau de l’environnement Codex Cloud bloque Fabric. L’essai reste à effectuer depuis le poste Linux Mint. [Contrat de corrélation](DE-04-notebooks-fabric.md#corrélation-disponible-dans-fabric)
 
-## Préparer Fabric après autorisation
+## Préparer Fabric dans l’espace de test
 
 1. Dans l’espace de travail de test doté d’une capacité Fabric active, créez un notebook Python nommé `DE04_Pilote`. Collez la cellule ci-dessous et enregistrez le notebook sans exécuter la cellule. Le code calcule un total en mémoire et ne lit ni n’écrit dans OneLake. Le notebook peut rester sans Lakehouse attaché.
 2. Partagez ce notebook avec le compte de test dédié. Utilisez les droits de lecture et d’exécution sur ce seul notebook, **Read** et **Run**, lorsqu’ils sont proposés. Relevez les identifiants du tenant, de l’espace, du Lakehouse de test et du notebook. L’identifiant du Lakehouse fixe le périmètre du journal et ne figure pas dans les appels Fabric.
@@ -36,7 +36,7 @@ La commande sans option de mode prépare le journal privé sans appeler Azure CL
 
 ## Soumettre une fois et suivre le job
 
-1. Après accord pour l’essai réel, connectez le compte de test dans une session Azure CLI dédiée. Gardez ce compte actif dans cette configuration pendant le pilote.
+1. Connectez le compte de test dans une session Azure CLI dédiée. Gardez ce compte actif dans cette configuration pendant le pilote.
 
    ```bash
    export AZURE_CONFIG_DIR="$HOME/.azure-de04-pilote"
