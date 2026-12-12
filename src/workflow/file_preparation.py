@@ -159,6 +159,8 @@ def prepare_files(
     contracts_dir: str | Path,
     llm_client=None,
     column_names: list[str] | None = None,
+    *,
+    prepared_dir: Path | None = None,
 ) -> list[PreparedFile]:
     """
     Un PreparedFile par fichier, dans l'ordre reçu. column_names, s'ils
@@ -202,6 +204,8 @@ def prepare_files(
 
         for path, raw in zip(group["files"], group["frames"]):
             destination = _prepared_path(path)
+            if prepared_dir is not None:
+                destination = prepared_dir / destination.name
             raw.set_axis(names, axis=1).to_csv(destination, index=False, encoding="utf-8")
             prepared[path] = PreparedFile(
                 original=path,

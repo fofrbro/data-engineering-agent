@@ -1,10 +1,12 @@
 from contextlib import closing
 import json
+from pathlib import Path
 import socket
 import sqlite3
 from time import time
 from types import SimpleNamespace
 from uuid import UUID
+from zipfile import ZipFile
 
 import jwt
 import pytest
@@ -12,10 +14,12 @@ from cryptography.hazmat.primitives.asymmetric import rsa
 from fastapi import HTTPException
 from fastapi.testclient import TestClient
 
-from api import create_professional_app
+from api import SAMPLES_BY_KEY, create_professional_app
 from scripts.check_professional_entra import PilotError, check_accounts, check_approval, check_server
+from src.demo.samples import Sample
 from src.fabric import private_sqlite
 from src.professional_access import EntraAccess
+from src.professional_limits import ProfessionalLimits
 
 
 TENANT = "7d6a467c-72a1-4de6-b4fb-2b64aa937a3b"
@@ -213,6 +217,52 @@ def test_local_pilot_checks_two_accounts_without_reporting_identifiers(access, s
     assert "Sans jeton · HTTP 401" in output
     assert output.count("plan propre HTTP 200 · plan de l’autre compte HTTP 404") == 2
     assert all(value not in output for value in (first, second, ALPHA, BETA))
+
+
+def test_professional_rate_is_consumed_by_the_verified_account(access, signing_key):
+    limits = ProfessionalLimits(requests_per_minute=2, global_requests_per_minute=3)
+    alpha = {"Authorization": bearer(signing_key, oid=ALPHA)}
+    beta = {"Authorization": bearer(signing_key, oid=BETA)}
+    with TestClient(create_professional_app(access, limits=limits)) as client:
+        assert client.get("/api/files").status_code == 401
+        assert client.get("/api/files", headers=alpha).status_code == 200
+        assert client.get("/api/files", headers=alpha).status_code == 200
+        limited = client.post("/api/samples/ventes", headers=alpha)
+        assert limited.status_code == 429
+        assert 1 <= int(limited.headers["Retry-After"]) <= 60
+        assert client.get("/api/files", headers=beta).status_code == 200
+        assert client.post("/api/samples/ventes", headers=beta).status_code == 429
+    for headers in (alpha, beta):
+        assert not access.workspace(headers["Authorization"]).sessions
+
+
+def test_professional_capacity_checks_grouped_plans_before_publishing(access, signing_key, monkeypatch, tmp_path):
+    mixed = tmp_path / "mixed.zip"
+    with ZipFile("data/samples/orders.zip") as original, ZipFile(mixed, "w") as archive:
+        archive.writestr("commandes.csv", original.read("2019.csv"))
+        archive.writestr("stock.csv", "article,quantite\nA,2\nB,3\n")
+    monkeypatch.setitem(SAMPLES_BY_KEY, "mixed", Sample("mixed", str(mixed), "Mixte", "Exemple synthétique"))
+    limits = ProfessionalLimits(batches_per_account=1, plans_per_account=1)
+    alpha = {"Authorization": bearer(signing_key, oid=ALPHA)}
+    beta = {"Authorization": bearer(signing_key, oid=BETA)}
+    with TestClient(create_professional_app(access, limits=limits)) as client:
+        homogeneous = client.post("/api/samples/orders_zip", headers=alpha).json()
+        plan = {"file_id": homogeneous["file_id"]}
+        accepted = client.post("/api/workflow/plan", headers=alpha, json=plan)
+        assert accepted.status_code == 200
+        assert len(accepted.json()["plans"]) == 1
+        assert client.post("/api/workflow/plan", headers=alpha, json=plan).status_code == 429
+        assert client.post("/api/samples/ventes", headers=alpha).status_code == 429
+
+        mixed_batch = client.post("/api/samples/mixed", headers=beta).json()
+        beta_workspace = access.workspace(beta["Authorization"])
+        original_artifacts = set(beta_workspace.upload_dir.iterdir())
+        assert client.post(
+            "/api/workflow/plan", headers=beta, json={"file_id": mixed_batch["file_id"]},
+        ).status_code == 429
+        assert beta_workspace.service.plan_count == 0
+        assert set(beta_workspace.upload_dir.iterdir()) == original_artifacts
+        assert not list(Path(beta_workspace.service.contracts_dir).iterdir())
 
 
 @pytest.mark.parametrize("confirmation", ["APPROUVER", ""])
