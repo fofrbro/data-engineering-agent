@@ -108,3 +108,7 @@ Le cadrage recense les routes et les stockages actuels, puis définit les droits
 ## 2026-12-12 — DE-05, pilote Entra et plans isolés
 
 Le pilote professionnel vérifie les jetons d’accès Entra et choisit un espace pour chaque compte admis du tenant configuré. Le test HTTP avec deux identités synthétiques a confirmé que chacune peut créer et lire son plan. La lecture du plan de l’autre compte et la création à partir de son lot reçoivent un `404`. Le point d’entrée `api:app` a été vérifié avec la configuration du pilote et des identifiants fictifs. L’essai réel avec Entra reste à autoriser. [Configuration et périmètre](specifications/DE-05-securite-mode-professionnel.md#pilote-dauthentification-entra-id)
+
+## 2026-12-12 — DE-05, préparation de l’essai sur deux comptes
+
+Le lanceur prépare deux plans depuis les exemples, vérifie les listes et compare les accès des deux comptes. Le parcours HTTP a réussi avec des jetons signés localement. Les 675 tests ont réussi. Une sonde de la métadonnée publique OpenID Connect a reçu un refus du proxy Cloud avant la connexion à Microsoft. La procédure décrit le test sur Linux Mint avec deux inscriptions d’application et le scope délégué de l’API. Le consentement et les connexions réelles restent à réaliser dans le tenant retenu. [Procédure d’essai Entra](specifications/DE-05-pilote-entra.md)

@@ -9,6 +9,7 @@ from fastapi import HTTPException
 from fastapi.testclient import TestClient
 
 from api import create_professional_app
+from scripts.check_professional_entra import check_accounts, check_server
 from src.professional_access import EntraAccess
 
 
@@ -193,3 +194,16 @@ def test_professional_routes_select_plans_using_the_verified_identity(access, si
             assert foreign_batch.status_code == 404
             assert client.post(f"/api/workflow/{plan['plan_id']}/execute", headers=authenticate).status_code == 404
             assert client.post("/api/contracts/approve", headers=authenticate).status_code == 404
+
+
+def test_local_pilot_checks_two_accounts_without_reporting_identifiers(access, signing_key, capsys):
+    with TestClient(create_professional_app(access)) as client:
+        check_server(client)
+        first = bearer(signing_key, oid=ALPHA).removeprefix("Bearer ")
+        second = bearer(signing_key, oid=BETA).removeprefix("Bearer ")
+        check_accounts(client, first, second)
+
+    output = capsys.readouterr().out
+    assert "Sans jeton · HTTP 401" in output
+    assert output.count("plan propre HTTP 200 · plan de l’autre compte HTTP 404") == 2
+    assert all(value not in output for value in (first, second, ALPHA, BETA))
