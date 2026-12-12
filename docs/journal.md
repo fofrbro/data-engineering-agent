@@ -124,3 +124,7 @@ Le propriétaire peut confier une proposition à un autre compte Entra habilité
 ## 2026-12-12 — DE-05, préparation de l’essai interactif d’approbation
 
 Le lanceur de validation Entra permet de confier le contrat du compte A au compte B. Il présente la proposition du compte B, attend la confirmation humaine, puis vérifie l’approbateur, la révision et la relecture du même reçu par A. Les tests sur l’API locale couvrent la confirmation et l’interruption avec deux jetons signés localement. Le contrôle réel reprend le tenant et les comptes de l’essai d’isolation. [Procédure d’approbation](specifications/DE-05-pilote-entra.md#vérifier-lapprobation-sur-linux-mint)
+
+## 2026-12-12 — DE-05, approbation validée sur deux comptes Entra
+
+Sur Linux Mint, le mainteneur a confirmé la révision du contrat synthétique présenté au compte B. La soumission de l’approbation a renvoyé HTTP `200`. Le lanceur a confirmé l’identité Entra de l’approbateur et la révision, puis a vérifié que le compte A retrouvait le même reçu lors de la consultation de son plan avec HTTP `200`. Le contrôle s’est terminé avec `VALIDÉ`. La prochaine étape de DE-05 porte sur les limites de requêtes et de mémoire. [Résultat de l’approbation](specifications/DE-05-pilote-entra.md#résultat-de-lapprobation-avec-entra)
