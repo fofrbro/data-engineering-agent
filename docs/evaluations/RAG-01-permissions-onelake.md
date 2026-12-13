@@ -105,3 +105,43 @@ sont manquants.
 4. Aucune réponse n’invente de fait non sourcé. Les limites sont signalées
    comme interprétations.
 
+### Calibration du seuil de reranking
+
+Le seuil a été calibré sur un jeu distinct de RAG-01 : 30 questions
+d’apprenant reformulées, avec leurs passages pertinents (20 sur les
+questions d’examen, 10 sur les sections Microsoft), et 10 questions hors
+corpus pour lesquelles le RAG doit s’abstenir. Pour chaque question, la
+recherche vectorielle garde ses réglages (10 candidats, seuil 0,80) et le
+reranker note chaque candidat.
+
+| Mesure | Résultat |
+| --- | --- |
+| Passages pertinents retrouvés par la recherche vectorielle | 30 sur 30 |
+| Score minimal du meilleur passage pertinent | 0,67 |
+| Score maximal d’une question hors corpus | −2,69 |
+| Seuils séparant parfaitement les deux groupes | de −2,69 à 0,67 |
+
+L’ancien seuil de 0 se trouvait déjà dans cet intervalle. Le nouveau seuil
+est **−1,0**, au milieu de l’écart, avec une marge d’environ 1,7 de chaque
+côté. Il n’a pas été choisi d’après RAG-01, qui sert ensuite de test.
+
+Le jeu est petit et ses questions hors corpus sont surtout éloignées du
+domaine. Les questions longues de RAG-01 obtiennent des scores bien plus
+bas que les questions courtes du jeu : −0,03 à 1,03 pour le meilleur
+passage pertinent, contre 0,67 à 10,89. La forme de la question pèse donc
+autant que le seuil.
+
+### Rejeu de RAG-01 avec le seuil calibré
+
+| Variante | Extraits retenus | Permissions | Résultat observé | Citations | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| Question principale | 3 : rôles OneLake (1,03), membres d’un rôle (0,17), vue d’ensemble (−0,22) | Satisfait | Partiel : rien sur le code de sortie `0` ni sur le contrôle positif | Partiel : aucune source sur l’accès direct | **Partiel**, inchangé |
+| Variante | 2 : rôles OneLake (−0,03), vue d’ensemble (−0,11) | Satisfait | Satisfait : masquage observé dans l’interface, deux lectures directes avec la même identité présentées comme attendues | Partiel : aucune source sur l’accès direct, limite signalée | **Partiel**, contre échec avant calibration |
+
+Les citations vérifiées appuient leurs affirmations. Aucune réponse
+n’invente de procédure : la variante indique que le protocole de lecture
+directe doit être confirmé dans d’autres sources Microsoft. Le critère
+encore manquant pour les deux variantes est une citation sur la méthode
+d’accès direct, car la page API OneLake n’est retrouvée dans aucun des deux
+cas.
+

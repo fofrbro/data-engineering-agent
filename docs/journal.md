@@ -232,3 +232,7 @@ La requête d’alerte, bornée par une échéance réelle de 15 minutes, a renv
 ## 2026-12-13 — RAG-01 exécuté sur le corpus DP-700, puis avec la documentation OneLake
 
 Les deux variantes ont été soumises au RAG DP-700 avec ses réglages d’origine, chaque prompt augmenté étant généré dans une session distincte par un modèle Claude. Sur le corpus initial de 100 questions d’examen, les deux réponses s’abstiennent faute de passage sur les rôles OneLake : échec sur les trois critères, sans invention. Après indexation de trois pages Microsoft Learn (48 passages), la question principale obtient un verdict partiel : permissions satisfaites, résultat observé et citations incomplets, car la page API OneLake n’est pas retrouvée. La variante reste en échec : le bon passage arrive premier mais le reranker l’écarte à −0,03 pour un seuil de 0. [Résultats RAG-01](evaluations/RAG-01-permissions-onelake.md#résultats-du-13-décembre-2026)
+
+## 2026-12-13 — RAG-01, calibration du seuil de reranking
+
+Le seuil du reranker a été calibré sur 30 questions pertinentes reformulées et 10 questions hors corpus, sans les questions RAG-01. Les passages pertinents obtiennent au moins 0,67 et les questions hors corpus au plus −2,69. Le seuil passe de 0 à −1,0, au milieu de cet écart. Rejouée avec ce seuil, la variante de contrôle n’est plus écartée et obtient un verdict partiel. La question principale reste partielle. Il manque aux deux une citation sur l’accès direct. [Calibration et rejeu](evaluations/RAG-01-permissions-onelake.md#calibration-du-seuil-de-reranking)
