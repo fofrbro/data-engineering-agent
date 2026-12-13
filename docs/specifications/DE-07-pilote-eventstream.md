@@ -145,6 +145,19 @@ Pour examiner séparément les types stockés, exécuter
 `DE07_Livraisons_Brutes | getschema`. Après une erreur de types, mettre à
 jour le dépôt et relancer seulement `query` avec le même dossier d’état.
 
+## Résultat dans Fabric
+
+Le mainteneur a obtenu le résultat suivant le 13 décembre 2026 après
+l’exécution de la requête corrigée.
+
+| Verdict | Lignes observées | Lignes attendues | Écarts |
+| --- | ---: | ---: | ---: |
+| `VALIDÉ` | 8 | 8 | 0 |
+
+Les huit livraisons du lot ont été retrouvées dans la table KQL avec les
+valeurs et les occurrences attendues. La règle Activator et ses notifications
+font l’objet d’un essai ultérieur. [Journal DE-07](../journal.md#2026-12-13--de-07-acheminement-eventstream-vers-eventhouse-validé)
+
 **Exercice DP-700.** Expliquer pourquoi l’accusé Event Hubs et les lignes
 observées dans Eventhouse sont deux vérifications différentes. Expliquer
 pourquoi la table brute contient huit livraisons pour six identifiants
