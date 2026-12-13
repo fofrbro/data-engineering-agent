@@ -110,3 +110,7 @@ kill -0 "$de05_server_pid" && .venv/bin/python -m scripts.check_professional_ent
 Connectez-vous avec A, puis avec B. Le lanceur vérifie qu’un corps de 1 024 octets atteint l’authentification et qu’à 1 025 octets l’API renvoie `413`. Le premier lot et le premier plan de A réussissent. Les créations suivantes atteignent les plafonds de rétention avec `429`. Après six requêtes admises pour A, B peut encore charger et lister son lot. Sa demande suivante atteint le plafond global de huit. Le contrôle doit se terminer dans une seule fenêtre de quota de 60 secondes à partir de la première requête authentifiée.
 
 Relevez les lignes **Taille du corps**, **Capacité du compte A**, **Débit** et **Résultat**, ou le message d’arrêt. Arrêtez le serveur avec `kill "$de05_server_pid"` après le contrôle. [Règles et seuils du pilote](DE-05-securite-mode-professionnel.md#limites-du-pilote-professionnel)
+
+## Résultat du contrôle des limites
+
+Le 13 décembre 2026, le mainteneur a exécuté le contrôle sur Linux Mint avec deux comptes Entra. Le lanceur a terminé avec `VALIDÉ`. Le corps au plafond de 1 024 octets a atteint l’étape d’authentification et l’octet supplémentaire a déclenché HTTP `413`. Le premier lot et le premier plan de A ont obtenu HTTP `200`, puis les créations suivantes ont reçu `429`. Quand A a épuisé son quota, B a pu charger et lister son lot avant que le compteur global déclenche `429`. [Journal technique](../journal.md#2026-12-13--de-05-limites-validées-sur-deux-comptes-entra)
