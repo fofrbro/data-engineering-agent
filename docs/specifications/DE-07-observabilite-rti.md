@@ -93,8 +93,10 @@ une `datatable` synthétique autonome. Dans un KQL Queryset relié à un
 Eventhouse de test autorisé, l’évaluation à `10:12:00Z` doit renvoyer les
 deux lignes du tableau. Pour contrôler le passage du seuil, modifier
 `evaluated_at` aux trois autres instants de la sortie Python. La requête
-affiche les diagnostics et le booléen `alert`. L’exécution de la requête dans
-Fabric reste à vérifier avec le même jeu de données et les mêmes instants.
+affiche les diagnostics et le booléen `alert`. L’analyseur Microsoft
+Kusto.Language 12.4.1 a vérifié la syntaxe et la sémantique de la requête
+sans signaler d’erreur. L’exécution dans Fabric reste à vérifier avec le même
+jeu de données et les mêmes instants.
 
 ## Correspondance Fabric et arrêt du futur pilote
 
