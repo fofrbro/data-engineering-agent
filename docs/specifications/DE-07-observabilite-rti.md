@@ -119,8 +119,14 @@ la réception de notifications feront l’objet de leurs propres contrôles.
 
 Les huit lignes de référence concordent avec le rejeu Python. L’analyseur
 Microsoft Kusto.Language 12.4.1 a vérifié la syntaxe et la sémantique du
-fichier sans diagnostic. Le proxy de Codex Cloud bloque l’accès au portail
-Fabric. La preuve d’exécution reste à recueillir dans la session de test.
+fichier sans diagnostic.
+
+Le 13 décembre 2026, le mainteneur a obtenu `VALIDÉ` dans Fabric avec
+les cinq valeurs du tableau. La capture du résultat confirme la concordance
+des huit lignes KQL avec la référence Python aux quatre instants du jeu
+synthétique. La prochaine étape est d’acheminer les huit livraisons dans une
+table KQL dédiée via Eventstream et de comparer les données reçues à la
+référence avant l’essai Activator. [Journal DE-07](../journal.md#2026-12-13--de-07-validation-kql-dans-fabric)
 
 ## Correspondance Fabric et arrêt du futur pilote
 

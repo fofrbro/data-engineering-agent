@@ -65,6 +65,6 @@ Toute validation de DE-06 sur une source distante dépendra d’un périmètre a
 
 La procédure prévoit deux sessions indépendantes et la vérification des citations. Le référentiel Microsoft a été contrôlé. Le résultat du RAG reste à mesurer dès que son environnement de test est identifié. [Cas RAG-01](evaluations/RAG-01-permissions-onelake.md)
 
-### DE-07 — Rejeu local du temps réel
+### DE-07 — Calcul KQL validé dans Fabric
 
-Le rejeu Python confirme le seuil de 5 000 centimes à la clôture de la première fenêtre et 4 999 centimes pour la seconde. Après la livraison tardive, le compteur de retard augmente et le total de la première fenêtre reste à 5 000 centimes. La requête KQL compare désormais les quatre instants en une exécution. Le verdict attendu est `VALIDÉ` avec huit lignes observées, huit attendues, zéro différence et trois lignes répondant au seuil. Le proxy Cloud bloque le portail et le mainteneur dispose actuellement d’un Lakehouse. La prochaine étape est de créer un Eventhouse dans l’espace de test et d’exécuter la requête depuis son éditeur KQL intégré. [Procédure Fabric](specifications/DE-07-observabilite-rti.md#vérifier-le-résultat-dans-fabric)
+Le rejeu Python confirme 5 000 centimes pour la première fenêtre et 4 999 pour la seconde. Le mainteneur a obtenu le verdict KQL `VALIDÉ` dans Fabric aux quatre instants de référence, avec huit lignes observées, huit attendues, zéro différence et trois lignes répondant au seuil pour la même fenêtre. La prochaine étape est de préparer un envoi borné des huit livraisons synthétiques via Eventstream vers une table KQL dédiée, puis de vérifier le schéma et les données reçues avant le test Activator. [Procédure Fabric](specifications/DE-07-observabilite-rti.md#vérifier-le-résultat-dans-fabric)
