@@ -192,3 +192,7 @@ Le mainteneur a signalé qu’une relance est bloquée par l’état durable `SU
 ## 2026-12-13 — DE-07, dépendance du transport WebSocket
 
 Le mainteneur a obtenu `PREPARATION_ERROR` avec `probe` en mode WebSocket, avant tout envoi. Un environnement Linux contenant le SDK Azure Event Hubs 5.15.1 seul reproduit ce résultat avec les connexions réseau bloquées. Le SDK requiert `websocket-client` pour ce transport. La procédure installe désormais les deux paquets et le lanceur distingue la dépendance manquante d’une erreur de connexion. Le diagnostic reste à relancer dans l’environnement du mainteneur. [Diagnostic](specifications/DE-07-pilote-eventstream.md#diagnostiquer-une-tentative-incertaine)
+
+## 2026-12-13 — DE-07, ouverture du lien Eventstream confirmée
+
+Depuis son poste, le mainteneur a obtenu `CONNECTION_READY · websocket · 0 événement envoyé` après installation de `websocket-client`. Le diagnostic valide l’ouverture du lien Event Hubs et laisse le premier essai en `SUBMISSION_UNKNOWN`. Le prochain contrôle porte sur l’aperçu JSON et le mappage. Si nécessaire, un seul nouvel événement d’amorçage porte un identifiant distinct du premier essai et du lot de validation. [Reprise de l’amorçage](specifications/DE-07-pilote-eventstream.md#reprendre-lamorçage-après-connection_ready)
