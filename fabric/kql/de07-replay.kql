@@ -3,9 +3,6 @@ let evaluation_times = dynamic([
     datetime(2026-01-03T10:06:59Z), datetime(2026-01-03T10:07:00Z),
     datetime(2026-01-03T10:07:01Z), datetime(2026-01-03T10:12:00Z)
 ]);
-let window_size = 5m;
-let grace = 2m;
-let paid_threshold_cents = 5000;
 let deliveries = datatable(
     event_id:string, seq:long, sale_date:datetime, status:string, amount_cents:long,
     event_time:datetime, received_at:datetime
@@ -19,6 +16,10 @@ let deliveries = datatable(
     "e02", 2, datetime(2026-01-03), "PAID", 3000, datetime(2026-01-03T10:01:00Z), datetime(2026-01-03T10:05:40Z),
     "e04", 4, datetime(2026-01-03), "PAID", 10000, datetime(2026-01-03T10:02:00Z), datetime(2026-01-03T10:07:01Z)
 ];
+// Calcul des fenêtres DE-07
+let window_size = 5m;
+let grace = 2m;
+let paid_threshold_cents = 5000;
 let received = deliveries
     | mv-expand evaluated_at = evaluation_times to typeof(datetime)
     | where received_at <= evaluated_at
@@ -48,6 +49,7 @@ let observed = union eligible_counts, late_counts
         cancelled_count = sum(cancelled_count), duplicate_count = sum(duplicate_count),
         conflict_count = sum(conflict_count), late_count = sum(late_count) by evaluated_at, window_start
     | extend alert = evaluated_at >= window_start + window_size + grace and paid_cents >= paid_threshold_cents;
+// Comparaison au rejeu Python
 let expected = datatable(
     evaluated_at:datetime, window_start:datetime, paid_count:long, paid_cents:long,
     cancelled_count:long, duplicate_count:long, conflict_count:long, late_count:long, alert:bool

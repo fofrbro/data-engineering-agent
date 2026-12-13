@@ -165,7 +165,7 @@ def submit_once(
     return batch_id
 
 
-def _query(directory: Path) -> str:
+def _batch_id(directory: Path) -> str:
     with _open_state(directory) as database:
         attempt = database.execute("SELECT batch_id FROM attempts WHERE phase = 'send'").fetchone()
     if attempt is None:
@@ -173,6 +173,11 @@ def _query(directory: Path) -> str:
     batch_id = attempt[0]
     if not re.fullmatch(r"de07-send-[0-9a-f]{32}", batch_id):
         raise PilotError("Identifiant du lot local invalide.")
+    return batch_id
+
+
+def _query(directory: Path) -> str:
+    batch_id = _batch_id(directory)
     rows = []
     for row in _records("send", batch_id):
         rows.append(
@@ -198,14 +203,33 @@ union (observed | extend reference = false), (expected | extend reference = true
 | project verdict, observed_rows, expected_rows, differences'''
 
 
+def _alert_query(directory: Path) -> str:
+    batch_id = _batch_id(directory)
+    replay_path = Path(__file__).resolve().parents[1] / "fabric" / "kql" / "de07-replay.kql"
+    replay_query = replay_path.read_text(encoding="utf-8")
+    _, start, rest = replay_query.partition("// Calcul des fenêtres DE-07\n")
+    calculation, end, _ = rest.partition("// Comparaison au rejeu Python\n")
+    if not start or not end:
+        raise PilotError("Le calcul des fenêtres DE-07 est introuvable.")
+    return f'''let evaluation_times = dynamic([datetime(2026-01-03T10:12:00Z)]);
+let deliveries = materialize({_TABLE}
+    | where tostring(batch_id) == "{batch_id}"
+    | project event_id = tostring(event_id), seq = tolong(seq), sale_date = todatetime(sale_date),
+        status = tostring(status), amount_cents = tolong(amount_cents),
+        event_time = todatetime(event_time), received_at = todatetime(received_at));
+{calculation}observed
+| project window_start, paid_count, paid_cents, cancelled_count, duplicate_count, conflict_count, late_count, alert
+| order by window_start asc'''
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--state-dir", type=Path)
     parser.add_argument("--transport", choices=("websocket", "amqp"), default="websocket")
-    parser.add_argument("phase", choices=("preview", "send", "query", "probe"))
+    parser.add_argument("phase", choices=("preview", "send", "query", "alert-query", "probe"))
     args = parser.parse_args(argv)
     if args.phase != "probe" and args.state_dir is None:
-        parser.error("--state-dir est requis pour preview, send et query.")
+        parser.error("--state-dir est requis pour preview, send, query et alert-query.")
     sdk_logger = logging.getLogger("azure.eventhub")
     sdk_logger.addHandler(logging.NullHandler())
     sdk_logger.propagate = False
@@ -215,6 +239,8 @@ def main(argv: list[str] | None = None) -> int:
             print(f"CONNECTION_READY · {args.transport} · 0 événement envoyé")
         elif args.phase == "query":
             print(_query(args.state_dir))
+        elif args.phase == "alert-query":
+            print(_alert_query(args.state_dir))
         else:
             submit_once(args.state_dir, args.phase, transport=args.transport)
             print(f"État · {_SUBMITTED} · accusé du producteur reçu")

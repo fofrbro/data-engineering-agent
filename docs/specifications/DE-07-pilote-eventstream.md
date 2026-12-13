@@ -158,6 +158,31 @@ Les huit livraisons du lot ont été retrouvées dans la table KQL avec les
 valeurs et les occurrences attendues. La règle Activator et ses notifications
 font l’objet d’un essai ultérieur. [Journal DE-07](../journal.md#2026-12-13--de-07-acheminement-eventstream-vers-eventhouse-validé)
 
+## Vérifier le seuil sur le lot reçu
+
+Utiliser le dossier d’état du lot déjà validé. La commande lit son
+identifiant et imprime la requête KQL. Le calcul utilise les livraisons
+stockées dans Eventhouse et évalue les fenêtres à 10:12 UTC le 3 janvier
+2026, à la clôture de la seconde fenêtre du scénario.
+
+```bash
+de07_venv="$HOME/.de07-eventstream-venv"
+de07_state="$HOME/.de07-eventstream-reprise"
+"$de07_venv/bin/python" -m scripts.run_eventstream_pilot --state-dir "$de07_state" alert-query
+```
+
+Exécuter le texte complet dans le KQL Queryset de test. Vérifier les deux
+lignes, puis répéter la lecture pour contrôler la stabilité des résultats.
+
+| Fenêtre UTC | Ventes payées | Centimes | Annulations | Doublons | Conflits | Retards | `alert` |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| 10:00 | 2 | 5 000 | 1 | 1 | 1 | 1 | `true` |
+| 10:05 | 1 | 4 999 | 0 | 0 | 0 | 0 | `false` |
+
+La requête affiche les deux fenêtres pour vérifier le seuil. Une requête
+planifiée doit filtrer les lignes éligibles et son essai doit contrôler les
+déclenchements répétés. [Alertes KQL dans Activator](https://learn.microsoft.com/fr-fr/fabric/real-time-intelligence/data-activator/activator-alert-queryset)
+
 **Exercice DP-700.** Expliquer pourquoi l’accusé Event Hubs et les lignes
 observées dans Eventhouse sont deux vérifications différentes. Expliquer
 pourquoi la table brute contient huit livraisons pour six identifiants
