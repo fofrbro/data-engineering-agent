@@ -168,3 +168,7 @@ Deux cibles indépendantes ont chacune chargé 100 003 lignes en 101 lots, avec 
 ## 2026-12-13 — RAG-01 et cadrage DE-07
 
 Le référentiel OneLake a été vérifié dans les sources officielles Microsoft. Le protocole RAG-01 précise les deux sessions, la vérification des citations et les éléments du verdict public. L’exécution reste en attente de l’accès au RAG professionnel. Le cadrage DE-07 fixe huit livraisons synthétiques, deux fenêtres, une règle de retard et un seuil d’alerte, avec résultats de référence. La prochaine étape technique est le rejeu local avant la validation KQL et Fabric. [RAG-01](evaluations/RAG-01-permissions-onelake.md) · [Spécification DE-07](specifications/DE-07-observabilite-rti.md)
+
+## 2026-12-13 — DE-07, rejeu local validé
+
+Le rejeu Python des huit livraisons synthétiques valide quatre instants. La première fenêtre passe au seuil de 5 000 centimes à 10:07:00 UTC. L’arrivée tardive de 10:07:01 augmente seulement le compteur de retard. La seconde fenêtre se clôt à 4 999 centimes. Les 727 tests locaux passent, dont 11 ciblés sur le rejeu, la contradiction reçue à la clôture, le retard seul et l’exclusion des livraisons futures. La requête KQL contient les mêmes huit livraisons et est prête pour comparaison dans un Eventhouse de test. L’exécution KQL et le comportement des notifications Activator restent à vérifier dans Fabric. [Procédure DE-07](specifications/DE-07-observabilite-rti.md#rejouer-le-scénario)

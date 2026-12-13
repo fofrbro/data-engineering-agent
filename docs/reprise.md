@@ -65,6 +65,6 @@ Toute validation de DE-06 sur une source distante dépendra d’un périmètre a
 
 La procédure prévoit deux sessions indépendantes et la vérification des citations. Le référentiel Microsoft a été contrôlé. Le résultat du RAG reste à mesurer dès que son environnement de test est identifié. [Cas RAG-01](evaluations/RAG-01-permissions-onelake.md)
 
-### DE-07 — Cadrage du temps réel
+### DE-07 — Rejeu local du temps réel
 
-Le scénario reprend les ventes synthétiques de DE-06 avec fenêtres de cinq minutes, grâce de deux minutes et alerte à 5 000 centimes payés. La première fenêtre de référence atteint le seuil et la seconde reste en dessous. La prochaine étape est d’implémenter et tester le rejeu hors réseau, puis de transposer les calculs en KQL. Le cadrage s’appuie sur la documentation Microsoft d’Eventstream, Eventhouse et Activator. [Spécification DE-07](specifications/DE-07-observabilite-rti.md)
+Le rejeu Python confirme le seuil de 5 000 centimes à la clôture de la première fenêtre et 4 999 centimes pour la seconde. La livraison tardive modifie le diagnostic et laisse le total de la première fenêtre à 5 000 centimes. La requête KQL reprend le même scénario. La prochaine étape est de la lancer dans un KQL Queryset de test autorisé et de comparer les quatre instants au résultat Python. La connexion Eventstream et l’activation d’Activator pourront ensuite être étudiées. [Procédure et exercice DP-700](specifications/DE-07-observabilite-rti.md#rejouer-le-scénario)
