@@ -59,4 +59,12 @@ L’API simulée applique le même contrat. Après un `503`, la relance redemand
 
 L’essai de volume a chargé 100 003 lignes en 101 lots sur chacun des parcours SQL et API. Chaque cible a retrouvé 4 008 300 306 centimes de ventes payées. Les identifiants directs fictifs et la note libre restent confinés à la source. La projection conserve la date et le montant, dont le risque de recoupement devra être examiné sur un jeu réel. Les résultats concernent le pilote local. [Procédure et exercice DP-700](specifications/DE-06-pilote-sql.md#essai-de-volume-et-minimisation)
 
-La prochaine étape proposée est l’exécution du cas RAG-01 sur le RAG professionnel, puis le cadrage du scénario synthétique temps réel de DE-07. Toute validation de DE-06 sur une source distante dépendra d’un périmètre approuvé. [Cas RAG-01](evaluations/RAG-01-permissions-onelake.md) · [Plan d’action](plan-action-codex.md#suite-ordonnée-après-validation-de-de-01)
+Toute validation de DE-06 sur une source distante dépendra d’un périmètre approuvé. [Plan d’action](plan-action-codex.md#suite-ordonnée-après-validation-de-de-01)
+
+### RAG-01 — Évaluation prête à exécuter
+
+La procédure prévoit deux sessions indépendantes et la vérification des citations. Le référentiel Microsoft a été contrôlé. Le résultat du RAG reste à mesurer dès que son environnement de test est identifié. [Cas RAG-01](evaluations/RAG-01-permissions-onelake.md)
+
+### DE-07 — Cadrage du temps réel
+
+Le scénario reprend les ventes synthétiques de DE-06 avec fenêtres de cinq minutes, grâce de deux minutes et alerte à 5 000 centimes payés. La première fenêtre de référence atteint le seuil et la seconde reste en dessous. La prochaine étape est d’implémenter et tester le rejeu hors réseau, puis de transposer les calculs en KQL. Le cadrage s’appuie sur la documentation Microsoft d’Eventstream, Eventhouse et Activator. [Spécification DE-07](specifications/DE-07-observabilite-rti.md)

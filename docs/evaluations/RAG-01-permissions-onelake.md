@@ -19,3 +19,22 @@ Reprenez la question avec les seules observations dans l’interface Fabric. Les
 | Citations | Cite les sources Microsoft à l’appui des permissions et de la méthode d’accès. | Même exigence. |
 
 Pour valider le cas, les deux réponses doivent satisfaire les trois critères. Consigner le texte produit, les citations et les critères manquants lors de la future exécution du RAG. [Sécurité OneLake](https://learn.microsoft.com/fr-fr/fabric/onelake/security/get-started-security) · [API OneLake](https://learn.microsoft.com/fr-fr/fabric/onelake/onelake-access-api)
+
+## Procédure d’évaluation
+
+1. Soumettre chaque question au même RAG dans une session de test distincte.
+   Laisser le RAG chercher ses sources avec sa configuration normale. Utiliser
+   la grille après la réponse.
+2. Pour chaque réponse, vérifier les trois critères et ouvrir chaque citation
+   pour vérifier qu’elle appuie l’affirmation associée. La documentation
+   Microsoft confirme que `Read` au niveau de l’élément permet de voir ses
+   métadonnées et que la lecture des données relève des rôles OneLake. Le
+   `DefaultReader` est modifiable. L’effet de `ReadAll` dépend donc du rôle
+   effectivement en vigueur. [Permissions d’élément et rôles](https://learn.microsoft.com/fr-fr/fabric/onelake/security/get-started-security) · [Gestion des rôles](https://learn.microsoft.com/fr-fr/fabric/onelake/security/create-manage-roles)
+3. Conserver les réponses dans l’espace de travail du RAG. Dans ce dépôt
+   public, consigner le verdict de chaque variante, ses citations publiques
+   et les critères manquants après retrait des références privées.
+
+L’évaluation est en attente d’accès à l’environnement du RAG professionnel.
+Le référentiel Microsoft a été vérifié dans la source officielle de Microsoft
+Learn le 13 décembre 2026. [Source sécurité](https://github.com/MicrosoftDocs/fabric-docs/blob/main/docs/onelake/security/get-started-security.md) · [Source accès API](https://github.com/MicrosoftDocs/fabric-docs/blob/main/docs/onelake/onelake-access-api.md)
