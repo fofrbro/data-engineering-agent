@@ -196,3 +196,7 @@ Le mainteneur a obtenu `PREPARATION_ERROR` avec `probe` en mode WebSocket, avant
 ## 2026-12-13 — DE-07, ouverture du lien Eventstream confirmée
 
 Depuis son poste, le mainteneur a obtenu `CONNECTION_READY · websocket · 0 événement envoyé` après installation de `websocket-client`. Le diagnostic valide l’ouverture du lien Event Hubs et laisse le premier essai en `SUBMISSION_UNKNOWN`. Le prochain contrôle porte sur l’aperçu JSON et le mappage. Si nécessaire, un seul nouvel événement d’amorçage porte un identifiant distinct du premier essai et du lot de validation. [Reprise de l’amorçage](specifications/DE-07-pilote-eventstream.md#reprendre-lamorçage-après-connection_ready)
+
+## 2026-12-13 — DE-07, inspecteur Eventhouse vide
+
+Le mainteneur signale que l’inspecteur reste vide. Le statut du nouvel amorçage et sa présence dans le flux publié restent à confirmer. La procédure identifie le contrôle à effectuer en amont de la destination, avec l’aperçu JSON du flux et la métrique d’entrée lorsqu’elle est disponible. [Diagnostic de l’aperçu](specifications/DE-07-pilote-eventstream.md#localiser-un-aperçu-vide)
