@@ -68,3 +68,5 @@ La procédure prévoit deux sessions indépendantes et la vérification des cita
 ### DE-07 — Calcul KQL validé dans Fabric
 
 Le rejeu Python confirme 5 000 centimes pour la première fenêtre et 4 999 pour la seconde. Le mainteneur a obtenu le verdict KQL `VALIDÉ` dans Fabric aux quatre instants de référence, avec huit lignes observées, huit attendues, zéro différence et trois lignes répondant au seuil pour la même fenêtre. La prochaine étape est de préparer un envoi borné des huit livraisons synthétiques via Eventstream vers une table KQL dédiée, puis de vérifier le schéma et les données reçues avant le test Activator. [Procédure Fabric](specifications/DE-07-observabilite-rti.md#vérifier-le-résultat-dans-fabric)
+
+Le lanceur Eventstream est prêt. L’inspecteur JSON attend un premier événement. L’étape en cours est d’envoyer l’événement d’amorçage, de vérifier le mappage dans Fabric, puis d’envoyer le lot distinct de huit livraisons. [Procédure Eventstream](specifications/DE-07-pilote-eventstream.md)

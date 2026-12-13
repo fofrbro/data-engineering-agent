@@ -180,3 +180,7 @@ La requête KQL compare les huit résultats des quatre instants aux sorties Pyth
 ## 2026-12-13 — DE-07, validation KQL dans Fabric
 
 La capture du mainteneur affiche `VALIDÉ`, `observed_rows = 8`, `expected_rows = 8`, `differences = 0` et `alert_rows = 3`. L’exécution de la requête synthétique confirme les résultats du rejeu Python aux quatre instants comparés. Les trois lignes répondant au seuil sont trois évaluations de la même fenêtre. L’acheminement via Eventstream et les notifications Activator feront l’objet d’essais séparés. [Requête de la PR nº 38](https://github.com/fofrbro/data-engineering-agent/blob/b9c1ee22a4cef10bfa774483aea58e89ad3a1694/fabric/kql/de07-replay.kql)
+
+## 2026-12-13 — DE-07, amorçage de l’inspecteur Eventstream
+
+Dans Fabric, l’inspecteur JSON de la destination attend un événement. Le lanceur préparé réserve une tentative durable par phase et sépare l’événement d’amorçage des huit livraisons de validation. Les contrôles hors réseau vérifient la séparation, le verrou local, le refus après une soumission incertaine et le filtrage de la requête par lot. La compatibilité du format de lot a été vérifiée avec le SDK Azure Event Hubs 5.15.1. L’envoi et la réception réels restent à vérifier. [Procédure du pilote](specifications/DE-07-pilote-eventstream.md)
