@@ -99,6 +99,26 @@ mappage, utiliser le dossier de l’amorçage retenu pour les commandes
 `send` et `query`. La requête de preuve sélectionne uniquement l’identifiant
 du lot des huit livraisons.
 
+## Localiser un aperçu vide
+
+Relever d’abord le dernier statut renvoyé par `preview` et l’heure de la
+tentative. `SUBMITTED` indique l’accusé du producteur. `SUBMISSION_UNKNOWN`
+laisse l’acheminement incertain.
+
+Dans la **Vue en direct** de l’Eventstream, sélectionner le nœud du flux
+par défaut `DE07_Flux_Test-stream` sur le canevas. Sous le canevas,
+ouvrir **Aperçu des données**, choisir **JSON** et cliquer sur **Actualiser**.
+Rechercher `schema-preview` avec le `batch_id` de la tentative. Si la ligne
+est visible dans le flux et que l’inspecteur Eventhouse reste vide, vérifier
+que la destination est reliée à ce même flux, puis rouvrir **Configurer**.
+[Aperçu d’un Eventstream](https://learn.microsoft.com/fr-fr/fabric/real-time-intelligence/event-streams/preview-data)
+
+Si l’aperçu du flux reste vide, consulter **Informations sur les données**
+sur ce même nœud, si l’onglet est disponible. La métrique `IncomingMessages`
+sur la période de l’envoi indique si le flux a reçu des messages. Elle
+compte toutes les entrées de la période. Seul `batch_id` identifie cet
+échantillon. [Surveillance Eventstream](https://learn.microsoft.com/fr-fr/fabric/real-time-intelligence/event-streams/monitor)
+
 ## Envoyer et vérifier les huit livraisons
 
 Une fois la destination configurée, employer le même état local et le même
