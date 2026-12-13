@@ -70,3 +70,46 @@ l’anonymisation sur un autre schéma restent à vérifier.
 
 Pour recommencer, lancer le pilote avec un nouveau répertoire privé. Aucune
 donnée de l’ancien essai ne sera écrasée.
+
+## Extension API simulée
+
+Le simulateur expose la même source synthétique sous forme de réponses JSON.
+Le chargeur lit une borne puis demande une page par séquence, avec un plafond
+de lignes. Il contrôle l’ordre, les identifiants, les types, les montants et
+la cohérence des compteurs annoncés. Il compare ensuite les lignes persistées
+et les agrégats au contenu accepté. Le JSON et le nombre de requêtes par
+invocation sont bornés.
+
+Une réponse `503` arrête l’invocation. Une relance à partir du reçu durable
+redemande la même plage avec la même taille de lot. Les arrivées au-delà de
+la borne d’une fenêtre entamée attendent la fenêtre suivante. Avant le premier
+reçu d’une fenêtre, la borne est recalculée à la relance. La simulation suppose
+que l’API retourne un préfixe complet et immuable dans l’intervalle demandé.
+Une omission cohérente dans la réponse suppose une réconciliation indépendante
+pour pouvoir être détectée. Aucun serveur ni accès réseau n’est nécessaire.
+
+Depuis la racine du dépôt, utiliser un nouveau répertoire pour rejouer l’essai.
+
+```bash
+de06_api_state=$(mktemp -d)
+python3 -m scripts.run_sql_ingestion_pilot --state-dir "$de06_api_state" prepare
+python3 -m scripts.run_sql_ingestion_pilot --state-dir "$de06_api_state" load --api
+python3 -m scripts.run_sql_ingestion_pilot --state-dir "$de06_api_state" load --api --simulate-503
+```
+
+La troisième commande s’arrête avec `HTTP 503` et un code de sortie `1`.
+Le curseur validé reste à `3`.
+
+```bash
+python3 -m scripts.run_sql_ingestion_pilot --state-dir "$de06_api_state" append
+python3 -m scripts.run_sql_ingestion_pilot --state-dir "$de06_api_state" load --api
+python3 -m scripts.run_sql_ingestion_pilot --state-dir "$de06_api_state" load --api
+python3 -m scripts.run_sql_ingestion_pilot --state-dir "$de06_api_state" load --api
+```
+
+La reprise charge les deux lignes de la fenêtre bornée à `6`. La fenêtre
+suivante charge la vente de séquence `9`. La dernière relance charge zéro ligne.
+
+**Exercice DP-700.** Un pipeline reçoit `503` après avoir validé le premier lot.
+Expliquer quels paramètres il faut conserver pour redemander la page et quand
+il est possible de libérer la borne haute de la fenêtre.

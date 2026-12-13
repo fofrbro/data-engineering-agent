@@ -4,8 +4,9 @@ import argparse
 from pathlib import Path
 import sqlite3
 
+from src.api_ingestion import ApiSalesSource, SimulatedSalesApi
 from src.fabric.private_sqlite import PrivateSqliteError
-from src.sql_ingestion import SqlPilotError, append_late_sale, load_batch, prepare
+from src.sql_ingestion import SqlPilotError, SqlSalesSource, append_late_sale, load_batch, prepare
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -16,6 +17,8 @@ def main(argv: list[str] | None = None) -> int:
     commands.add_parser("append", help="Ajouter une vente de date antérieure")
     load = commands.add_parser("load", help="Charger et vérifier un lot")
     load.add_argument("--batch-size", type=int, default=2)
+    load.add_argument("--api", action="store_true", help="Lire la source via l’API simulée")
+    load.add_argument("--simulate-503", action="store_true", help="Faire échouer la lecture de la page API")
     args = parser.parse_args(argv)
     try:
         if args.command == "prepare":
@@ -25,7 +28,16 @@ def main(argv: list[str] | None = None) -> int:
             added = append_late_sale(args.state_dir)
             print("Vente tardive ajoutée." if added else "Vente tardive déjà présente.")
         else:
-            receipt = load_batch(args.state_dir, args.batch_size)
+            if args.simulate_503 and not args.api:
+                parser.error("--simulate-503 requiert --api.")
+
+            def source_factory(database: sqlite3.Connection):
+                source = SqlSalesSource(database)
+                if args.api:
+                    return ApiSalesSource(SimulatedSalesApi(source, fail_page=args.simulate_503).get)
+                return source
+
+            receipt = load_batch(args.state_dir, args.batch_size, source_factory=source_factory)
             status = "Lot validé" if receipt.row_count else "Aucune nouvelle ligne"
             print(
                 f"{status} · curseur {receipt.previous_cursor} → {receipt.cursor} "

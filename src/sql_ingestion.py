@@ -1,8 +1,10 @@
 """Pilote local d’un flux de ventes append-only avec curseur durable."""
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 import sqlite3
+from typing import Protocol
 
 from src.fabric.private_sqlite import open_private_sqlite
 
@@ -36,6 +38,45 @@ class BatchReceipt:
     window_end: int
     row_count: int
     paid_cents: int
+
+
+Sale = tuple[int, str, str, int]
+
+
+@dataclass(frozen=True)
+class SalesPage:
+    rows: list[Sale]
+    row_count: int
+    paid_cents: int
+
+
+class SalesSource(Protocol):
+    def window_end(self) -> int: ...
+
+    def page(self, after: int, through: int, limit: int) -> SalesPage: ...
+
+
+class SqlSalesSource:
+    def __init__(self, database: sqlite3.Connection):
+        self.database = database
+
+    def window_end(self) -> int:
+        return self.database.execute("SELECT COALESCE(MAX(seq), 0) FROM source_sales").fetchone()[0]
+
+    def page(self, after: int, through: int, limit: int) -> SalesPage:
+        rows = self.database.execute(
+            f"""SELECT {_SALE_COLUMNS} FROM source_sales
+                WHERE seq > ? AND seq <= ? ORDER BY seq LIMIT ?""",
+            (after, through, limit),
+        ).fetchall()
+        if not rows:
+            return SalesPage([], 0, 0)
+        count, paid_cents = self.database.execute(
+            """SELECT COUNT(*), COALESCE(SUM(CASE WHEN status = 'PAID' THEN amount_cents ELSE 0 END), 0)
+               FROM source_sales WHERE seq > ? AND seq <= ?""",
+            (after, rows[-1][0]),
+        ).fetchone()
+        return SalesPage(rows, count, paid_cents)
 
 
 def _open_state(directory: Path, *, create: bool = False):
@@ -94,28 +135,27 @@ def append_late_sale(directory: Path) -> bool:
 
 
 def _verify_batch(
-    database: sqlite3.Connection, previous_cursor: int, cursor: int, batch_size: int,
-) -> tuple[int, int]:
+    database: sqlite3.Connection, previous_cursor: int, page: SalesPage,
+) -> None:
     target = database.execute(
         f"SELECT {_SALE_COLUMNS} FROM loaded_sales WHERE seq > ? ORDER BY seq LIMIT ?",
-        (previous_cursor, batch_size + 1),
-    ).fetchall()
-    source = database.execute(
-        f"SELECT {_SALE_COLUMNS} FROM source_sales WHERE seq > ? AND seq <= ? ORDER BY seq",
-        (previous_cursor, cursor),
+        (previous_cursor, len(page.rows) + 1),
     ).fetchall()
     count, paid_cents = database.execute(
         """SELECT COUNT(*), COALESCE(SUM(CASE WHEN status = 'PAID' THEN amount_cents ELSE 0 END), 0)
            FROM loaded_sales WHERE seq > ? AND seq <= ?""",
-        (previous_cursor, cursor),
+        (previous_cursor, page.rows[-1][0]),
     ).fetchone()
-    expected_paid_cents = sum(amount for _, _, status, amount in source if status == "PAID")
-    if target != source or count != len(source) or paid_cents != expected_paid_cents:
+    expected_paid_cents = sum(amount for _, _, status, amount in page.rows if status == "PAID")
+    expected = len(page.rows), expected_paid_cents
+    if target != page.rows or (count, paid_cents) != expected or (page.row_count, page.paid_cents) != expected:
         raise SqlPilotError("Contrôle du lot en échec. Les lignes et le curseur sont annulés.")
-    return count, paid_cents
 
 
-def load_batch(directory: Path, batch_size: int = 2) -> BatchReceipt:
+def load_batch(
+    directory: Path, batch_size: int = 2, *,
+    source_factory: Callable[[sqlite3.Connection], SalesSource] = SqlSalesSource,
+) -> BatchReceipt:
     """Charge et vérifie au plus un lot. Le reçu est le checkpoint durable."""
 
     if type(batch_size) is not int or not 1 <= batch_size <= MAX_BATCH_SIZE:
@@ -127,25 +167,22 @@ def load_batch(directory: Path, batch_size: int = 2) -> BatchReceipt:
             "SELECT cursor, window_end FROM batch_receipts ORDER BY cursor DESC LIMIT 1"
         ).fetchone()
         previous_cursor, window_end = last_receipt or (0, 0)
+        source = source_factory(database)
         if previous_cursor == window_end:
-            window_end = database.execute("SELECT COALESCE(MAX(seq), 0) FROM source_sales").fetchone()[0]
+            window_end = source.window_end()
         if window_end < previous_cursor:
             raise SqlPilotError("La borne de la source est inférieure au curseur validé.")
         if window_end == previous_cursor:
             return BatchReceipt(previous_cursor, previous_cursor, window_end, 0, 0)
 
-        rows = database.execute(
-            f"""SELECT {_SALE_COLUMNS} FROM source_sales
-                WHERE seq > ? AND seq <= ? ORDER BY seq LIMIT ?""",
-            (previous_cursor, window_end, batch_size),
-        ).fetchall()
-        if not rows:
+        page = source.page(previous_cursor, window_end, batch_size)
+        if not page.rows:
             raise SqlPilotError("La source ne contient plus les lignes attendues dans la fenêtre.")
-        cursor = rows[-1][0]
-        database.executemany("INSERT INTO loaded_sales VALUES (?, ?, ?, ?)", rows)
-        count, paid_cents = _verify_batch(database, previous_cursor, cursor, batch_size)
+        cursor = page.rows[-1][0]
+        database.executemany("INSERT INTO loaded_sales VALUES (?, ?, ?, ?)", page.rows)
+        _verify_batch(database, previous_cursor, page)
         database.execute(
             "INSERT INTO batch_receipts VALUES (?, ?, ?, ?, ?)",
-            (previous_cursor, cursor, window_end, count, paid_cents),
+            (previous_cursor, cursor, window_end, page.row_count, page.paid_cents),
         )
-        return BatchReceipt(previous_cursor, cursor, window_end, count, paid_cents)
+        return BatchReceipt(previous_cursor, cursor, window_end, page.row_count, page.paid_cents)
