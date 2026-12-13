@@ -200,3 +200,7 @@ Depuis son poste, le mainteneur a obtenu `CONNECTION_READY · websocket · 0 év
 ## 2026-12-13 — DE-07, inspecteur Eventhouse vide
 
 Le mainteneur signale que l’inspecteur reste vide. Le statut du nouvel amorçage et sa présence dans le flux publié restent à confirmer. La procédure identifie le contrôle à effectuer en amont de la destination, avec l’aperçu JSON du flux et la métrique d’entrée lorsqu’elle est disponible. [Diagnostic de l’aperçu](specifications/DE-07-pilote-eventstream.md#localiser-un-aperçu-vide)
+
+## 2026-12-13 — DE-07, amorçage visible dans l’inspecteur Eventhouse
+
+La capture du mainteneur montre un exemple JSON reconnu dans l’inspecteur de la destination. Un événement correspond aux paramètres de l’aperçu et porte `event_id = schema-preview`. La capture confirme que l’inspecteur peut lire l’échantillon produit par Eventstream. Le mappage complet, l’activation de la destination et la réception du lot de huit restent à vérifier. [Mappage et preuve du lot](specifications/DE-07-pilote-eventstream.md#amorcer-linspecteur-json)
