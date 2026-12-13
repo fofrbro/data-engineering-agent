@@ -20,6 +20,7 @@ from src.demo.samples import Sample
 from src.fabric import private_sqlite
 from src.professional_access import EntraAccess
 from src.professional_limits import ProfessionalLimits
+from src import professional_reviews
 
 
 TENANT = "7d6a467c-72a1-4de6-b4fb-2b64aa937a3b"
@@ -202,7 +203,7 @@ def test_professional_routes_select_plans_using_the_verified_identity(access, si
             assert inaccessible.json() == absent.json()
             foreign_batch = client.post("/api/workflow/plan", json={"file_id": other[1]}, headers=authenticate)
             assert foreign_batch.status_code == 404
-            assert client.post(f"/api/workflow/{plan['plan_id']}/execute", headers=authenticate).status_code == 404
+            assert client.post(f"/api/workflow/{plan['plan_id']}/execute", headers=authenticate).status_code == 409
             assert client.post("/api/contracts/approve", headers=authenticate).status_code == 404
 
 
@@ -362,10 +363,67 @@ def test_contract_approval_records_only_the_assigned_reviewer_and_revision(acces
         assert decision["status"] == "VALIDATED"
         assert client.post(approve, headers=reviewer, json=body).json() == decision
         assert client.get(path, headers=author).json()["contract_approval"] == decision
-        assert client.post(f"{path}/execute", headers=author).status_code == 404
+        assert client.post(f"{path}/execute", headers=reviewer).status_code == 404
+        with monkeypatch.context() as change:
+            change.setitem(current.contract, "description", "Autre révision synthétique")
+            assert client.post(f"{path}/execute", headers=author).status_code == 409
+
+        # Le moteur doit lire le contrat du reçu, même si la proposition par dataset a changé.
+        Path(current.contract_path).write_text("{}", encoding="utf-8")
+        execution = client.post(f"{path}/execute", headers=author)
+        assert execution.status_code == 200
+        result = execution.json()
+        assert result["final_status"] == "SUCCESS"
+        assert result["decision"] == "INGEST"
+        assert result["contract_revision"] == decision["contract_revision"]
+        assert client.post(f"{path}/execute", headers=author).json() == result
 
     root = access.workspace(author["Authorization"]).upload_dir.parent
     with closing(sqlite3.connect(root / "contract_reviews" / "approvals.sqlite3")) as connection:
         [(saved_decision, saved_contract)] = connection.execute("SELECT decision, contract FROM approvals").fetchall()
+        [(saved_execution,)] = connection.execute("SELECT result FROM executions").fetchall()
     assert json.loads(saved_decision) == decision
     assert json.loads(saved_contract)["review"]["reviewed_by"] == decision["reviewed_by"]
+    assert json.loads(saved_execution) == result
+    run_root = root / "executions" / plan["plan_id"]
+    assert (run_root / "contract.json").is_file()
+    [line] = (run_root / "audit.jsonl").read_text().splitlines()
+    audit = json.loads(line)
+    assert audit["run_id"] == result["run_id"]
+    assert audit["professional_execution"] == {
+        "executed_by": f"entra:{TENANT}:{ALPHA}",
+        "reviewed_by": decision["reviewed_by"],
+        "contract_revision": decision["contract_revision"],
+    }
+
+
+def test_professional_execution_does_not_repeat_a_partial_attempt(access, signing_key, monkeypatch):
+    author = {"Authorization": bearer(signing_key, oid=ALPHA)}
+    reviewer = {"Authorization": bearer(signing_key, oid=BETA)}
+    engine_calls = []
+
+    def interrupted(plan, *, output_root, audit_path, professional_context):
+        engine_calls.append(plan.plan_id)
+        output_root.mkdir()
+        (output_root / "partial.txt").write_text("sortie synthétique", encoding="utf-8")
+        raise OSError("Interruption synthétique.")
+
+    monkeypatch.setattr(professional_reviews, "execute_plan", interrupted)
+    with TestClient(create_professional_app(access)) as client:
+        batch = client.post("/api/samples/ventes", headers=author).json()
+        plan = client.post("/api/workflow/plan", headers=author, json=batch).json()["plans"][0]
+        path = f"/api/workflow/{plan['plan_id']}"
+        assignment = client.post(f"{path}/assign-approver", headers=author, json={"approver_id": BETA})
+        approved = client.post(
+            f"{path}/approve-contract", headers=reviewer,
+            json={"contract_revision": assignment.json()["contract_revision"]},
+        )
+        assert approved.status_code == 200
+        assert client.post(f"{path}/execute", headers=author).status_code == 503
+        assert client.post(f"{path}/execute", headers=author).status_code == 409
+        assert engine_calls == [plan["plan_id"]]
+
+    root = access.workspace(author["Authorization"]).upload_dir.parent
+    with closing(sqlite3.connect(root / "contract_reviews" / "approvals.sqlite3")) as connection:
+        assert connection.execute("SELECT plan_id, result FROM executions").fetchall() == [(plan["plan_id"], None)]
+    assert (root / "executions" / plan["plan_id"] / "lake" / "partial.txt").is_file()

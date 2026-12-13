@@ -84,7 +84,7 @@ Relevez les lignes **Approbation** et **Résultat**. Elles suffisent pour consig
 
 ## Résultat de l’approbation avec Entra
 
-Le 12 décembre 2026, le mainteneur a vérifié l’approbation d’un contrat synthétique avec deux comptes Entra sur l’API locale. Après avoir lu la proposition, il a saisi `APPROUVER`. Le POST du compte B et la lecture du compte A ont chacun renvoyé HTTP `200`. Le lanceur a affiché `VALIDÉ` après avoir vérifié l’identité de l’approbateur et la révision, puis comparé les deux reçus. L’intégration du reçu au moteur d’exécution reste à réaliser. [Journal technique](../journal.md#2026-12-12--de-05-approbation-validée-sur-deux-comptes-entra)
+Le 12 décembre 2026, le mainteneur a vérifié l’approbation d’un contrat synthétique avec deux comptes Entra sur l’API locale. Après avoir lu la proposition, il a saisi `APPROUVER`. Le POST du compte B et la lecture du compte A ont chacun renvoyé HTTP `200`. Le lanceur a affiché `VALIDÉ` après avoir vérifié l’identité de l’approbateur et la révision, puis comparé les deux reçus. [Journal technique](../journal.md#2026-12-12--de-05-approbation-validée-sur-deux-comptes-entra) · [Exécution après approbation](DE-05-securite-mode-professionnel.md#exécution-locale-après-approbation)
 
 ## Vérifier les limites sur Linux Mint
 

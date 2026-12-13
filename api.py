@@ -773,6 +773,10 @@ def create_professional_app(access: EntraAccess, *, limits: ProfessionalLimits |
     ):
         return reviews.approve(actor, plan_id, request.contract_revision)
 
+    @professional_app.post("/api/workflow/{plan_id}/execute")
+    async def execute_professional_plan(plan_id: str, actor: ProfessionalIdentity = Depends(authenticated_identity)):
+        return reviews.execute(actor, plan_id)
+
     return professional_app
 
 

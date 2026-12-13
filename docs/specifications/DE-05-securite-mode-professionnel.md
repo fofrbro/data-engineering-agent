@@ -66,7 +66,7 @@ L’opérateur désigne les comptes autorisés à approuver avec `ENTRA_APPROVER
 | `GET /api/workflow/{plan_id}/contract-review` | L’approbateur désigné reçoit la proposition et son empreinte `contract_revision`. La réponse omet le chemin local du fichier source. |
 | `POST /api/workflow/{plan_id}/approve-contract` | L’approbateur transmet `contract_revision`. L’API refuse une proposition modifiée et inscrit la décision sous l’identité Entra vérifiée. Le propriétaire retrouve ce reçu dans `contract_approval` sur la route de statut de son plan. |
 
-Le journal SQLite privé du propriétaire conserve ensemble le contrat revu et la décision. Le reçu contient le plan, son empreinte, l’identité de l’approbateur sous la forme `entra:<tenant>:<objet>`, le statut et l’heure UTC. Une répétition de la même approbation restitue le premier reçu. L’attribution et les plans sont en mémoire dans le processus du pilote. Le reçu et le contrat revu sont persistés sur disque. La revue a été validée sur deux comptes Entra réels. Le raccordement du reçu au moteur d’exécution reste à réaliser. [Preuve du pilote](DE-05-pilote-entra.md#résultat-de-lapprobation-avec-entra)
+Le journal SQLite privé du propriétaire conserve ensemble le contrat revu et la décision. Le reçu contient le plan, son empreinte, l’identité de l’approbateur sous la forme `entra:<tenant>:<objet>`, le statut et l’heure UTC. Une répétition de la même approbation restitue le premier reçu. L’attribution et les plans sont en mémoire dans le processus du pilote. Le reçu et le contrat revu sont persistés sur disque. La revue a été validée sur deux comptes Entra réels. [Preuve du pilote](DE-05-pilote-entra.md#résultat-de-lapprobation-avec-entra)
 
 ## Limites du pilote professionnel
 
@@ -85,3 +85,11 @@ Le pilote compte chaque appel qui atteint la dépendance d’identité et dont l
 Les limites s’appliquent à un seul processus du pilote et redémarrent avec lui. Elles bornent le corps reçu et le nombre d’entrées du workflow. La mesure de mémoire réelle du processus dépend de la taille et du traitement des exemples. Le serveur monte cette configuration uniquement en mode professionnel.
 
 **Exercice DP-700.** Un compteur de requêtes a atteint son plafond pour le compte A. Quelles observations permettraient de distinguer un quota de compte, un quota global et un dépassement de taille du corps ?
+
+## Exécution locale après approbation
+
+Le propriétaire authentifié déclenche l’exécution par `POST /api/workflow/{plan_id}/execute`. L’API vérifie les noms de colonnes, relit la décision et le contrat revu dans le journal SQLite privé et compare leur contenu à la révision courante. Une révision absente ou divergente entraîne HTTP `409`. Un plan hors de l’espace du compte reçoit HTTP `404`.
+
+Le journal réserve l’exécution avant l’appel au moteur. Le moteur utilise une copie du contrat approuvé dans le dossier du plan. Ce dossier contient les sorties Bronze, Silver et Gold et l’audit de chaque run. L’audit lie le run à l’identité de l’exécutant, à celle de l’approbateur et à l’empreinte de la révision. Les transformations qui nécessitent une approbation séparée restent exclues de ce parcours.
+
+Une répétition retourne le résultat déjà enregistré. Si le moteur s’interrompt avant d’enregistrer son résultat, la réservation reste dans le journal et une répétition reçoit HTTP `409`. Les fichiers éventuellement produits restent dans le dossier du plan pour le diagnostic. Ce parcours utilise les exemples synthétiques du pilote et des sorties locales. Le contrôle de l’exécution avec des identités Entra réelles reste à effectuer.
