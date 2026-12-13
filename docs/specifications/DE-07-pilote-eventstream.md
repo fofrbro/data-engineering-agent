@@ -136,6 +136,15 @@ requête seule si l’ingestion est encore en cours. En cas de
 d’amorçage dans l’aperçu ou le lot de validation à l’aide de `query`.
 Cette preuve compte les occurrences et compare toutes les colonnes du lot.
 
+La requête aligne les types avant `union`. KQL suffixe les colonnes de même
+nom lorsque leurs types diffèrent, par exemple `delivery_index_int` et
+`delivery_index_long`. La comparaison utilise la représentation textuelle
+des nombres pour que des valeurs `int` et `long` égales restent comparables
+sans tronquer les décimales. Elle convertit les dates reçues en `datetime`.
+Pour examiner séparément les types stockés, exécuter
+`DE07_Livraisons_Brutes | getschema`. Après une erreur de types, mettre à
+jour le dépôt et relancer seulement `query` avec le même dossier d’état.
+
 **Exercice DP-700.** Expliquer pourquoi l’accusé Event Hubs et les lignes
 observées dans Eventhouse sont deux vérifications différentes. Expliquer
 pourquoi la table brute contient huit livraisons pour six identifiants

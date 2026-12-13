@@ -204,3 +204,7 @@ Le mainteneur signale que l’inspecteur reste vide. Le statut du nouvel amorça
 ## 2026-12-13 — DE-07, amorçage visible dans l’inspecteur Eventhouse
 
 La capture du mainteneur montre un exemple JSON reconnu dans l’inspecteur de la destination. Un événement correspond aux paramètres de l’aperçu et porte `event_id = schema-preview`. La capture confirme que l’inspecteur peut lire l’échantillon produit par Eventstream. Le mappage complet, l’activation de la destination et la réception du lot de huit restent à vérifier. [Mappage et preuve du lot](specifications/DE-07-pilote-eventstream.md#amorcer-linspecteur-json)
+
+## 2026-12-13 — DE-07, types du contrôle de réception KQL
+
+Le mainteneur a signalé une erreur de résolution de `delivery_index` lors du contrôle de réception. L’analyseur Kusto reproduit l’erreur lorsque la table test expose les nombres en `int` et la référence en `long`. KQL suffixe alors les deux versions de chaque colonne. Le générateur aligne les types avant l’union et conserve la comparaison des occurrences. Le verdict du lot réel reste à recueillir en relançant la requête seule. [Preuve du lot](specifications/DE-07-pilote-eventstream.md#envoyer-et-vérifier-les-huit-livraisons)
