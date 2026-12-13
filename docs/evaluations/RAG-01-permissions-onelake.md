@@ -35,6 +35,73 @@ Pour valider le cas, les deux réponses doivent satisfaire les trois critères. 
    public, consigner le verdict de chaque variante, ses citations publiques
    et les critères manquants après retrait des références privées.
 
-L’évaluation est en attente d’accès à l’environnement du RAG professionnel.
 Le référentiel Microsoft a été vérifié dans la source officielle de Microsoft
 Learn le 13 décembre 2026. [Source sécurité](https://github.com/MicrosoftDocs/fabric-docs/blob/main/docs/onelake/security/get-started-security.md) · [Source accès API](https://github.com/MicrosoftDocs/fabric-docs/blob/main/docs/onelake/onelake-access-api.md)
+
+## Résultats du 13 décembre 2026
+
+### Configuration évaluée
+
+Le RAG DP-700 du mainteneur cherche dans une table PostgreSQL `pgvector`
+avec `multilingual-e5-small` (10 candidats, seuil vectoriel 0,80), puis
+réordonne avec le cross-encoder `mmarco-mMiniLMv2-L12-H384-v1` (seuil 0,
+3 extraits au plus). Les réglages sont restés ceux d’origine. Le corpus
+initial compte 100 questions d’examen DP-700. Le RAG produit un prompt
+augmenté ; chaque prompt a été soumis à une session de génération
+distincte, sans autre contexte. Le générateur est donc un modèle Claude,
+pas le LLM du service déployé. Les réponses complètes, les prompts et les
+traces de recherche sont conservés dans l’espace de travail du RAG.
+
+### Diagnostic initial, corpus DP-700 seul
+
+Les deux variantes ne retrouvent qu’un extrait : une question d’examen sur
+les autorisations d’élément d’un lakehouse (reranking 0,34 et 0,32). Le
+corpus ne mentionne ni `DefaultReader`, ni `ReadAll`, ni les rôles OneLake.
+
+| Critère | Question principale | Variante |
+| --- | --- | --- |
+| Permissions | Manquant : seule la différence entre autorisation d’élément et rôle d’espace de travail est expliquée. | Manquant, même raison. |
+| Résultat observé | Manquant : le RAG déclare ne pas pouvoir interpréter les lectures directes. | Manquant : aucun test suivant n’est proposé. |
+| Citations | Manquant : aucune source Microsoft dans les extraits. | Manquant. |
+
+Verdict : **échec** pour les deux variantes. Les réponses s’abstiennent
+correctement : elles signalent l’absence d’information au lieu d’inventer
+une explication, et nomment la documentation à ajouter.
+
+### Après indexation des pages Microsoft
+
+Trois pages Microsoft Learn ont été ajoutées au corpus : [Sécurité OneLake](https://learn.microsoft.com/fr-fr/fabric/onelake/security/get-started-security),
+[Gestion des rôles](https://learn.microsoft.com/fr-fr/fabric/onelake/security/create-manage-roles)
+et [API OneLake](https://learn.microsoft.com/fr-fr/fabric/onelake/onelake-access-api).
+Elles forment 48 passages, un par section, de 502 jetons au plus.
+
+**Question principale — verdict partiel.** Deux extraits retenus : la
+section sur les rôles de sécurité OneLake de la page Sécurité (reranking
+1,03) et la section sur l’affectation des membres de la page Gestion des
+rôles (0,17).
+
+| Critère | Résultat |
+| --- | --- |
+| Permissions | Satisfait. Distingue `Read` sur l’élément et le rôle sur le dossier, explique que `DefaultReader` donne accès aux données à tout titulaire de `ReadAll`, et qu’un rôle `Grant` ne retire pas cet accès. |
+| Résultat observé | Partiel. Le `403` est présenté comme un refus et la cohérence entre interface et lecture directe est relevée. La réponse ne dit pas qu’un code de sortie `0` ne donne pas le statut HTTP, et ne qualifie pas la lecture réussie de contrôle positif avec la même identité. |
+| Citations | Partiel. Les deux citations appuient bien les affirmations sur les permissions. Aucune ne porte sur la méthode d’accès direct : la page API OneLake n’a pas été retrouvée. |
+
+**Variante — verdict échec.** Le RAG s’abstient avant génération :
+« Aucun passage jugé pertinent par le reranker. » Le bon passage, la
+section sur les rôles de sécurité OneLake, arrive premier parmi dix
+candidats mais obtient −0,03, juste sous le seuil 0. Les trois critères
+sont manquants.
+
+### Constats
+
+1. Le corpus initial ne couvre pas la sécurité du plan de données OneLake.
+   L’ajout de la documentation Microsoft suffit à faire passer la question
+   principale d’une abstention à une réponse sourcée sur les permissions.
+2. La recherche ne relie pas la lecture directe à la page API OneLake. Les
+   termes de la question (« Azure CLI », « code de sortie », « 403 ») ne
+   figurent pas dans cette page.
+3. Le seuil de reranking à 0 écarte la variante. Il doit être calibré sur
+   un jeu de questions, plutôt qu’abaissé pour ce seul cas.
+4. Aucune réponse n’invente de fait non sourcé. Les limites sont signalées
+   comme interprétations.
+
