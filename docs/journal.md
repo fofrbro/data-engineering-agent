@@ -176,3 +176,7 @@ Le rejeu Python des huit livraisons synthétiques valide quatre instants. La pre
 ## 2026-12-13 — DE-07, contrôle KQL en une exécution
 
 La requête KQL compare les huit résultats des quatre instants aux sorties Python, en contrôlant les compteurs, le booléen d’alerte et les occurrences des lignes. Les références KQL concordent avec le rejeu Python et l’analyseur Kusto.Language 12.4.1 ne signale aucun diagnostic. Le proxy Cloud refuse l’accès au portail Fabric et le mainteneur dispose d’un Lakehouse. Le verdict réel reste à recueillir depuis un Eventhouse de test. [Requête et résultat attendu](specifications/DE-07-observabilite-rti.md#vérifier-le-résultat-dans-fabric)
+
+## 2026-12-13 — DE-07, validation KQL dans Fabric
+
+La capture du mainteneur affiche `VALIDÉ`, `observed_rows = 8`, `expected_rows = 8`, `differences = 0` et `alert_rows = 3`. L’exécution de la requête synthétique confirme les résultats du rejeu Python aux quatre instants comparés. Les trois lignes répondant au seuil sont trois évaluations de la même fenêtre. L’acheminement via Eventstream et les notifications Activator feront l’objet d’essais séparés. [Requête de la PR nº 38](https://github.com/fofrbro/data-engineering-agent/blob/b9c1ee22a4cef10bfa774483aea58e89ad3a1694/fabric/kql/de07-replay.kql)
