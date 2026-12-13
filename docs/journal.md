@@ -208,3 +208,7 @@ La capture du mainteneur montre un exemple JSON reconnu dans l’inspecteur de l
 ## 2026-12-13 — DE-07, types du contrôle de réception KQL
 
 Le mainteneur a signalé une erreur de résolution de `delivery_index` lors du contrôle de réception. L’analyseur Kusto reproduit l’erreur lorsque la table test expose les nombres en `int` et la référence en `long`. KQL suffixe alors les deux versions de chaque colonne. Le générateur aligne les types avant l’union et conserve la comparaison des occurrences. Le verdict du lot réel reste à recueillir en relançant la requête seule. [Preuve du lot](specifications/DE-07-pilote-eventstream.md#envoyer-et-vérifier-les-huit-livraisons)
+
+## 2026-12-13 — DE-07, acheminement Eventstream vers Eventhouse validé
+
+La capture du mainteneur affiche `VALIDÉ`, huit lignes observées, huit attendues et zéro écart. La requête corrigée vérifie les valeurs normalisées et les occurrences des huit livraisons synthétiques du lot dans la table KQL dédiée. Le prochain essai portera sur le déclenchement Activator au seuil, le cas sous le seuil et l’arrêt de la règle de test. [Procédure et résultat d’acheminement](specifications/DE-07-pilote-eventstream.md#résultat-dans-fabric)
