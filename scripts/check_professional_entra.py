@@ -3,6 +3,7 @@
 import argparse
 import json
 import os
+from time import monotonic
 from uuid import UUID
 
 import httpx
@@ -113,6 +114,46 @@ def check_approval(
     print("Approbation · compte B confirmé · révision confirmée · reçu retrouvé par A")
 
 
+def check_limits(client, first_token: str, second_token: str) -> None:
+    plan_route = "/api/workflow/plan"
+    payload = b'{"file_id":"taille-pilote"}'.ljust(1024)
+    content_type = {"Content-Type": "application/json"}
+    expect(client, "POST", plan_route, 401, "Corps de 1 024 octets", headers=content_type, content=payload)
+    expect(client, "POST", plan_route, 413, "Corps de 1 025 octets", headers=content_type, content=payload + b" ")
+    print("Taille du corps · 1 024 octets admis jusqu’à l’authentification · 1 025 octets HTTP 413")
+
+    alpha = {"Authorization": f"Bearer {first_token}"}
+    beta = {"Authorization": f"Bearer {second_token}"}
+    started = monotonic()
+    batch = expect(client, "POST", "/api/samples/ventes", 200, "Premier lot A", headers=alpha).json()
+    plan_request = {"file_id": str(UUID(batch["file_id"]))}
+    plans = expect(client, "POST", plan_route, 200, "Premier plan A", headers=alpha, json=plan_request).json()
+    plan_id = UUID(plans["plans"][0]["plan_id"])
+    expect(client, "GET", f"/api/workflow/{plan_id}", 200, "Consultation du plan A", headers=alpha)
+
+    lot_refusal = expect(client, "POST", "/api/samples/rejet", 429, "Plafond de lots A", headers=alpha)
+    plan_refusal = expect(client, "POST", plan_route, 429, "Plafond de plans A", headers=alpha, json=plan_request)
+    if "Retry-After" in lot_refusal.headers or "Retry-After" in plan_refusal.headers:
+        raise PilotError("Le quota temporel a été atteint avant les plafonds de lots et de plans.")
+    files = expect(client, "GET", "/api/files", 200, "Liste des lots A", headers=alpha).json()["files"]
+    if [item["file_id"] for item in files] != [plan_request["file_id"]]:
+        raise PilotError("Le compte A doit conserver son seul lot initial.")
+    print("Capacité du compte A · premier lot et premier plan admis · suivants HTTP 429")
+
+    account_refusal = expect(client, "GET", "/api/files", 429, "Quota de requêtes A", headers=alpha)
+    batch_b = expect(client, "POST", "/api/samples/rejet", 200, "Premier lot B", headers=beta).json()
+    files_b = expect(client, "GET", "/api/files", 200, "Liste des lots B", headers=beta).json()["files"]
+    if [item["file_id"] for item in files_b] != [batch_b["file_id"]]:
+        raise PilotError("Le compte B doit conserver son seul lot.")
+    global_refusal = expect(client, "GET", "/api/files", 429, "Quota global", headers=beta)
+    if monotonic() - started >= 60 or not all(
+        1 <= int(response.headers.get("Retry-After", "0")) <= 60
+        for response in (account_refusal, global_refusal)
+    ):
+        raise PilotError("Les contrôles de débit doivent se terminer dans une seule fenêtre de quota.")
+    print("Débit · compte A HTTP 429 · compte B encore admis · quota global HTTP 429")
+
+
 def sign_in(msal, tenant: UUID, caller: UUID, scope: str, label: str) -> str:
     print(f"Connexion du compte de test {label} dans le navigateur.", flush=True)
     application = msal.PublicClientApplication(
@@ -130,9 +171,11 @@ def sign_in(msal, tenant: UUID, caller: UUID, scope: str, label: str) -> str:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8765)
-    parser.add_argument(
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument(
         "--approver-id", type=UUID, help="ID d’objet du compte B pour le test interactif d’approbation.",
     )
+    mode.add_argument("--check-limits", action="store_true", help="Vérifie les seuils réduits du pilote.")
     args = parser.parse_args(argv)
     if not 1 <= args.port <= 65535:
         parser.error("Le port doit être compris entre 1 et 65535.")
@@ -152,19 +195,27 @@ def main(argv: list[str] | None = None) -> int:
         ) as client:
             check_server(client)
             tokens = [sign_in(msal, tenant, caller, scope, label) for label in ("A", "B")]
-            plan_ids = check_accounts(client, *tokens)
-            if args.approver_id is not None:
-                check_approval(
-                    client, tenant=tenant, approver=args.approver_id, plan_id=plan_ids[0],
-                    author_token=tokens[0], approver_token=tokens[1],
-                )
+            if args.check_limits:
+                check_limits(client, *tokens)
+            else:
+                plan_ids = check_accounts(client, *tokens)
+                if args.approver_id is not None:
+                    check_approval(
+                        client, tenant=tenant, approver=args.approver_id, plan_id=plan_ids[0],
+                        author_token=tokens[0], approver_token=tokens[1],
+                    )
     except PilotError as error:
         print(f"Pilote arrêté · {error}")
         return 1
     except (httpx.HTTPError, KeyError, ValueError, TypeError, OSError):
         print("Pilote arrêté · vérifiez la configuration, le navigateur et le serveur local.")
         return 1
-    result = "deux comptes et deux plans isolés" if args.approver_id is None else "approbation attribuée au compte B"
+    if args.check_limits:
+        result = "taille, capacité et débit du pilote contrôlés"
+    elif args.approver_id is not None:
+        result = "approbation attribuée au compte B"
+    else:
+        result = "deux comptes et deux plans isolés"
     print(f"Résultat · VALIDÉ · {result}")
     return 0
 

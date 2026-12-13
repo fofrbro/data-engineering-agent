@@ -85,3 +85,28 @@ Relevez les lignes **Approbation** et **Résultat**. Elles suffisent pour consig
 ## Résultat de l’approbation avec Entra
 
 Le 12 décembre 2026, le mainteneur a vérifié l’approbation d’un contrat synthétique avec deux comptes Entra sur l’API locale. Après avoir lu la proposition, il a saisi `APPROUVER`. Le POST du compte B et la lecture du compte A ont chacun renvoyé HTTP `200`. Le lanceur a affiché `VALIDÉ` après avoir vérifié l’identité de l’approbateur et la révision, puis comparé les deux reçus. L’intégration du reçu au moteur d’exécution reste à réaliser. [Journal technique](../journal.md#2026-12-12--de-05-approbation-validée-sur-deux-comptes-entra)
+
+## Vérifier les limites sur Linux Mint
+
+Utilisez le dépôt à jour sur `codex/plan-action`, les mêmes inscriptions Entra, les mêmes comptes et les variables de connexion définies pour le premier essai. Arrêtez le serveur de l’essai précédent s’il tourne encore. Démarrez un processus neuf et appliquez les seuils réduits à cette seule commande.
+
+```bash
+export PROFESSIONAL_MODE=true DEMO_MODE=false
+PROFESSIONAL_WORKSPACE_ROOT=$(mktemp -d /tmp/de05-limites.XXXXXXXX)
+export PROFESSIONAL_WORKSPACE_ROOT
+
+PRO_LIMIT_BODY_BYTES=1024 PRO_LIMIT_BATCHES_PER_ACCOUNT=1 PRO_LIMIT_PLANS_PER_ACCOUNT=1 \
+PRO_LIMIT_REQUESTS_PER_MINUTE=6 PRO_LIMIT_GLOBAL_REQUESTS_PER_MINUTE=8 \
+.venv/bin/python -m uvicorn api:app --host 127.0.0.1 --port 8765 &
+de05_server_pid=$!
+```
+
+Quand Uvicorn indique que le serveur écoute sur `127.0.0.1:8765`, lancez le contrôle dans le même terminal.
+
+```bash
+kill -0 "$de05_server_pid" && .venv/bin/python -m scripts.check_professional_entra --check-limits
+```
+
+Connectez-vous avec A, puis avec B. Le lanceur vérifie qu’un corps de 1 024 octets atteint l’authentification et qu’à 1 025 octets l’API renvoie `413`. Le premier lot et le premier plan de A réussissent. Les créations suivantes atteignent les plafonds de rétention avec `429`. Après six requêtes admises pour A, B peut encore charger et lister son lot. Sa demande suivante atteint le plafond global de huit. Le contrôle doit se terminer dans une seule fenêtre de quota de 60 secondes à partir de la première requête authentifiée.
+
+Relevez les lignes **Taille du corps**, **Capacité du compte A**, **Débit** et **Résultat**, ou le message d’arrêt. Arrêtez le serveur avec `kill "$de05_server_pid"` après le contrôle. [Règles et seuils du pilote](DE-05-securite-mode-professionnel.md#limites-du-pilote-professionnel)
