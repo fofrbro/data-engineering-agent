@@ -113,3 +113,38 @@ suivante charge la vente de séquence `9`. La dernière relance charge zéro lig
 **Exercice DP-700.** Un pipeline reçoit `503` après avoir validé le premier lot.
 Expliquer quels paramètres il faut conserver pour redemander la page et quand
 il est possible de libérer la borne haute de la fenêtre.
+
+## Essai de volume et minimisation
+
+Une source SQLite synthétique distincte contient des références client, des
+noms, des courriels fictifs et une note libre. La projection SQL expose une
+liste fixe de quatre champs (`seq`, `sale_date`, `status`, `amount_cents`).
+L’API simulée sérialise la même projection. Les deux cibles SQLite sont
+indépendantes. Le scénario vérifie le schéma et les lignes cibles, le nombre
+de lignes par lot, la relance sans nouveau lot, ainsi que le total des ventes
+payées calculé séparément pour chaque lot à partir de la règle de génération.
+
+Le trafic API local est mesuré par nombre de requêtes et taille maximale
+du JSON. Des valeurs sentinelles ajoutées aux champs fictifs servent à
+vérifier leur absence des réponses simulées. Les bases temporaires sont
+créées pour une invocation et retirées à sa fin.
+
+L’essai démontre la suppression des identifiants directs sur ce schéma.
+Sur des données réelles, les dates, montants et séquences peuvent se recouper
+avec d’autres informations. Une évaluation de ce risque est nécessaire pour
+établir l’anonymat. Les résultats caractérisent le pilote local avec une
+source fixe. Ils ne mesurent pas les performances sur un service distant.
+
+Depuis la racine du dépôt sous Linux Mint, lancer le scénario de 100 003 lignes
+avec `python3 -m scripts.check_ingestion_volume`. L’option `--rows 2003`
+permet de vérifier rapidement deux pages pleines et une page partielle.
+
+Le scénario complet a chargé **100 003 lignes en 101 lots par cible**. Chaque
+cible a réconcilié **4 008 300 306 centimes** de ventes payées. L’API simulée
+a reçu 103 requêtes, dont deux lectures de borne, et sa plus grande réponse
+occupait 40 154 octets.
+
+**Exercice DP-700.** Un lot contient 1 000 lignes dont 200 annulations.
+Expliquer pourquoi le reçu compte 1 000 lignes alors que le total des ventes
+payées porte sur 800 lignes. Décrire le rôle de la projection SQL dans la
+protection des identifiants en amont d’un pipeline.

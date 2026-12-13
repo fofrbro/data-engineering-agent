@@ -160,3 +160,7 @@ Le pilote a chargé cinq lignes issues d’une source SQLite synthétique en tro
 ## 2026-12-13 — DE-06, reprise après un `503` de l’API simulée
 
 Le lanceur s’est arrêté avec un code de sortie `1` pendant la lecture de la deuxième page. À la réouverture, il a redemandé exactement la même plage (`after=3`, `through=6`, `limit=2`). La séquence `9` ajoutée entre les deux lectures a été chargée dans la fenêtre suivante. Le total final reste de 13 000 centimes pour cinq lignes, et une nouvelle relance a chargé zéro ligne. Les contrôles couvrent les pages invalides et les agrégats divergents. L’essai utilise le transport simulé et des données synthétiques. La suite porte sur les volumes et l’anonymisation. [Procédure et limites](specifications/DE-06-pilote-sql.md#extension-api-simulée)
+
+## 2026-12-13 — DE-06, volume et minimisation vérifiés en local
+
+Deux cibles indépendantes ont chacune chargé 100 003 lignes en 101 lots, avec un total vérifié de 4 008 300 306 centimes de ventes payées. La dernière relance n’a ajouté aucun lot. L’API simulée a traité 103 requêtes et son plus gros JSON faisait 40 154 octets. Les contrôles ont vérifié les quatre colonnes cibles, la projection ligne à ligne et l’absence dans les réponses des sentinelles présentes dans les références client, noms, courriels fictifs et notes. Ces données synthétiques valident la suppression des identifiants directs. Le risque de recoupement et les performances d’une source distante restent à évaluer. [Procédure et exercice](specifications/DE-06-pilote-sql.md#essai-de-volume-et-minimisation)
