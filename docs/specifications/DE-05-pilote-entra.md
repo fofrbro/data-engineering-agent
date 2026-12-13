@@ -114,3 +114,16 @@ Relevez les lignes **Taille du corps**, **Capacité du compte A**, **Débit** et
 ## Résultat du contrôle des limites
 
 Le 13 décembre 2026, le mainteneur a exécuté le contrôle sur Linux Mint avec deux comptes Entra. Le lanceur a terminé avec `VALIDÉ`. Le corps au plafond de 1 024 octets a atteint l’étape d’authentification et l’octet supplémentaire a déclenché HTTP `413`. Le premier lot et le premier plan de A ont obtenu HTTP `200`, puis les créations suivantes ont reçu `429`. Quand A a épuisé son quota, B a pu charger et lister son lot avant que le compteur global déclenche `429`. [Journal technique](../journal.md#2026-12-13--de-05-limites-validées-sur-deux-comptes-entra)
+
+## Vérifier l’exécution après approbation
+
+Mettez le dépôt à jour sur `codex/plan-action`. Utilisez la [configuration de l’essai d’approbation](#vérifier-lapprobation-sur-linux-mint) avec un nouveau répertoire temporaire, un serveur local neuf et les limites par défaut. Le compte A crée le plan. Le compte B est déclaré dans `ENTRA_APPROVER_USERS`.
+
+```bash
+kill -0 "$de05_server_pid" &&
+.venv/bin/python -m scripts.check_professional_entra --approver-id "$de05_user_b" --execute-approved
+```
+
+Le lanceur vérifie le refus de l’exécution par A avant approbation. Après les deux connexions, il affiche le contrat d’exemple et attend la saisie `APPROUVER`. En poursuivant, B approuve la révision et A lance le traitement local. Le lanceur vérifie le refus pour B, le résultat `SUCCESS` et la décision `INGEST` pour A, puis confirme qu’une répétition restitue le même résultat et le même identifiant d’exécution.
+
+Relevez les lignes **Avant approbation**, **Approbation**, **Exécution**, **Répétition** et **Résultat**, ou le message d’arrêt. Les sorties et l’audit sont conservés dans le sous-dossier `executions` de l’espace temporaire du compte A. Arrêtez le pilote avec `kill "$de05_server_pid"` après le contrôle. [Règles d’exécution](DE-05-securite-mode-professionnel.md#exécution-locale-après-approbation)
