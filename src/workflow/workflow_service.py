@@ -6,8 +6,10 @@ VALIDATE et EXECUTE sous forme de dictionnaires sérialisables.
 Chaque validation exige un relecteur explicite.
 """
 
+from contextlib import nullcontext
 import json
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import pandas as pd
 
@@ -52,6 +54,10 @@ from src.workflow.plan_executor import execute_plan
 
 
 SAMPLE_ROWS = 3
+
+
+class PlanCapacityExceeded(RuntimeError):
+    """Le lot dépasserait le nombre maximal de plans."""
 
 
 def _column_naming(prepared: list[dict], files: list[str], preparations: dict) -> dict | None:
@@ -173,6 +179,8 @@ class WorkflowService:
         display_names: dict[str, str] | None = None,
         column_names: list[str] | None = None,
         instructions: str | None = None,
+        *,
+        max_plans: int | None = None,
     ) -> list[dict]:
         """
         Un plan par dataset du lot (voir group_files). Les fichiers sans
@@ -188,6 +196,9 @@ class WorkflowService:
         fournis explicitement l'emportent.
         """
 
+        if max_plans is not None and self.plan_count >= max_plans:
+            raise PlanCapacityExceeded()
+
         display_names = display_names or {}
         interpreted = (
             interpret_instructions(self.llm_client, instructions.strip())
@@ -199,18 +210,32 @@ class WorkflowService:
             dataset = dataset or interpreted.dataset
             column_names = column_names or interpreted.column_names
 
-        try:
-            prepared_files = prepare_files(
-                file_paths, self.contracts_dir, self.llm_client, column_names,
-            )
-        except PreparationError as exc:
-            raise WorkflowError(str(exc)) from exc
+        staging = TemporaryDirectory(dir=Path(file_paths[0]).parent) if max_plans is not None and file_paths else nullcontext()
+        with staging as directory:
+            try:
+                prepared_files = prepare_files(
+                    file_paths, self.contracts_dir, self.llm_client, column_names,
+                    prepared_dir=Path(directory) if directory is not None else None,
+                )
+            except PreparationError as exc:
+                raise WorkflowError(str(exc)) from exc
 
-        preparations = {prepared.path: prepared for prepared in prepared_files}
+            preparations = {prepared.path: prepared for prepared in prepared_files}
+            groups = group_files(list(preparations), dataset)
+            if max_plans is not None and self.plan_count + len(groups) > max_plans:
+                raise PlanCapacityExceeded()
+            if directory is not None:
+                for prepared in prepared_files:
+                    if prepared.path != prepared.original:
+                        staged = Path(prepared.path)
+                        prepared.path = staged.replace(Path(prepared.original).with_name(staged.name)).as_posix()
+                for group in groups:
+                    group.files = [preparations[path].path for path in group.files]
+                preparations = {prepared.path: prepared for prepared in prepared_files}
         views = []
         used = set()
 
-        for group in group_files(list(preparations), dataset):
+        for group in groups:
             originals = [preparations[path].original for path in group.files]
             suggested = {preparations[path].dataset for path in group.files}
             name = (

@@ -67,3 +67,21 @@ L’opérateur désigne les comptes autorisés à approuver avec `ENTRA_APPROVER
 | `POST /api/workflow/{plan_id}/approve-contract` | L’approbateur transmet `contract_revision`. L’API refuse une proposition modifiée et inscrit la décision sous l’identité Entra vérifiée. Le propriétaire retrouve ce reçu dans `contract_approval` sur la route de statut de son plan. |
 
 Le journal SQLite privé du propriétaire conserve ensemble le contrat revu et la décision. Le reçu contient le plan, son empreinte, l’identité de l’approbateur sous la forme `entra:<tenant>:<objet>`, le statut et l’heure UTC. Une répétition de la même approbation restitue le premier reçu. L’attribution et les plans sont en mémoire dans le processus du pilote. Le reçu et le contrat revu sont persistés sur disque. La revue a été validée sur deux comptes Entra réels. Le raccordement du reçu au moteur d’exécution reste à réaliser. [Preuve du pilote](DE-05-pilote-entra.md#résultat-de-lapprobation-avec-entra)
+
+## Limites du pilote professionnel
+
+| Variable | Défaut | Contrôle |
+| --- | ---: | --- |
+| `PRO_LIMIT_BODY_BYTES` | 16 384 octets | `413` lorsque les octets reçus excèdent le plafond. La règle s’applique aux corps fragmentés. |
+| `PRO_LIMIT_BODY_TIMEOUT_SECONDS` | 10 s | `408` si la réception du corps dépasse le délai. |
+| `PRO_LIMIT_CONCURRENT_REQUESTS` | 8 | `429` à saturation, avant la lecture du corps. Le créneau est libéré à la fin de la requête ou lors d’une déconnexion. |
+| `PRO_LIMIT_REQUESTS_PER_MINUTE` | 60 | `429` après épuisement du quota par identité Entra vérifiée. |
+| `PRO_LIMIT_GLOBAL_REQUESTS_PER_MINUTE` | 240 | `429` après épuisement du quota partagé par les comptes authentifiés. |
+| `PRO_LIMIT_BATCHES_PER_ACCOUNT` | 16 | `429` lorsque l’espace contient déjà le nombre maximal de lots. |
+| `PRO_LIMIT_PLANS_PER_ACCOUNT` | 32 | `429` si le nombre de groupes issus du lot excède la capacité de plans restante. |
+
+Le pilote compte chaque appel qui atteint la dépendance d’identité et dont le compte est admis. Le verrou applique les deux quotas de requêtes dans la même fenêtre de 60 secondes. `Retry-After` indique l’attente jusqu’à la fenêtre suivante. Les plafonds de lots et de plans sont des plafonds d’entrées conservées par espace pendant la durée du processus. Les fichiers préparés pour calculer les groupes passent par un dossier temporaire. Si le lot dépasse le plafond, les plans, les contrats et les fichiers préparés ne sont pas publiés. Plusieurs membres d’un ZIP au même schéma peuvent encore produire un seul plan.
+
+Les limites s’appliquent à un seul processus du pilote et redémarrent avec lui. Elles bornent le corps reçu et le nombre d’entrées du workflow. La mesure de mémoire réelle du processus dépend de la taille et du traitement des exemples. Le serveur monte cette configuration uniquement en mode professionnel.
+
+**Exercice DP-700.** Un compteur de requêtes a atteint son plafond pour le compte A. Quelles observations permettraient de distinguer un quota de compte, un quota global et un dépassement de taille du corps ?

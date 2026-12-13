@@ -1,5 +1,6 @@
 """Vérification des jetons Entra et attribution des espaces professionnels."""
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from hashlib import sha256
 from pathlib import Path
@@ -51,7 +52,9 @@ class EntraAccess:
     def workspace(self, authorization: str | None) -> Workspace:
         return self.identity(authorization).workspace
 
-    def identity(self, authorization: str | None) -> ProfessionalIdentity:
+    def identity(
+        self, authorization: str | None, *, on_verified: Callable[[UUID], None] | None = None,
+    ) -> ProfessionalIdentity:
         scheme, _, token = (authorization or "").partition(" ")
         try:
             if scheme.casefold() != "bearer" or not token or len(token) > 16384:
@@ -80,6 +83,8 @@ class EntraAccess:
         ):
             raise HTTPException(403, "Accès professionnel refusé.")
 
+        if on_verified is not None:
+            on_verified(user)
         with self._lock:
             if user not in self._workspaces:
                 namespace = sha256(f"{self.tenant_id}/{user}".encode("ascii")).hexdigest()

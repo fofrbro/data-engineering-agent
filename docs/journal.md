@@ -128,3 +128,7 @@ Le lanceur de validation Entra permet de confier le contrat du compte A au compt
 ## 2026-12-12 — DE-05, approbation validée sur deux comptes Entra
 
 Sur Linux Mint, le mainteneur a confirmé la révision du contrat synthétique présenté au compte B. La soumission de l’approbation a renvoyé HTTP `200`. Le lanceur a confirmé l’identité Entra de l’approbateur et la révision, puis a vérifié que le compte A retrouvait le même reçu lors de la consultation de son plan avec HTTP `200`. Le contrôle s’est terminé avec `VALIDÉ`. La prochaine étape de DE-05 porte sur les limites de requêtes et de mémoire. [Résultat de l’approbation](specifications/DE-05-pilote-entra.md#résultat-de-lapprobation-avec-entra)
+
+## 2026-12-12 — DE-05, limites de requêtes et d’état du pilote
+
+Le pilote borne la taille du corps et sa durée de réception avant l’analyse du JSON. Il plafonne les requêtes simultanées, le débit par compte et le débit global des comptes authentifiés. Les plafonds de lots et de plans bornent le nombre d’entrées conservées par compte. Les tests locaux vérifient les corps fragmentés, la remise à disposition d’un créneau après déconnexion, l’atomicité du quota et le refus d’un ZIP de plusieurs groupes sans publication de plans ou de fichiers préparés. Le contrôle avec deux comptes réels reste à effectuer. [Configuration et exercice DP-700](specifications/DE-05-securite-mode-professionnel.md#limites-du-pilote-professionnel)

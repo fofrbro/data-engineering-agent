@@ -38,6 +38,7 @@ from src.demo.workspace import (
 from src.discovery.format_detector import SUPPORTED_EXTENSIONS
 from src.discovery.archive import ArchiveError, extract_data_files
 from src.professional_access import EntraAccess, ProfessionalIdentity
+from src.professional_limits import ProfessionalLimits, ProfessionalRate, ProfessionalRequestLimits
 from src.professional_reviews import ProfessionalReviews
 from src.semantic.column_naming import parse_column_names
 from src.contract.contract_lifecycle import (
@@ -47,7 +48,7 @@ from src.contract.contract_lifecycle import (
 )
 from src.recommendation.dashboard_review import DashboardReviewError
 from src.workflow.agent_workflow import WorkflowError
-from src.workflow.workflow_service import WorkflowService
+from src.workflow.workflow_service import PlanCapacityExceeded, WorkflowService
 from src.contract.contract_generator import dataset_name_from_path
 from src.llm import client as llm_client
 from src.workflow.request_interpreter import (
@@ -405,6 +406,10 @@ async def create_workflow_plan(
     PLAN : analyse le ou les fichiers du lot et propose, pour chaque
     dataset détecté, contrat, pipeline, KPI et TBO.
     """
+    return _create_workflow_plan(request, workspace)
+
+
+def _create_workflow_plan(request: WorkflowPlanRequest, workspace: Workspace, *, max_plans: int | None = None):
     if request.file_id not in workspace.sessions:
         raise HTTPException(status_code=404, detail="Fichier non trouvé")
 
@@ -422,6 +427,7 @@ async def create_workflow_plan(
             {item["file_path"]: item["file_name"] for item in files},
             parse_column_names(request.column_names) or None,
             request.instructions,
+            max_plans=max_plans,
         )
     )
 
@@ -691,16 +697,19 @@ class ApproveProfessionalContractRequest(BaseModel):
     contract_revision: str = Field(pattern=r"^[a-f0-9]{64}$")
 
 
-def create_professional_app(access: EntraAccess) -> FastAPI:
+def create_professional_app(access: EntraAccess, *, limits: ProfessionalLimits | None = None) -> FastAPI:
     """Expose le dépôt d’exemples et le suivi de plans par identité."""
     professional_app = FastAPI(
         title="Data Engineering Agent API", docs_url=None, redoc_url=None, openapi_url=None,
     )
     professional_app.get("/health")(health_check)
     reviews = ProfessionalReviews(access.approver_users)
+    limits = limits or ProfessionalLimits()
+    rate = ProfessionalRate(limits)
+    professional_app.add_middleware(ProfessionalRequestLimits, limits=limits)
 
     def authenticated_identity(request: Request) -> ProfessionalIdentity:
-        return access.identity(request.headers.get("authorization"))
+        return access.identity(request.headers.get("authorization"), on_verified=rate.consume)
 
     def authenticated_workspace(actor: ProfessionalIdentity = Depends(authenticated_identity)) -> Workspace:
         return actor.workspace
@@ -714,6 +723,8 @@ def create_professional_app(access: EntraAccess) -> FastAPI:
 
     @professional_app.post("/api/samples/{key}")
     async def professional_sample(key: str, workspace: Workspace = Depends(authenticated_workspace)):
+        if len(workspace.sessions) >= limits.batches_per_account:
+            raise HTTPException(429, "Nombre maximal de lots conservés atteint.")
         batch = await load_sample(key, workspace)
         return {"file_id": batch["file_id"]}
 
@@ -726,7 +737,12 @@ def create_professional_app(access: EntraAccess) -> FastAPI:
 
     @professional_app.post("/api/workflow/plan")
     async def professional_plan(request: ProfessionalPlanRequest, workspace: Workspace = Depends(authenticated_workspace)):
-        response = await create_workflow_plan(WorkflowPlanRequest(file_id=request.file_id), workspace)
+        try:
+            response = _create_workflow_plan(
+                WorkflowPlanRequest(file_id=request.file_id), workspace, max_plans=limits.plans_per_account,
+            )
+        except PlanCapacityExceeded:
+            raise HTTPException(429, "Nombre maximal de plans conservés atteint.") from None
         return {"plans": [plan_summary(plan) for plan in response["plans"]]}
 
     @professional_app.get("/api/workflow/{plan_id}")
@@ -773,7 +789,7 @@ if professional_mode == "true":
         allowed_users=[user.strip() for user in os.environ["ENTRA_ALLOWED_USERS"].split(",")],
         approver_users=tuple(user.strip() for user in os.getenv("ENTRA_APPROVER_USERS", "").split(",") if user.strip()),
         workspace_root=Path(os.environ["PROFESSIONAL_WORKSPACE_ROOT"]),
-    ))
+    ), limits=ProfessionalLimits.from_env())
 
 
 if __name__ == "__main__":
