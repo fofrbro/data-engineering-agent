@@ -179,6 +179,10 @@ lignes, puis répéter la lecture pour contrôler la stabilité des résultats.
 | 10:00 | 2 | 5 000 | 1 | 1 | 1 | 1 | `true` |
 | 10:05 | 1 | 4 999 | 0 | 0 | 0 | 0 | `false` |
 
+Le 13 décembre 2026, le mainteneur a obtenu ces deux lignes dans
+Eventhouse. Les compteurs et les indicateurs d’alerte concordent avec le
+rejeu local. [Journal DE-07](../journal.md#2026-12-13--de-07-seuil-kql-confirmé-sur-le-lot-ingéré)
+
 La requête affiche les deux fenêtres pour vérifier le seuil. Une requête
 planifiée doit filtrer les lignes éligibles et son essai doit contrôler les
 déclenchements répétés. [Alertes KQL dans Activator](https://learn.microsoft.com/fr-fr/fabric/real-time-intelligence/data-activator/activator-alert-queryset)

@@ -216,3 +216,7 @@ La capture du mainteneur affiche `VALIDÉ`, huit lignes observées, huit attendu
 ## 2026-12-13 — DE-07, contrôle du seuil sur les livraisons ingérées
 
 Le lanceur génère une requête qui sélectionne le lot validé dans Eventhouse et réutilise le calcul KQL du rejeu à 10:12 UTC. La commande travaille en lecture sur l’état local et ne transmet aucun événement. Le contrôle manuel dans Fabric doit retrouver les deux fenêtres à 5 000 et 4 999 centimes avec les indicateurs d’alerte respectifs avant l’essai Activator. [Procédure de contrôle](specifications/DE-07-pilote-eventstream.md#vérifier-le-seuil-sur-le-lot-reçu)
+
+## 2026-12-13 — DE-07, seuil KQL confirmé sur le lot ingéré
+
+La capture du mainteneur montre les deux fenêtres du lot dans Eventhouse. Celle de 10:00 UTC compte deux ventes payées, 5 000 centimes, une annulation, un doublon, un conflit, un retard et `alert = true`. Celle de 10:05 UTC compte une vente payée, 4 999 centimes, des compteurs de diagnostic nuls et `alert = false`. Le résultat confirme le calcul du seuil sur les données reçues. Le prochain essai vérifiera le déclenchement dans Activator et l’arrêt de la règle de test. [Tableau du résultat KQL](specifications/DE-07-pilote-eventstream.md#vérifier-le-seuil-sur-le-lot-reçu)
