@@ -57,6 +57,6 @@ Le pilote SQLite charge cinq ventes synthétiques en trois lots et obtient un to
 
 L’API simulée applique le même contrat. Après un `503`, la relance redemande la page avec le curseur `3` et la borne `6`. Une vente arrivée entre les deux tentatives est chargée dans la fenêtre suivante. Les validations de format et d’agrégat bloquent l’avancement si la réponse diverge. [Procédure API et exercice DP-700](specifications/DE-06-pilote-sql.md#extension-api-simulée)
 
-La prochaine étape consiste à éprouver les volumes en local et à vérifier l’anonymisation sur un schéma synthétique plus représentatif avant d’aborder des sources réelles. [Plan d’action](plan-action-codex.md#suite-ordonnée-après-validation-de-de-01)
+L’essai de volume a chargé 100 003 lignes en 101 lots sur chacun des parcours SQL et API. Chaque cible a retrouvé 4 008 300 306 centimes de ventes payées. Les identifiants directs fictifs et la note libre restent confinés à la source. La projection conserve la date et le montant, dont le risque de recoupement devra être examiné sur un jeu réel. Les résultats concernent le pilote local. [Procédure et exercice DP-700](specifications/DE-06-pilote-sql.md#essai-de-volume-et-minimisation)
 
-Le cas RAG-01 sur les permissions OneLake reste prêt à exécuter sur le RAG professionnel. [Cas RAG-01](evaluations/RAG-01-permissions-onelake.md)
+La prochaine étape proposée est l’exécution du cas RAG-01 sur le RAG professionnel, puis le cadrage du scénario synthétique temps réel de DE-07. Toute validation de DE-06 sur une source distante dépendra d’un périmètre approuvé. [Cas RAG-01](evaluations/RAG-01-permissions-onelake.md) · [Plan d’action](plan-action-codex.md#suite-ordonnée-après-validation-de-de-01)

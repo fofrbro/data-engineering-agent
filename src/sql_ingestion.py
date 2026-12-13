@@ -94,7 +94,7 @@ def _require_schema(database: sqlite3.Connection) -> None:
         raise SqlPilotError("Version de l’état DE-06 incompatible.")
 
 
-def prepare(directory: Path) -> None:
+def prepare(directory: Path, *, seed_demo: bool = True) -> None:
     """Crée le scénario une fois. La préparation est sans effet à la relance."""
 
     with _open_state(directory, create=True) as database, database:
@@ -114,7 +114,8 @@ def prepare(directory: Path) -> None:
             ) STRICT;
             PRAGMA user_version = {_SCHEMA_VERSION};
         """)
-        database.executemany("INSERT INTO source_sales VALUES (?, ?, ?, ?)", _INITIAL_SALES)
+        if seed_demo:
+            database.executemany("INSERT INTO source_sales VALUES (?, ?, ?, ?)", _INITIAL_SALES)
 
 
 def append_late_sale(directory: Path) -> bool:
