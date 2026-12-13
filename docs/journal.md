@@ -212,3 +212,7 @@ Le mainteneur a signalé une erreur de résolution de `delivery_index` lors du c
 ## 2026-12-13 — DE-07, acheminement Eventstream vers Eventhouse validé
 
 La capture du mainteneur affiche `VALIDÉ`, huit lignes observées, huit attendues et zéro écart. La requête corrigée vérifie les valeurs normalisées et les occurrences des huit livraisons synthétiques du lot dans la table KQL dédiée. Le prochain essai portera sur le déclenchement Activator au seuil, le cas sous le seuil et l’arrêt de la règle de test. [Procédure et résultat d’acheminement](specifications/DE-07-pilote-eventstream.md#résultat-dans-fabric)
+
+## 2026-12-13 — DE-07, contrôle du seuil sur les livraisons ingérées
+
+Le lanceur génère une requête qui sélectionne le lot validé dans Eventhouse et réutilise le calcul KQL du rejeu à 10:12 UTC. La commande travaille en lecture sur l’état local et ne transmet aucun événement. Le contrôle manuel dans Fabric doit retrouver les deux fenêtres à 5 000 et 4 999 centimes avec les indicateurs d’alerte respectifs avant l’essai Activator. [Procédure de contrôle](specifications/DE-07-pilote-eventstream.md#vérifier-le-seuil-sur-le-lot-reçu)

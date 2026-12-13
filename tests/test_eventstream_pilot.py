@@ -4,7 +4,7 @@ import sqlite3
 
 import pytest
 
-from scripts.run_eventstream_pilot import PilotError, _query, probe_connection, submit_once
+from scripts.run_eventstream_pilot import PilotError, _query, main, probe_connection, submit_once
 from src.fabric.private_sqlite import PrivateSqliteError
 
 
@@ -132,3 +132,23 @@ def test_missing_websocket_dependency_is_reported_before_preparation(tmp_path, m
         submit_once(state, "preview", read_connection=lambda: _FAKE_CONNECTION)
     with closing(sqlite3.connect(state / "eventstream.sqlite3")) as database:
         assert database.execute("SELECT status FROM attempts").fetchall() == []
+
+
+def test_alert_query_reads_only_the_sent_batch(tmp_path, capsys, monkeypatch):
+    state = tmp_path / "de07"
+    preview = submit_once(state, "preview", read_connection=lambda: _FAKE_CONNECTION,
+                          prepare_sender=_sender(lambda _: None))
+    batch = submit_once(state, "send", read_connection=lambda: _FAKE_CONNECTION,
+                        prepare_sender=_sender(lambda _: None))
+    capsys.readouterr()
+    original_state = (state / "eventstream.sqlite3").read_bytes()
+    monkeypatch.setattr("scripts.run_eventstream_pilot.submit_once", pytest.fail)
+
+    assert main(["--state-dir", str(state), "alert-query"]) == 0
+
+    query = capsys.readouterr().out
+    assert f'where tostring(batch_id) == "{batch}"' in query
+    assert "datetime(2026-01-03T10:12:00Z)" in query
+    assert "and paid_cents >= paid_threshold_cents" in query
+    assert "| where alert" not in query and "datatable(" not in query and preview not in query
+    assert (state / "eventstream.sqlite3").read_bytes() == original_state
