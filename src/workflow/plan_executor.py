@@ -312,6 +312,8 @@ def execute_plan(
     plan: AgentPlan,
     output_root: str | Path = "data",
     audit_path: str | Path = DEFAULT_AUDIT_PATH,
+    *,
+    professional_context: dict | None = None,
 ) -> ExecutionResult:
     """
     EXECUTE -> VERIFY -> AUDIT.
@@ -338,6 +340,8 @@ def execute_plan(
 
     for path in plan.file_paths:
         audit = _new_audit(plan, path, batch_id)
+        if professional_context is not None:
+            audit["professional_execution"] = professional_context
 
         try:
             decision = _assess(plan, path, audit)
@@ -373,6 +377,8 @@ def execute_plan(
         return last_refused
 
     audit = _combined_audit(plan, accepted, batch_id)
+    if professional_context is not None:
+        audit["professional_execution"] = professional_context
     run = _AuditedRun(audit)
     outputs: dict[str, str] = {}
     verification: dict = {}

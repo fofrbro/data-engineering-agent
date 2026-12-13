@@ -140,3 +140,7 @@ Le lanceur vérifie le plafond de taille du corps, les refus de rétention et le
 ## 2026-12-13 — DE-05, limites validées sur deux comptes Entra
 
 Sur Linux Mint, le mainteneur a lancé le contrôle avec deux comptes Entra et a obtenu `VALIDÉ`. Le pilote a renvoyé `413` pour 1 025 octets au plafond de 1 024. Le compte A a créé son premier lot et son premier plan avec HTTP `200`, puis les créations supplémentaires ont renvoyé `429`. Après le refus de débit de A, B a encore chargé et listé son lot avec HTTP `200`. La requête suivante de B a reçu `429` au plafond global. Les délais de réception et la concurrence restent couverts par les tests ASGI. L’étape suivante est d’exiger le reçu d’approbation de la révision courante avant toute exécution professionnelle. [Résultat du contrôle](specifications/DE-05-pilote-entra.md#résultat-du-contrôle-des-limites)
+
+## 2026-12-13 — DE-05, exécution locale sous approbation
+
+Le propriétaire peut exécuter un plan d’exemple après vérification de son reçu dans SQLite. Le moteur relit une copie du contrat approuvé et consigne dans l’audit les deux identités et la révision. Les tests de l’API locale vérifient les refus avant approbation, le contrôle d’une révision modifiée, la réutilisation d’un résultat terminé et le blocage d’une répétition après une sortie partielle. L’essai réel de cette étape reste à effectuer sur Linux Mint. [Règles d’exécution](specifications/DE-05-securite-mode-professionnel.md#exécution-locale-après-approbation)
