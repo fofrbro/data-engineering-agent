@@ -1,0 +1,70 @@
+# DE-07 — Pilote d’acheminement Eventstream
+
+Le pilote utilise le point de terminaison personnalisé de l’Eventstream de
+test, le protocole Event Hubs et la table `DE07_Livraisons_Brutes`. Un événement
+d’amorçage fournit un exemple JSON à l’inspecteur. Le lot de validation
+contient ensuite les huit livraisons du rejeu local et porte un identifiant
+distinct. La requête de preuve compare les valeurs et les occurrences des
+lignes du lot dans Eventhouse.
+
+L’état SQLite privé enregistre une tentative par phase avant l’appel réseau.
+Le lanceur transmet un lot borné et désactive les réessais du SDK. Après une
+soumission incertaine, l’état permet de rechercher le lot sans le renvoyer.
+L’accusé du producteur et la lecture dans la table KQL sont deux preuves
+distinctes. La chaîne SAS reste dans la saisie masquée du terminal. Le
+périmètre du pilote s’arrête à la réception en table. [Connexion Event Hubs depuis un point de terminaison Fabric](https://learn.microsoft.com/fr-fr/fabric/real-time-intelligence/event-streams/add-source-custom-app#event-hubs-protocol-connection-details)
+
+## Amorcer l’inspecteur JSON
+
+1. Garder ouvert **Inspecter les données** avec le format **JSON**. Dans un
+   autre onglet Fabric, ouvrir la **Vue en direct** de l’Eventstream de test.
+   Sélectionner la source **Point de terminaison personnalisé**, puis
+   **Détails → Event Hub → Authentification par clé SAS**. Copier une chaîne
+   de connexion complète dont le champ `EntityPath` désigne cette source.
+2. Depuis la racine du dépôt sous Linux Mint, préparer un environnement
+   Python réservé au pilote et envoyer un seul événement d’amorçage.
+
+```bash
+de07_venv="$HOME/.de07-eventstream-venv"
+de07_state="$HOME/.de07-eventstream-etat"
+python3 -m venv "$de07_venv"
+"$de07_venv/bin/python" -m pip install azure-eventhub==5.15.1
+"$de07_venv/bin/python" -m scripts.run_eventstream_pilot --state-dir "$de07_state" preview
+```
+
+Coller la chaîne uniquement à l’invite masquée. L’état `SUBMITTED` indique
+que le producteur a accusé réception d’un événement. Revenir dans Fabric,
+puis cliquer sur **Réessayer** et attendre l’aperçu. Vérifier les colonnes
+et les types avant **Terminer**. [Inspecter les données et le mappage](https://learn.microsoft.com/fr-fr/fabric/real-time-intelligence/event-streams/add-destination-kql-database)
+
+| Type KQL | Colonnes |
+| --- | --- |
+| `string` | `batch_id`, `event_id`, `status` |
+| `long` | `delivery_index`, `seq`, `amount_cents` |
+| `datetime` | `sale_date`, `event_time`, `received_at` |
+
+L’aperçu utilise `event_id = schema-preview`. Les deux horodatages du lot
+sont ceux du scénario synthétique. Le point de mesure d’une future latence
+réelle reste à définir séparément.
+
+## Envoyer et vérifier les huit livraisons
+
+Une fois la destination configurée, employer le même état local et le même
+point de terminaison de test pour le lot de validation.
+
+```bash
+"$de07_venv/bin/python" -m scripts.run_eventstream_pilot --state-dir "$de07_state" send
+"$de07_venv/bin/python" -m scripts.run_eventstream_pilot --state-dir "$de07_state" query
+```
+
+Copier la requête imprimée par `query` dans l’éditeur KQL de l’Eventhouse
+et l’exécuter. Le résultat attendu est `VALIDÉ | 8 | 8 | 0`. Relancer la
+requête seule si l’ingestion est encore en cours. En cas de
+`SUBMISSION_UNKNOWN`, conserver l’état local et rechercher l’événement
+d’amorçage dans l’aperçu ou le lot de validation à l’aide de `query`.
+Cette preuve compte les occurrences et compare toutes les colonnes du lot.
+
+**Exercice DP-700.** Expliquer pourquoi l’accusé Event Hubs et les lignes
+observées dans Eventhouse sont deux vérifications différentes. Expliquer
+pourquoi la table brute contient huit livraisons pour six identifiants
+d’événement.
