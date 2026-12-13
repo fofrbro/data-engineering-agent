@@ -61,9 +61,9 @@ L’essai de volume a chargé 100 003 lignes en 101 lots sur chacun des parcours
 
 Toute validation de DE-06 sur une source distante dépendra d’un périmètre approuvé. [Plan d’action](plan-action-codex.md#suite-ordonnée-après-validation-de-de-01)
 
-### RAG-01 — Évaluation prête à exécuter
+### RAG-01 — Évaluation exécutée, verdict partiel
 
-La procédure prévoit deux sessions indépendantes et la vérification des citations. Le référentiel Microsoft a été contrôlé. Le résultat du RAG reste à mesurer dès que son environnement de test est identifié. [Cas RAG-01](evaluations/RAG-01-permissions-onelake.md)
+Le RAG DP-700 a été évalué le 13 décembre 2026, avec ses réglages d’origine et un générateur Claude en sessions distinctes. Sur le corpus initial, les deux variantes s’abstiennent (échec). Après indexation de trois pages Microsoft Learn, la question principale est partielle : il manque l’interprétation du code de sortie `0` et une citation sur l’accès direct. La variante échoue, car le reranker écarte le bon passage à −0,03 pour un seuil de 0. Suite proposée : calibrer le seuil de reranking sur un jeu de questions, enrichir la recherche pour l’accès direct (Azure CLI, codes HTTP), puis rejouer avec le LLM du service déployé. [Résultats RAG-01](evaluations/RAG-01-permissions-onelake.md#résultats-du-13-décembre-2026)
 
 ### DE-07 — Calcul KQL et acheminement Eventstream validés dans Fabric
 
