@@ -156,3 +156,7 @@ Sur Linux Mint, le mainteneur a obtenu `VALIDÉ` sur l’API locale avec deux co
 ## 2026-12-13 — DE-06, pilote SQL incrémental local
 
 Le pilote a chargé cinq lignes issues d’une source SQLite synthétique en trois lots. Le curseur a progressé de `0` à `3`, à `6`, puis à `9`. La vente tardive a été chargée dans une nouvelle fenêtre. Le total des ventes payées atteint 13 000 centimes et une quatrième invocation n’a chargé aucune ligne. Les 700 tests locaux passent sous Python 3.14.10. Dix tests couvrent notamment le plafond de taille, la divergence du lot, l’arrêt du processus avant commit et la reprise avec le dernier reçu validé. La preuve SQLite est locale. La prochaine étape est une API simulée avec une reprise contrôlée après une erreur de pagination. [Procédure et limites](specifications/DE-06-pilote-sql.md)
+
+## 2026-12-13 — DE-06, reprise après un `503` de l’API simulée
+
+Le lanceur s’est arrêté avec un code de sortie `1` pendant la lecture de la deuxième page. À la réouverture, il a redemandé exactement la même plage (`after=3`, `through=6`, `limit=2`). La séquence `9` ajoutée entre les deux lectures a été chargée dans la fenêtre suivante. Le total final reste de 13 000 centimes pour cinq lignes, et une nouvelle relance a chargé zéro ligne. Les contrôles couvrent les pages invalides et les agrégats divergents. L’essai utilise le transport simulé et des données synthétiques. La suite porte sur les volumes et l’anonymisation. [Procédure et limites](specifications/DE-06-pilote-sql.md#extension-api-simulée)

@@ -55,6 +55,8 @@ Sur Linux Mint, les essais Entra ont validé l’isolation des plans, l’attrib
 
 Le pilote SQLite charge cinq ventes synthétiques en trois lots et obtient un total de 13 000 centimes sur les ventes payées. Les processus successifs reprennent à la dernière séquence validée, y compris pour une vente dont la date métier est ancienne. Une relance à jour charge zéro ligne. Les tests vérifient le retour au curseur précédent en cas d’écart ou d’arrêt avant commit. [Procédure et exercice DP-700](specifications/DE-06-pilote-sql.md)
 
-La suite consiste à adapter ce contrat à une API simulée et à vérifier la reprise quand une page échoue. Les sources réelles, les volumes et l’anonymisation sur un autre schéma restent à traiter. [Plan d’action](plan-action-codex.md#suite-ordonnée-après-validation-de-de-01)
+L’API simulée applique le même contrat. Après un `503`, la relance redemande la page avec le curseur `3` et la borne `6`. Une vente arrivée entre les deux tentatives est chargée dans la fenêtre suivante. Les validations de format et d’agrégat bloquent l’avancement si la réponse diverge. [Procédure API et exercice DP-700](specifications/DE-06-pilote-sql.md#extension-api-simulée)
+
+La prochaine étape consiste à éprouver les volumes en local et à vérifier l’anonymisation sur un schéma synthétique plus représentatif avant d’aborder des sources réelles. [Plan d’action](plan-action-codex.md#suite-ordonnée-après-validation-de-de-01)
 
 Le cas RAG-01 sur les permissions OneLake reste prêt à exécuter sur le RAG professionnel. [Cas RAG-01](evaluations/RAG-01-permissions-onelake.md)
