@@ -43,7 +43,7 @@ supplémentaire avant un usage plus large.
 
 Les heures sont données en UTC pour une même journée. Les données sont livrées
 dans l’ordre de la colonne Réception. `e01` à `e06` correspondent aux séquences
-1 à 6. La date de vente est identique dans les huit livraisons.
+1 à 6. Les huit livraisons ont la même date de vente, le 3 janvier 2026.
 
 | ID | Heure de l’événement | Réception | Statut | Centimes |
 | --- | --- | --- | --- | ---: |
@@ -74,6 +74,30 @@ dans l’ordre de la colonne Réception. `e01` à `e06` correspondent aux séque
 - Les sorties locales contiennent les compteurs, les fenêtres et la décision
   d’alerte simulée. La source contient exclusivement les champs du contrat.
 
+## Rejouer le scénario
+
+Depuis la racine du dépôt sous Linux Mint, exécuter le rejeu hors réseau.
+
+```bash
+python3 -m scripts.check_rti_replay
+```
+
+La sortie affiche les compteurs aux instants `10:06:59`, `10:07:00`,
+`10:07:01` et `10:12:00` UTC. Elle se termine par `VALIDÉ` si les deux
+fenêtres correspondent aux valeurs de référence. Les tests ajoutent le
+cas où une livraison contradictoire arrive exactement à la clôture et celui
+d’une fenêtre connue uniquement par une livraison tardive.
+
+La [requête KQL de comparaison](../../fabric/kql/de07-replay.kql) contient
+une `datatable` synthétique autonome. Dans un KQL Queryset relié à un
+Eventhouse de test autorisé, l’évaluation à `10:12:00Z` doit renvoyer les
+deux lignes du tableau. Pour contrôler le passage du seuil, modifier
+`evaluated_at` aux trois autres instants de la sortie Python. La requête
+affiche les diagnostics et le booléen `alert`. L’analyseur Microsoft
+Kusto.Language 12.4.1 a vérifié la syntaxe et la sémantique de la requête
+sans signaler d’erreur. L’exécution dans Fabric reste à vérifier avec le même
+jeu de données et les mêmes instants.
+
 ## Correspondance Fabric et arrêt du futur pilote
 
 1. **Eventstream** reçoit le flux synthétique via un point de terminaison
@@ -83,7 +107,7 @@ dans l’ordre de la colonne Réception. `e01` à `e06` correspondent aux séque
    toute connexion. [Source personnalisée Microsoft](https://learn.microsoft.com/en-us/fabric/real-time-intelligence/event-streams/add-source-custom-app)
 2. **Eventhouse** stocke les livraisons brutes dans une table KQL dédiée.
    Un KQL Queryset calculera les fenêtres et les compteurs par rapprochement
-   avec le tableau de référence. [Destination Eventhouse Microsoft](https://learn.microsoft.com/en-us/fabric/real-time-intelligence/event-streams/add-destination-kql-database)
+   avec le rejeu local. [Destination Eventhouse Microsoft](https://learn.microsoft.com/en-us/fabric/real-time-intelligence/event-streams/add-destination-kql-database)
 3. **Activator** peut surveiller les résultats planifiés d’un KQL Queryset sur
    Eventhouse. Une ligne renvoyée à plusieurs exécutions peut entraîner
    plusieurs alertes. La simulation vérifie la décision par fenêtre. Lors
