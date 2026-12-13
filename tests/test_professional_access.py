@@ -15,7 +15,7 @@ from fastapi import HTTPException
 from fastapi.testclient import TestClient
 
 from api import SAMPLES_BY_KEY, create_professional_app
-from scripts.check_professional_entra import PilotError, check_accounts, check_approval, check_server
+from scripts.check_professional_entra import PilotError, check_accounts, check_approval, check_limits, check_server
 from src.demo.samples import Sample
 from src.fabric import private_sqlite
 from src.professional_access import EntraAccess
@@ -216,6 +216,24 @@ def test_local_pilot_checks_two_accounts_without_reporting_identifiers(access, s
     output = capsys.readouterr().out
     assert "Sans jeton · HTTP 401" in output
     assert output.count("plan propre HTTP 200 · plan de l’autre compte HTTP 404") == 2
+    assert all(value not in output for value in (first, second, ALPHA, BETA))
+
+
+def test_local_pilot_distinguishes_capacity_and_rate_rejections(access, signing_key, capsys):
+    limits = ProfessionalLimits(
+        body_bytes=1024, requests_per_minute=6, global_requests_per_minute=8,
+        batches_per_account=1, plans_per_account=1,
+    )
+    with TestClient(create_professional_app(access, limits=limits)) as client:
+        first = bearer(signing_key, oid=ALPHA).removeprefix("Bearer ")
+        second = bearer(signing_key, oid=BETA).removeprefix("Bearer ")
+        check_server(client)
+        check_limits(client, first, second)
+
+    output = capsys.readouterr().out
+    assert "1 025 octets HTTP 413" in output
+    assert "suivants HTTP 429" in output
+    assert "compte B encore admis · quota global HTTP 429" in output
     assert all(value not in output for value in (first, second, ALPHA, BETA))
 
 

@@ -132,3 +132,7 @@ Sur Linux Mint, le mainteneur a confirmé la révision du contrat synthétique p
 ## 2026-12-12 — DE-05, limites de requêtes et d’état du pilote
 
 Le pilote borne la taille du corps et sa durée de réception avant l’analyse du JSON. Il plafonne les requêtes simultanées, le débit par compte et le débit global des comptes authentifiés. Les plafonds de lots et de plans bornent le nombre d’entrées conservées par compte. Les tests locaux vérifient les corps fragmentés, la remise à disposition d’un créneau après déconnexion, l’atomicité du quota et le refus d’un ZIP de plusieurs groupes sans publication de plans ou de fichiers préparés. Le contrôle avec deux comptes réels reste à effectuer. [Configuration et exercice DP-700](specifications/DE-05-securite-mode-professionnel.md#limites-du-pilote-professionnel)
+
+## 2026-12-13 — DE-05, préparation du contrôle des limites avec Entra
+
+Le lanceur vérifie le plafond de taille du corps, les refus de rétention et les quotas de débit par compte et au total. Le contrôle a été exécuté sur l’API locale avec deux jetons signés localement. La procédure utilise deux comptes Entra sur Linux Mint et applique des seuils réduits à un processus isolé. [Procédure de contrôle](specifications/DE-05-pilote-entra.md#vérifier-les-limites-sur-linux-mint)
