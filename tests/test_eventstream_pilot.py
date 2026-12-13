@@ -1,4 +1,5 @@
 from contextlib import closing, contextmanager
+from importlib.metadata import PackageNotFoundError
 import sqlite3
 
 import pytest
@@ -111,3 +112,19 @@ def test_probe_opens_an_empty_batch_without_sending():
 
     probe_connection("amqp", read_connection=lambda: _FAKE_CONNECTION, prepare_sender=prepare)
     assert calls == [([], "amqp"), "closed"]
+
+
+def test_missing_websocket_dependency_is_reported_before_preparation(tmp_path, monkeypatch):
+    state = tmp_path / "de07"
+
+    def missing(package):
+        assert package == "websocket-client"
+        raise PackageNotFoundError(package)
+
+    monkeypatch.setattr("scripts.run_eventstream_pilot.version", missing)
+    with pytest.raises(PilotError, match="DEPENDENCY_MISSING.*websocket-client"):
+        probe_connection("websocket", read_connection=lambda: _FAKE_CONNECTION)
+    with pytest.raises(PilotError, match="DEPENDENCY_MISSING.*websocket-client"):
+        submit_once(state, "preview", read_connection=lambda: _FAKE_CONNECTION)
+    with closing(sqlite3.connect(state / "eventstream.sqlite3")) as database:
+        assert database.execute("SELECT status FROM attempts").fetchall() == []

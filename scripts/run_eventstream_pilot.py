@@ -4,6 +4,7 @@ import argparse
 from collections.abc import Callable
 from contextlib import AbstractContextManager, contextmanager, suppress
 from getpass import GetPassWarning, getpass
+from importlib.metadata import PackageNotFoundError, version
 import json
 import logging
 from pathlib import Path
@@ -71,6 +72,14 @@ def _validate_connection(connection: str) -> None:
 
 @contextmanager
 def _prepare_sender(connection: str, records: list[dict], transport: str):
+    if transport == "websocket":
+        try:
+            version("websocket-client")
+        except PackageNotFoundError:
+            raise PilotError(
+                "Préparation arrêtée avant envoi · websocket · DEPENDENCY_MISSING. "
+                "Installe websocket-client dans l’environnement Python du pilote."
+            ) from None
     try:
         from azure.eventhub import EventData, EventHubProducerClient, TransportType
         from azure.eventhub.exceptions import AuthenticationError, ConnectError, ConnectionLostError, OperationTimeoutError

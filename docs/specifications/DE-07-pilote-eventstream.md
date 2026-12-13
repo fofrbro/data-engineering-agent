@@ -29,7 +29,7 @@ périmètre du pilote s’arrête à la réception en table. [Connexion Event Hu
 de07_venv="$HOME/.de07-eventstream-venv"
 de07_state="$HOME/.de07-eventstream-etat"
 python3 -m venv "$de07_venv"
-"$de07_venv/bin/python" -m pip install azure-eventhub==5.15.1
+"$de07_venv/bin/python" -m pip install azure-eventhub==5.15.1 websocket-client==1.9.2
 "$de07_venv/bin/python" -m scripts.run_eventstream_pilot --state-dir "$de07_state" preview
 ```
 
@@ -64,7 +64,13 @@ défaut WebSocket sur TCP 443, comme le lanceur initial.
 ```
 
 Après saisie masquée de la chaîne de connexion, transmettre seulement le
-verdict `CONNECTION_READY` ou le code d’erreur affiché. Si WebSocket échoue,
+verdict `CONNECTION_READY` ou le code d’erreur affiché. Le SDK charge le
+paquet `websocket-client` uniquement en mode WebSocket. Avec l’installation
+initiale d’`azure-eventhub` seul, un `PREPARATION_ERROR` a pu être reproduit
+hors réseau. Le lanceur signale désormais `DEPENDENCY_MISSING` pour ce cas.
+Pour compléter un environnement du pilote déjà installé, exécuter
+`"$de07_venv/bin/python" -m pip install websocket-client==1.9.2` et relancer
+`probe`. Si WebSocket échoue encore,
 le diagnostic peut être exécuté avec `--transport amqp` pour vérifier la
 connexion AMQP sur le port TCP 5671. Un succès indique que le lien peut être
 ouvert. Il ne prouve pas l’acheminement d’un lot précédent dans Eventhouse.
