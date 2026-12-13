@@ -7,9 +7,10 @@ contient ensuite les huit livraisons du rejeu local et porte un identifiant
 distinct. La requête de preuve compare les valeurs et les occurrences des
 lignes du lot dans Eventhouse.
 
-L’état SQLite privé enregistre une tentative par phase avant l’appel réseau.
-Le lanceur transmet un lot borné et désactive les réessais du SDK. Après une
-soumission incertaine, l’état permet de rechercher le lot sans le renvoyer.
+L’état SQLite privé enregistre une tentative par phase après la préparation
+du lot et juste avant sa transmission. Le lanceur désactive les réessais du
+SDK. Après une soumission incertaine, l’état permet de rechercher le lot sans
+le renvoyer.
 L’accusé du producteur et la lecture dans la table KQL sont deux preuves
 distinctes. La chaîne SAS reste dans la saisie masquée du terminal. Le
 périmètre du pilote s’arrête à la réception en table. [Connexion Event Hubs depuis un point de terminaison Fabric](https://learn.microsoft.com/fr-fr/fabric/real-time-intelligence/event-streams/add-source-custom-app#event-hubs-protocol-connection-details)
@@ -46,6 +47,29 @@ et les types avant **Terminer**. [Inspecter les données et le mappage](https://
 L’aperçu utilise `event_id = schema-preview`. Les deux horodatages du lot
 sont ceux du scénario synthétique. Le point de mesure d’une future latence
 réelle reste à définir séparément.
+
+## Diagnostiquer une tentative incertaine
+
+Si `preview` affiche `SUBMISSION_UNKNOWN`, conserver l’état local. Cliquer
+sur **Réessayer** dans l’inspecteur JSON et rechercher `schema-preview` pour
+le lot affiché. Si la ligne est visible, poursuivre la vérification des
+colonnes. Une absence dans l’aperçu ne suffit pas à prouver un échec d’envoi.
+
+Le diagnostic suivant ouvre le lien Event Hubs et négocie une taille de lot.
+Il ne transmet aucun événement et ne modifie aucun journal. Il utilise par
+défaut WebSocket sur TCP 443, comme le lanceur initial.
+
+```bash
+"$de07_venv/bin/python" -m scripts.run_eventstream_pilot probe
+```
+
+Après saisie masquée de la chaîne de connexion, transmettre seulement le
+verdict `CONNECTION_READY` ou le code d’erreur affiché. Si WebSocket échoue,
+le diagnostic peut être exécuté avec `--transport amqp` pour vérifier la
+connexion AMQP sur le port TCP 5671. Un succès indique que le lien peut être
+ouvert. Il ne prouve pas l’acheminement d’un lot précédent dans Eventhouse.
+Le résultat du diagnostic ne change pas le statut de la tentative existante.
+[Connectivité Event Hubs](https://learn.microsoft.com/fr-fr/azure/event-hubs/troubleshooting-guide#troubleshoot-network-related-problems)
 
 ## Envoyer et vérifier les huit livraisons
 

@@ -2,8 +2,10 @@
 
 import argparse
 from collections.abc import Callable
+from contextlib import AbstractContextManager, contextmanager, suppress
 from getpass import GetPassWarning, getpass
 import json
+import logging
 from pathlib import Path
 import re
 import sqlite3
@@ -17,6 +19,7 @@ from src.fabric.private_sqlite import PrivateSqliteError, open_private_sqlite
 _TABLE = "DE07_Livraisons_Brutes"
 _UNKNOWN = "SUBMISSION_UNKNOWN"
 _SUBMITTED = "SUBMITTED"
+_PreparedSend = Callable[[str, list[dict], str], AbstractContextManager[Callable[[], None]]]
 
 
 class PilotError(RuntimeError):
@@ -66,31 +69,62 @@ def _validate_connection(connection: str) -> None:
         raise PilotError("Chaîne Event Hub incomplète ou au format inattendu.")
 
 
-def _prepare_sender(connection: str) -> Callable[[list[dict]], None]:
+@contextmanager
+def _prepare_sender(connection: str, records: list[dict], transport: str):
     try:
         from azure.eventhub import EventData, EventHubProducerClient, TransportType
+        from azure.eventhub.exceptions import AuthenticationError, ConnectError, ConnectionLostError, OperationTimeoutError
     except ImportError:
         raise PilotError("Installe azure-eventhub dans l’environnement Python du pilote.") from None
 
-    def send(records: list[dict]) -> None:
-        with EventHubProducerClient.from_connection_string(
+    transport_type = {"websocket": TransportType.AmqpOverWebsocket, "amqp": TransportType.Amqp}[transport]
+    producer = None
+    try:
+        producer = EventHubProducerClient.from_connection_string(
             conn_str=connection, retry_total=0, auth_timeout=15, logging_enable=False,
-            transport_type=TransportType.AmqpOverWebsocket,
-        ) as producer:
-            batch = producer.create_batch(max_size_in_bytes=16_384)
-            for record in records:
-                event = EventData(json.dumps(record, separators=(",", ":")).encode("utf-8"))
-                event.content_type = "application/json"
-                batch.add(event)
-            producer.send_batch(batch, timeout=20)
+            transport_type=transport_type,
+        )
+        # Le SDK ouvre le lien AMQP pour négocier la taille avant de créer le lot.
+        batch = producer.create_batch(max_size_in_bytes=16_384)
+        for record in records:
+            event = EventData(json.dumps(record, separators=(",", ":")).encode("utf-8"))
+            event.content_type = "application/json"
+            batch.add(event)
+    except Exception as error:
+        if isinstance(error, AuthenticationError):
+            code = "AUTHENTICATION_ERROR"
+        elif isinstance(error, (OperationTimeoutError, TimeoutError)):
+            code = "TIMEOUT"
+        elif isinstance(error, (ConnectionLostError, ConnectError, OSError)):
+            code = "CONNECTION_ERROR"
+        else:
+            code = "PREPARATION_ERROR"
+        if producer is not None:
+            with suppress(Exception):
+                producer.close()
+        raise PilotError(f"Préparation arrêtée avant envoi · {transport} · {code}.") from None
+    try:
+        yield lambda: producer.send_batch(batch, timeout=20)
+    finally:
+        with suppress(Exception):
+            producer.close()
 
-    return send
+
+def probe_connection(
+    transport: str, *, read_connection: Callable[[], str] = _sas_connection,
+    prepare_sender: _PreparedSend = _prepare_sender,
+) -> None:
+    connection = read_connection()
+    _validate_connection(connection)
+    with prepare_sender(connection, [], transport):
+        pass
 
 
 def submit_once(
     directory: Path, phase: str, *,
+    transport: str = "websocket",
     read_connection: Callable[[], str] = _sas_connection,
-    prepare_sender: Callable[[str], Callable[[list[dict]], None]] = _prepare_sender,
+    prepare_sender: _PreparedSend = _prepare_sender,
 ) -> str:
     if phase not in ("preview", "send"):
         raise ValueError("Phase du pilote inconnue.")
@@ -107,18 +141,18 @@ def submit_once(
 
         connection = read_connection()
         _validate_connection(connection)
-        send = prepare_sender(connection)
         batch_id = f"de07-{phase}-{uuid4().hex}"
         records = _records(phase, batch_id)
-        with database:
-            database.execute("INSERT INTO attempts VALUES (?, ?, ?)", (phase, batch_id, _UNKNOWN))
-        print(f"Lot · {batch_id} · événements · {len(records)}", flush=True)
-        try:
-            send(records)
-        except Exception:
-            raise PilotError(f"État · {_UNKNOWN}. Vérifie le lot avant tout nouvel envoi.") from None
-        with database:
-            database.execute("UPDATE attempts SET status = ? WHERE phase = ?", (_SUBMITTED, phase))
+        with prepare_sender(connection, records, transport) as send:
+            with database:
+                database.execute("INSERT INTO attempts VALUES (?, ?, ?)", (phase, batch_id, _UNKNOWN))
+            print(f"Lot · {batch_id} · événements · {len(records)}", flush=True)
+            try:
+                send()
+            except Exception:
+                raise PilotError(f"État · {_UNKNOWN}. Vérifie le lot avant tout nouvel envoi.") from None
+            with database:
+                database.execute("UPDATE attempts SET status = ? WHERE phase = ?", (_SUBMITTED, phase))
     return batch_id
 
 
@@ -154,14 +188,23 @@ union (observed | extend reference = false), (expected | extend reference = true
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--state-dir", type=Path, required=True)
-    parser.add_argument("phase", choices=("preview", "send", "query"))
+    parser.add_argument("--state-dir", type=Path)
+    parser.add_argument("--transport", choices=("websocket", "amqp"), default="websocket")
+    parser.add_argument("phase", choices=("preview", "send", "query", "probe"))
     args = parser.parse_args(argv)
+    if args.phase != "probe" and args.state_dir is None:
+        parser.error("--state-dir est requis pour preview, send et query.")
+    sdk_logger = logging.getLogger("azure.eventhub")
+    sdk_logger.addHandler(logging.NullHandler())
+    sdk_logger.propagate = False
     try:
-        if args.phase == "query":
+        if args.phase == "probe":
+            probe_connection(args.transport)
+            print(f"CONNECTION_READY · {args.transport} · 0 événement envoyé")
+        elif args.phase == "query":
             print(_query(args.state_dir))
         else:
-            submit_once(args.state_dir, args.phase)
+            submit_once(args.state_dir, args.phase, transport=args.transport)
             print(f"État · {_SUBMITTED} · accusé du producteur reçu")
     except (PilotError, PrivateSqliteError) as error:
         parser.exit(1, f"Pilote arrêté · {error}\n")
