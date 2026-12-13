@@ -15,7 +15,9 @@ from fastapi import HTTPException
 from fastapi.testclient import TestClient
 
 from api import SAMPLES_BY_KEY, create_professional_app
-from scripts.check_professional_entra import PilotError, check_accounts, check_approval, check_limits, check_server
+from scripts.check_professional_entra import (
+    PilotError, check_accounts, check_approval, check_execution, check_limits, check_server,
+)
 from src.demo.samples import Sample
 from src.fabric import private_sqlite
 from src.professional_access import EntraAccess
@@ -307,6 +309,34 @@ def test_local_pilot_waits_for_confirmation_before_approval(access, signing_key,
     output = capsys.readouterr().out
     assert "Contrat synthétique présenté au compte B." in output
     assert ("compte B confirmé" in output) == bool(confirmation)
+    assert all(value not in output for value in (author, reviewer, TENANT, ALPHA, BETA, plan_id))
+
+
+@pytest.mark.parametrize("confirmation", ["APPROUVER", ""])
+def test_local_pilot_executes_only_after_confirmation(access, signing_key, capsys, monkeypatch, confirmation):
+    author, reviewer = (bearer(signing_key, oid=user).removeprefix("Bearer ") for user in (ALPHA, BETA))
+    with TestClient(create_professional_app(access)) as client:
+        plan_id, _ = check_accounts(client, author, reviewer)
+        monkeypatch.setattr("builtins.input", lambda prompt: confirmation)
+        arguments = {
+            "tenant": UUID(TENANT), "approver": UUID(BETA), "plan_id": plan_id,
+            "author_token": author, "approver_token": reviewer,
+        }
+        if confirmation:
+            check_execution(client, **arguments)
+        else:
+            with pytest.raises(PilotError, match="Approbation interrompue"):
+                check_execution(client, **arguments)
+    workspace = access.workspace(f"Bearer {author}")
+    execution_directory = workspace.upload_dir.parent / "executions" / plan_id
+    assert execution_directory.is_dir() == bool(confirmation)
+    if confirmation:
+        assert len((execution_directory / "audit.jsonl").read_text().splitlines()) == 1
+
+    output = capsys.readouterr().out
+    assert "Avant approbation · compte A HTTP 409" in output
+    assert ("compte A HTTP 200 · SUCCESS · INGEST" in output) == bool(confirmation)
+    assert ("même identifiant d’exécution" in output) == bool(confirmation)
     assert all(value not in output for value in (author, reviewer, TENANT, ALPHA, BETA, plan_id))
 
 

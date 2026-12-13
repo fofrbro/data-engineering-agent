@@ -144,3 +144,7 @@ Sur Linux Mint, le mainteneur a lancé le contrôle avec deux comptes Entra et a
 ## 2026-12-13 — DE-05, exécution locale sous approbation
 
 Le propriétaire peut exécuter un plan d’exemple après vérification de son reçu dans SQLite. Le moteur relit une copie du contrat approuvé et consigne dans l’audit les deux identités et la révision. Les tests de l’API locale vérifient les refus avant approbation, le contrôle d’une révision modifiée, la réutilisation d’un résultat terminé et le blocage d’une répétition après une sortie partielle. L’essai réel de cette étape reste à effectuer sur Linux Mint. [Règles d’exécution](specifications/DE-05-securite-mode-professionnel.md#exécution-locale-après-approbation)
+
+## 2026-12-13 — DE-05, préparation du contrôle de l’exécution
+
+Le lanceur vérifie le HTTP `409` avant approbation. Après confirmation humaine, il vérifie le HTTP `404` pour B, l’exécution réussie par A sur la révision approuvée et la lecture du même résultat lors d’une répétition. Les tests de l’API locale couvrent le parcours complet et l’arrêt à la confirmation avec deux jetons signés localement. Le contrôle avec les comptes Entra réels reste à effectuer. [Procédure d’exécution](specifications/DE-05-pilote-entra.md#vérifier-lexécution-après-approbation)

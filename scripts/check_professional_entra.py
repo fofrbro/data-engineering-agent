@@ -71,7 +71,7 @@ def check_accounts(client, first_token: str, second_token: str) -> list[str]:
 
 def check_approval(
     client, *, tenant: UUID, approver: UUID, plan_id: str, author_token: str, approver_token: str,
-) -> None:
+) -> str:
     path = f"/api/workflow/{UUID(plan_id)}"
     author = {"Authorization": f"Bearer {author_token}"}
     reviewer = {"Authorization": f"Bearer {approver_token}"}
@@ -112,6 +112,35 @@ def check_approval(
     if plan.get("contract_approval") != receipt:
         raise PilotError("A ne retrouve pas le même reçu dans son plan.")
     print("Approbation · compte B confirmé · révision confirmée · reçu retrouvé par A")
+    return revision
+
+
+def check_execution(
+    client, *, tenant: UUID, approver: UUID, plan_id: str, author_token: str, approver_token: str,
+) -> None:
+    path = f"/api/workflow/{UUID(plan_id)}/execute"
+    author = {"Authorization": f"Bearer {author_token}"}
+    reviewer = {"Authorization": f"Bearer {approver_token}"}
+    expect(client, "POST", path, 409, "Exécution avant approbation", headers=author)
+    print("Avant approbation · compte A HTTP 409")
+    print("Après confirmation du contrat par B, le compte A lancera l’exemple en local.")
+    revision = check_approval(
+        client, tenant=tenant, approver=approver, plan_id=plan_id,
+        author_token=author_token, approver_token=approver_token,
+    )
+    expect(client, "POST", path, 404, "Exécution par B", headers=reviewer)
+    result = expect(client, "POST", path, 200, "Exécution par A", headers=author).json()
+    if (
+        result.get("plan_id") != plan_id or result.get("contract_revision") != revision
+        or result.get("final_status") != "SUCCESS" or result.get("decision") != "INGEST"
+        or not result.get("run_id")
+    ):
+        raise PilotError("L’exécution n’a pas confirmé le succès de la révision approuvée.")
+    print("Exécution · compte B HTTP 404 · compte A HTTP 200 · SUCCESS · INGEST")
+    replay = expect(client, "POST", path, 200, "Relecture de l’exécution", headers=author).json()
+    if replay != result:
+        raise PilotError("La répétition a renvoyé un résultat différent.")
+    print("Répétition · même résultat · même identifiant d’exécution")
 
 
 def check_limits(client, first_token: str, second_token: str) -> None:
@@ -176,9 +205,12 @@ def main(argv: list[str] | None = None) -> int:
         "--approver-id", type=UUID, help="ID d’objet du compte B pour le test interactif d’approbation.",
     )
     mode.add_argument("--check-limits", action="store_true", help="Vérifie les seuils réduits du pilote.")
+    parser.add_argument("--execute-approved", action="store_true", help="Vérifie l’exécution après approbation.")
     args = parser.parse_args(argv)
     if not 1 <= args.port <= 65535:
         parser.error("Le port doit être compris entre 1 et 65535.")
+    if args.execute_approved and args.approver_id is None:
+        parser.error("--execute-approved exige --approver-id.")
 
     try:
         import msal
@@ -200,7 +232,8 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 plan_ids = check_accounts(client, *tokens)
                 if args.approver_id is not None:
-                    check_approval(
+                    check = check_execution if args.execute_approved else check_approval
+                    check(
                         client, tenant=tenant, approver=args.approver_id, plan_id=plan_ids[0],
                         author_token=tokens[0], approver_token=tokens[1],
                     )
@@ -212,6 +245,8 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     if args.check_limits:
         result = "taille, capacité et débit du pilote contrôlés"
+    elif args.execute_approved:
+        result = "exécution sous approbation et répétition contrôlées"
     elif args.approver_id is not None:
         result = "approbation attribuée au compte B"
     else:
