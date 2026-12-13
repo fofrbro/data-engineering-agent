@@ -184,3 +184,52 @@ Le cas RAG-01 n’est pas encore validé : la question principale doit encore
 interpréter le code de sortie `0` comme un contrôle positif sans statut HTTP
 précis.
 
+### Sources sur la lecture directe refusée
+
+**Recherche.** Aucune page Microsoft Learn n’affirme qu’une lecture directe
+refusée par un rôle OneLake renvoie HTTP 403. Quatre pages officielles s’en
+approchent et ont été indexées :
+[Parité des API OneLake](https://learn.microsoft.com/fr-fr/fabric/onelake/onelake-api-parity)
+(l’en-tête `x-ms-acl` renvoie les autorisations Fabric de l’appelant),
+[Dépannage d’Azure CLI](https://learn.microsoft.com/fr-fr/cli/azure/use-azure-cli-successfully-troubleshooting)
+(`--debug` affiche le statut HTTP de chaque requête),
+[Erreurs 403 du stockage Blob Azure](https://learn.microsoft.com/fr-fr/troubleshoot/azure/azure-storage/blobs/authentication/storage-troubleshoot-403-errors)
+(analogie seulement : la page ne porte pas sur OneLake) et
+[Dépannage des autorisations Fabric Data Engineering](https://learn.microsoft.com/fr-fr/fabric/data-engineering/troubleshoot-permissions-capacity).
+Le corpus Microsoft passe de 79 à 163 passages. Les paragraphes trop longs
+(blocs de code, grands tableaux) sont désormais redécoupés pour respecter la
+limite de 512 tokens. Les passages existants sont vérifiés identiques à la
+sauvegarde.
+
+**Seuil.** La calibration, rejouée avec deux questions de plus (statut HTTP
+via `--debug`, sens d’un 403), conserve 34 passages pertinents sur 34 et
+n’accepte aucune des 10 questions hors corpus à −1,0. La marge ne change pas.
+
+**Rejeu.** Les nouvelles pages n’entrent pas dans les 10 candidats de la
+recherche vectorielle, quelle que soit la variante. Ces candidats ont des
+similarités très proches (0,886 à 0,906) : pour ces longues questions, la
+recherche vectorielle départage mal. Même avec la seule phrase sur Azure CLI
+comme requête, les sections `--debug` n’obtiennent que −0,90 au reranking,
+derrière une section hors sujet.
+
+| Variante | Extraits retenus | Permissions | Résultat observé | Citations | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| Question principale | Identiques au rejeu précédent (prompt identique) | Satisfait | Partiel | Satisfait | **Partiel**, inchangé |
+| Variante | 3 : lecture-écriture (2,44), limitations (0,78), en-têtes non pris en charge (−0,16) | Partiel : la distinction est posée, mais `DefaultReader` et `ReadAll` ne sont plus expliqués | Satisfait : lectures directes avec le même compte, résultats présentés comme attendus | Satisfait : toutes les affirmations sont appuyées, y compris la cohérence entre moteurs | **Partiel**, régression |
+
+La variante perd le passage sur `DefaultReader` et `ReadAll`, sorti des
+10 candidats au profit d’une section de la page de parité. Elle corrige en
+revanche la réserve précédente : elle cite correctement la cohérence des
+lectures entre moteurs.
+
+**Essai avec 40 candidats.** En reranquant 40 candidats au lieu de 10, la
+variante retrouve ce passage en deuxième position (2,29) ; la question
+principale garde les mêmes extraits. Les pages Azure CLI et 403 restent
+absentes des premiers résultats. Ce réglage n’est pas appliqué : il demande
+une nouvelle calibration, car les questions hors corpus auront aussi plus de
+candidats.
+
+Le cas RAG-01 n’est toujours pas validé. Le critère manquant de la question
+principale ne semble pas atteignable avec ces modèles d’embedding et de
+reranking en ajoutant seulement des sources.
+
