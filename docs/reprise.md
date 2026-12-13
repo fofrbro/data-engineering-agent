@@ -47,8 +47,12 @@ Le journal SQLite conserve la tentative et le lien vers le job après arrêt ou 
 
 Après un premier essai `411`, le transport corrigé a obtenu HTTP `202` avec un seul POST sur le notebook synthétique. Le délai de suivi annoncé était de 60 secondes. Après réouverture du journal, une seule lecture a renvoyé `SUCCEEDED` avec la même empreinte et zéro nouveau POST. Les deux journaux restent privés. La perte complète du reçu reste vérifiée en simulation. [Preuve DE-04](journal.md#2026-12-12--de-04-pilote-notebook-validé-sur-fabric) · [Procédure du pilote](specifications/DE-04-pilote-notebook.md)
 
-### DE-05 — Premier lot et point de reprise
+### DE-05 — Pilote professionnel validé
 
-Sur Linux Mint, les essais Entra ont validé l’isolation des plans, l’attribution de l’approbation et les seuils réduits du pilote. Le lanceur peut vérifier le refus avant approbation, déclencher l’exécution locale après confirmation et comparer le résultat d’une répétition. Ce parcours est vérifié avec des identités synthétiques. La prochaine étape est de lancer le contrôle avec les deux comptes Entra sur Linux Mint. [Preuve du contrôle des limites](specifications/DE-05-pilote-entra.md#résultat-du-contrôle-des-limites) · [Contrôle de l’exécution](specifications/DE-05-pilote-entra.md#vérifier-lexécution-après-approbation)
+Sur Linux Mint, les essais Entra ont validé l’isolation des plans, l’attribution de l’approbation et les seuils réduits du pilote. L’exécution de l’exemple a été refusée avant approbation et a réussi après confirmation humaine avec le compte propriétaire. La répétition a rendu le même résultat. [Preuve du contrôle des limites](specifications/DE-05-pilote-entra.md#résultat-du-contrôle-des-limites) · [Résultat de l’exécution](specifications/DE-05-pilote-entra.md#résultat-de-lexécution-approuvée)
+
+### Suite — DE-06
+
+Cadrer l’ingestion incrémentale depuis une source SQL synthétique. Définir le curseur, les conditions de reprise et les contrôles du nombre de lignes et des agrégats, puis appliquer le même contrat à une source API simulée. [Plan d’action](plan-action-codex.md#suite-ordonnée-après-validation-de-de-01)
 
 Le cas RAG-01 sur les permissions OneLake reste prêt à exécuter sur le RAG professionnel. [Cas RAG-01](evaluations/RAG-01-permissions-onelake.md)

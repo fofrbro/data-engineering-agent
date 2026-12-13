@@ -127,3 +127,7 @@ kill -0 "$de05_server_pid" &&
 Le lanceur vérifie le refus de l’exécution par A avant approbation. Après les deux connexions, il affiche le contrat d’exemple et attend la saisie `APPROUVER`. En poursuivant, B approuve la révision et A lance le traitement local. Le lanceur vérifie le refus pour B, le résultat `SUCCESS` et la décision `INGEST` pour A, puis confirme qu’une répétition restitue le même résultat et le même identifiant d’exécution.
 
 Relevez les lignes **Avant approbation**, **Approbation**, **Exécution**, **Répétition** et **Résultat**, ou le message d’arrêt. Les sorties et l’audit sont conservés dans le sous-dossier `executions` de l’espace temporaire du compte A. Arrêtez le pilote avec `kill "$de05_server_pid"` après le contrôle. [Règles d’exécution](DE-05-securite-mode-professionnel.md#exécution-locale-après-approbation)
+
+## Résultat de l’exécution approuvée
+
+Le 13 décembre 2026, le mainteneur a lancé le contrôle sur Linux Mint. Avant la confirmation, le compte A a reçu HTTP `409`. Le lanceur a confirmé l’identité de B, la révision approuvée et le reçu relu par A. Après l’approbation, l’API a renvoyé HTTP `404` pour B et HTTP `200`, `SUCCESS` et `INGEST` pour A. La répétition a renvoyé le même résultat et le même identifiant d’exécution. La ligne finale indique `VALIDÉ`. Le contrôle portait sur l’API locale et le contrat d’un exemple synthétique. [Journal technique](../journal.md#2026-12-13--de-05-exécution-approuvée-validée-sur-deux-comptes-entra)

@@ -148,3 +148,7 @@ Le propriétaire peut exécuter un plan d’exemple après vérification de son 
 ## 2026-12-13 — DE-05, préparation du contrôle de l’exécution
 
 Le lanceur vérifie le HTTP `409` avant approbation. Après confirmation humaine, il vérifie le HTTP `404` pour B, l’exécution réussie par A sur la révision approuvée et la lecture du même résultat lors d’une répétition. Les tests de l’API locale couvrent le parcours complet et l’arrêt à la confirmation avec deux jetons signés localement. Le contrôle avec les comptes Entra réels reste à effectuer. [Procédure d’exécution](specifications/DE-05-pilote-entra.md#vérifier-lexécution-après-approbation)
+
+## 2026-12-13 — DE-05, exécution approuvée validée sur deux comptes Entra
+
+Sur Linux Mint, le mainteneur a obtenu `VALIDÉ` sur l’API locale avec deux comptes Entra et un exemple synthétique. Le propriétaire a reçu `409` avant approbation. Après confirmation humaine, le lanceur a vérifié l’identité de l’approbateur, la révision et le reçu relu par le propriétaire. L’approbateur a reçu `404` sur la route d’exécution. Le propriétaire a reçu `200`, `SUCCESS` et `INGEST`. Une demande répétée a renvoyé le même résultat et le même identifiant d’exécution. Ce résultat clôt les contrôles du pilote DE-05. Le prochain lot du plan porte sur l’ingestion incrémentale de sources SQL et API. [Résultat du contrôle](specifications/DE-05-pilote-entra.md#résultat-de-lexécution-approuvée) · [Plan d’action](plan-action-codex.md#suite-ordonnée-après-validation-de-de-01)
