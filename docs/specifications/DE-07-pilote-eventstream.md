@@ -77,6 +77,28 @@ ouvert. Il ne prouve pas l’acheminement d’un lot précédent dans Eventhouse
 Le résultat du diagnostic ne change pas le statut de la tentative existante.
 [Connectivité Event Hubs](https://learn.microsoft.com/fr-fr/azure/event-hubs/troubleshooting-guide#troubleshoot-network-related-problems)
 
+## Reprendre l’amorçage après `CONNECTION_READY`
+
+Le mainteneur a obtenu `CONNECTION_READY · websocket · 0 événement envoyé`
+après l’installation de `websocket-client`. Si la ligne d’amorçage précédente
+apparaît dans l’inspecteur, passer à la vérification des colonnes. Si l’aperçu
+reste vide, garder l’inspecteur ouvert et lancer une fois un nouvel
+échantillon avec un dossier d’état distinct.
+
+```bash
+de07_venv="$HOME/.de07-eventstream-venv"
+de07_state="$HOME/.de07-eventstream-reprise"
+"$de07_venv/bin/python" -m scripts.run_eventstream_pilot --state-dir "$de07_state" preview
+```
+
+Le pilote génère un nouvel identifiant de lot pour ce seul événement de
+schéma. Conserver le dossier du premier essai et son résultat incertain.
+Après `SUBMITTED`, cliquer sur **Réessayer** et rapprocher la valeur
+`batch_id` de la ligne affichée de celle du terminal. Après validation du
+mappage, utiliser le dossier de l’amorçage retenu pour les commandes
+`send` et `query`. La requête de preuve sélectionne uniquement l’identifiant
+du lot des huit livraisons.
+
 ## Envoyer et vérifier les huit livraisons
 
 Une fois la destination configurée, employer le même état local et le même
