@@ -63,3 +63,33 @@ arrêtée dans Activator même si la requête a cessé de renvoyer des lignes.
 **Exercice DP-700.** Expliquer pourquoi la même fenêtre peut être renvoyée
 par deux évaluations et comment l’heure de fin et l’arrêt de la règle
 agissent sur des aspects différents du test.
+
+## Résultat dans Fabric
+
+Le 13 décembre 2026, la requête générée avec une échéance réelle de 15
+minutes a renvoyé une seule ligne : fenêtre de 10:00 UTC, deux ventes
+payées, `paid_cents = 5000`, une annulation, un doublon, un conflit, un
+retard et `alert = true`. La règle `DE07_Seuil_Test` a été créée à partir de
+ce résultat, avec une évaluation toutes les cinq minutes et une action
+**Envoyer un e-mail** vers la boîte de test du mainteneur.
+
+| Évaluation (UTC) | Résultat |
+|---|---|
+| 20:29:46 | condition remplie, e-mail reçu |
+| 20:34:41 | condition remplie de nouveau pour la même fenêtre, e-mail reçu |
+| après 20:36:57 | aucun déclenchement, échéance de la requête dépassée |
+
+L’historique Activator compte deux déclenchements et le mainteneur a reçu
+deux e-mails. La règle a ensuite été arrêtée et affiche l’état arrêté.
+L’arrêt était prévu dès le premier déclenchement. La deuxième évaluation a
+eu lieu avant cet arrêt, ce qui documente le comportement attendu à
+l’exercice DP-700.
+
+**Réponse à l’exercice DP-700.** La règle évalue la requête à chaque
+cadence et déclenche pour chaque ligne renvoyée. Elle ne retient pas
+qu’une fenêtre a déjà produit une alerte : la fenêtre de 10:00 reste
+éligible tant que la requête la renvoie. L’échéance agit sur les données,
+car la requête cesse de renvoyer la ligne. L’arrêt agit sur la
+planification, car la règle cesse d’évaluer la requête. Une règle de
+production devrait dédoublonner par fenêtre, par exemple en ne retenant
+que les fenêtres closes depuis la dernière évaluation.

@@ -224,3 +224,7 @@ La capture du mainteneur montre les deux fenêtres du lot dans Eventhouse. Celle
 ## 2026-12-13 — DE-07, relais pour l’essai Activator
 
 La procédure prépare un résultat KQL limité à la fenêtre au seuil et à une échéance UTC réelle. Elle décrit la configuration côté Fabric, l’autorisation du destinataire si un e-mail est choisi, les informations à relever et l’arrêt de la règle. Le déclenchement Activator réel reste à vérifier dans la session de test du mainteneur. [Relais Activator](specifications/DE-07-pilote-activator.md)
+
+## 2026-12-13 — DE-07, déclenchement et arrêt Activator observés
+
+La requête d’alerte, bornée par une échéance réelle de 15 minutes, a renvoyé dans Fabric une seule ligne : fenêtre de 10:00 UTC, 5 000 centimes, `alert = true`. La règle `DE07_Seuil_Test`, évaluée toutes les cinq minutes avec une action e-mail vers la boîte de test du mainteneur, a déclenché à 20:29:46 puis à 20:34:41 UTC pour la même fenêtre. Aucun déclenchement n’a suivi l’échéance de 20:36:57 UTC. Deux e-mails ont été reçus. La règle a ensuite été arrêtée et son état arrêté a été vérifié. L’arrêt prévu après le premier déclenchement est intervenu après la deuxième évaluation. Ce second déclenchement montre que la règle ne dédoublonne pas une fenêtre déjà signalée. [Résultat Activator](specifications/DE-07-pilote-activator.md#résultat-dans-fabric)
