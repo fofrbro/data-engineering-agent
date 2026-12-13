@@ -236,3 +236,7 @@ Les deux variantes ont été soumises au RAG DP-700 avec ses réglages d’origi
 ## 2026-12-13 — RAG-01, calibration du seuil de reranking
 
 Le seuil du reranker a été calibré sur 30 questions pertinentes reformulées et 10 questions hors corpus, sans les questions RAG-01. Les passages pertinents obtiennent au moins 0,67 et les questions hors corpus au plus −2,69. Le seuil passe de 0 à −1,0, au milieu de cet écart. Rejouée avec ce seuil, la variante de contrôle n’est plus écartée et obtient un verdict partiel. La question principale reste partielle. Il manque aux deux une citation sur l’accès direct. [Calibration et rejeu](evaluations/RAG-01-permissions-onelake.md#calibration-du-seuil-de-reranking)
+
+## 2026-12-13 — RAG-01, enrichissement pour l’accès direct
+
+Le passage API OneLake retrouvé pour la question principale traitait de l’authentification, et le reranker l’écartait même phrase par phrase. Deux pages Microsoft Learn sur le modèle de contrôle d’accès OneLake et la lecture de données sécurisées ont été ajoutées, avec une numérotation stable des passages. Le seuil de −1,0 reste valide sur le jeu de calibration étendu, avec une marge réduite côté hors corpus. La variante obtient trois critères satisfaits ; la question principale n’en manque plus qu’un, l’interprétation du code de sortie `0`. [Enrichissement et résultats](evaluations/RAG-01-permissions-onelake.md#enrichissement-pour-laccès-direct)
