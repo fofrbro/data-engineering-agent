@@ -240,3 +240,7 @@ Le seuil du reranker a été calibré sur 30 questions pertinentes reformulées 
 ## 2026-12-13 — RAG-01, enrichissement pour l’accès direct
 
 Le passage API OneLake retrouvé pour la question principale traitait de l’authentification, et le reranker l’écartait même phrase par phrase. Deux pages Microsoft Learn sur le modèle de contrôle d’accès OneLake et la lecture de données sécurisées ont été ajoutées, avec une numérotation stable des passages. Le seuil de −1,0 reste valide sur le jeu de calibration étendu, avec une marge réduite côté hors corpus. La variante obtient trois critères satisfaits ; la question principale n’en manque plus qu’un, l’interprétation du code de sortie `0`. [Enrichissement et résultats](evaluations/RAG-01-permissions-onelake.md#enrichissement-pour-laccès-direct)
+
+## 2026-12-14 — RAG-01, sources sur la lecture directe refusée
+
+Aucune page Microsoft Learn n’affirme qu’une lecture directe refusée par un rôle OneLake renvoie HTTP 403. Quatre pages proches ont été indexées : parité des API OneLake, dépannage d’Azure CLI (`--debug`), erreurs 403 du stockage Blob Azure et dépannage des autorisations Fabric. Le seuil de −1,0 reste valide. Ces pages n’entrent pas dans les 10 candidats de la recherche vectorielle : la question principale est inchangée (partielle) et la variante régresse en partiel, car elle perd le passage sur `DefaultReader`. Un essai avec 40 candidats le récupère, sans faire remonter les nouvelles pages. [Sources et rejeu](evaluations/RAG-01-permissions-onelake.md#sources-sur-la-lecture-directe-refusée)
