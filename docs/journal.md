@@ -136,3 +136,7 @@ Le pilote borne la taille du corps et sa durée de réception avant l’analyse 
 ## 2026-12-13 — DE-05, préparation du contrôle des limites avec Entra
 
 Le lanceur vérifie le plafond de taille du corps, les refus de rétention et les quotas de débit par compte et au total. Le contrôle a été exécuté sur l’API locale avec deux jetons signés localement. La procédure utilise deux comptes Entra sur Linux Mint et applique des seuils réduits à un processus isolé. [Procédure de contrôle](specifications/DE-05-pilote-entra.md#vérifier-les-limites-sur-linux-mint)
+
+## 2026-12-13 — DE-05, limites validées sur deux comptes Entra
+
+Sur Linux Mint, le mainteneur a lancé le contrôle avec deux comptes Entra et a obtenu `VALIDÉ`. Le pilote a renvoyé `413` pour 1 025 octets au plafond de 1 024. Le compte A a créé son premier lot et son premier plan avec HTTP `200`, puis les créations supplémentaires ont renvoyé `429`. Après le refus de débit de A, B a encore chargé et listé son lot avec HTTP `200`. La requête suivante de B a reçu `429` au plafond global. Les délais de réception et la concurrence restent couverts par les tests ASGI. L’étape suivante est d’exiger le reçu d’approbation de la révision courante avant toute exécution professionnelle. [Résultat du contrôle](specifications/DE-05-pilote-entra.md#résultat-du-contrôle-des-limites)
