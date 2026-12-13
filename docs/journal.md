@@ -188,3 +188,7 @@ Dans Fabric, l’inspecteur JSON de la destination attend un événement. Le lan
 ## 2026-12-13 — DE-07, diagnostic de l’amorçage Eventstream
 
 Le mainteneur a signalé qu’une relance est bloquée par l’état durable `SUBMISSION_UNKNOWN`. Cette tentative a utilisé le lanceur qui enregistrait l’incertitude avant la préparation du lot. Sa réception reste à vérifier dans Fabric. La version suivante distingue l’ouverture du lien Event Hubs et la soumission du lot. Elle réserve la tentative après la préparation et apporte un diagnostic qui ouvre le lien sans envoyer d’événement. Les essais locaux vérifient la séparation des phases et le maintien du verrou sur les tentatives antérieures. [Diagnostic](specifications/DE-07-pilote-eventstream.md#diagnostiquer-une-tentative-incertaine)
+
+## 2026-12-13 — DE-07, dépendance du transport WebSocket
+
+Le mainteneur a obtenu `PREPARATION_ERROR` avec `probe` en mode WebSocket, avant tout envoi. Un environnement Linux contenant le SDK Azure Event Hubs 5.15.1 seul reproduit ce résultat avec les connexions réseau bloquées. Le SDK requiert `websocket-client` pour ce transport. La procédure installe désormais les deux paquets et le lanceur distingue la dépendance manquante d’une erreur de connexion. Le diagnostic reste à relancer dans l’environnement du mainteneur. [Diagnostic](specifications/DE-07-pilote-eventstream.md#diagnostiquer-une-tentative-incertaine)
