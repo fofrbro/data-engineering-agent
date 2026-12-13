@@ -88,15 +88,39 @@ fenêtres correspondent aux valeurs de référence. Les tests ajoutent le
 cas où une livraison contradictoire arrive exactement à la clôture et celui
 d’une fenêtre connue uniquement par une livraison tardive.
 
-La [requête KQL de comparaison](../../fabric/kql/de07-replay.kql) contient
-une `datatable` synthétique autonome. Dans un KQL Queryset relié à un
-Eventhouse de test autorisé, l’évaluation à `10:12:00Z` doit renvoyer les
-deux lignes du tableau. Pour contrôler le passage du seuil, modifier
-`evaluated_at` aux trois autres instants de la sortie Python. La requête
-affiche les diagnostics et le booléen `alert`. L’analyseur Microsoft
-Kusto.Language 12.4.1 a vérifié la syntaxe et la sémantique de la requête
-sans signaler d’erreur. L’exécution dans Fabric reste à vérifier avec le même
-jeu de données et les mêmes instants.
+## Vérifier le résultat dans Fabric
+
+La requête compare les résultats KQL des quatre instants aux huit lignes
+du rejeu Python. Elle contrôle chaque champ et le nombre d’occurrences de
+chaque ligne. Les données synthétiques sont définies dans la requête.
+
+1. Dans l’espace Fabric de test rattaché à une capacité Fabric active,
+   choisir **Nouvel élément** et rechercher **Eventhouse**. Créer par
+   exemple `DE07_Test`. Fabric crée une base KQL du même nom.
+   [Créer un Eventhouse](https://learn.microsoft.com/fr-fr/fabric/real-time-intelligence/create-eventhouse)
+2. Ouvrir cette base puis l’élément de requête intégré dans son arborescence,
+   généralement nommé `DE07_Test_queryset`.
+   [Ouvrir le KQL Queryset intégré](https://learn.microsoft.com/fr-fr/fabric/real-time-intelligence/create-database#explore-your-kql-database-with-the-embedded-kql-queryset)
+3. Coller le [fichier KQL complet](../../fabric/kql/de07-replay.kql) dans
+   l’éditeur, sélectionner tout le texte et cliquer sur **Exécuter**.
+   [Exécuter une requête](https://learn.microsoft.com/fr-fr/fabric/real-time-intelligence/kusto-query-set#write-a-query)
+4. Transmettre la ligne de résultat ci-dessous pour consigner la preuve. En
+   cas d’écart, transmettre le verdict obtenu. Si Fabric affiche une erreur,
+   transmettre son message sans les identifiants de ressources.
+
+| `verdict` | `observed_rows` | `expected_rows` | `differences` | `alert_rows` |
+| --- | ---: | ---: | ---: | ---: |
+| `VALIDÉ` | 8 | 8 | 0 | 3 |
+
+Les trois lignes avec `alert = true` correspondent à trois lectures de la
+même fenêtre. Elles permettent de contrôler le seuil à plusieurs instants.
+L’essai utilise le moteur KQL sur des valeurs en mémoire. L’ingestion et
+la réception de notifications feront l’objet de leurs propres contrôles.
+
+Les huit lignes de référence concordent avec le rejeu Python. L’analyseur
+Microsoft Kusto.Language 12.4.1 a vérifié la syntaxe et la sémantique du
+fichier sans diagnostic. Le proxy de Codex Cloud bloque l’accès au portail
+Fabric. La preuve d’exécution reste à recueillir dans la session de test.
 
 ## Correspondance Fabric et arrêt du futur pilote
 

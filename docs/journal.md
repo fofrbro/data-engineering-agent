@@ -172,3 +172,7 @@ Le référentiel OneLake a été vérifié dans les sources officielles Microsof
 ## 2026-12-13 — DE-07, rejeu local validé
 
 Le rejeu Python des huit livraisons synthétiques valide quatre instants. La première fenêtre passe au seuil de 5 000 centimes à 10:07:00 UTC. L’arrivée tardive de 10:07:01 augmente seulement le compteur de retard. La seconde fenêtre se clôt à 4 999 centimes. Les 727 tests locaux passent, dont 11 ciblés sur le rejeu, la contradiction reçue à la clôture, le retard seul et l’exclusion des livraisons futures. La requête KQL contient les mêmes huit livraisons et a passé l’analyse syntaxique et sémantique de Kusto.Language 12.4.1. L’exécution KQL et le comportement des notifications Activator restent à vérifier dans Fabric. [Procédure DE-07](specifications/DE-07-observabilite-rti.md#rejouer-le-scénario)
+
+## 2026-12-13 — DE-07, contrôle KQL en une exécution
+
+La requête KQL compare les huit résultats des quatre instants aux sorties Python, en contrôlant les compteurs, le booléen d’alerte et les occurrences des lignes. Les références KQL concordent avec le rejeu Python et l’analyseur Kusto.Language 12.4.1 ne signale aucun diagnostic. Le proxy Cloud refuse l’accès au portail Fabric et le mainteneur dispose d’un Lakehouse. Le verdict réel reste à recueillir depuis un Eventhouse de test. [Requête et résultat attendu](specifications/DE-07-observabilite-rti.md#vérifier-le-résultat-dans-fabric)

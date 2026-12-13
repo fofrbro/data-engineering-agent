@@ -1,5 +1,8 @@
-// Rejeu autonome du scénario DE-07. Changer evaluated_at pour rejouer une borne.
-let evaluated_at = datetime(2026-01-03T10:12:00Z);
+// Vérification DE-07. Compare les quatre évaluations au rejeu Python.
+let evaluation_times = dynamic([
+    datetime(2026-01-03T10:06:59Z), datetime(2026-01-03T10:07:00Z),
+    datetime(2026-01-03T10:07:01Z), datetime(2026-01-03T10:12:00Z)
+]);
 let window_size = 5m;
 let grace = 2m;
 let paid_threshold_cents = 5000;
@@ -17,33 +20,52 @@ let deliveries = datatable(
     "e04", 4, datetime(2026-01-03), "PAID", 10000, datetime(2026-01-03T10:02:00Z), datetime(2026-01-03T10:07:01Z)
 ];
 let received = deliveries
+    | mv-expand evaluated_at = evaluation_times to typeof(datetime)
     | where received_at <= evaluated_at
     | extend window_start = bin(event_time, window_size)
     | extend is_late = received_at >= window_start + window_size + grace;
 let eligible_counts = received
     | where not(is_late)
     // L’heure de réception varie lors d’un réenvoi et ne fait pas partie du contenu.
-    | summarize copies = count() by window_start, event_id, seq, sale_date, status, amount_cents, event_time
+    | summarize copies = count() by evaluated_at, window_start, event_id, seq, sale_date, status, amount_cents, event_time
     | summarize variants = count(), deliveries_per_id = sum(copies),
         paid_variants = countif(status == "PAID"),
         paid_variant_cents = sumif(amount_cents, status == "PAID"),
-        cancelled_variants = countif(status == "CANCELLED") by window_start, event_id
+        cancelled_variants = countif(status == "CANCELLED") by evaluated_at, window_start, event_id
     | summarize paid_count = sumif(paid_variants, variants == 1),
         paid_cents = sumif(paid_variant_cents, variants == 1),
         cancelled_count = sumif(cancelled_variants, variants == 1),
         duplicate_count = sumif(deliveries_per_id - 1, variants == 1),
-        conflict_count = countif(variants > 1) by window_start
+        conflict_count = countif(variants > 1) by evaluated_at, window_start
     | extend late_count = long(0);
 let late_counts = received
     | where is_late
-    | summarize late_count = count() by window_start
+    | summarize late_count = count() by evaluated_at, window_start
     | extend paid_count = long(0), paid_cents = long(0), cancelled_count = long(0),
         duplicate_count = long(0), conflict_count = long(0);
-union eligible_counts, late_counts
-| summarize paid_count = sum(paid_count), paid_cents = sum(paid_cents),
-    cancelled_count = sum(cancelled_count), duplicate_count = sum(duplicate_count),
-    conflict_count = sum(conflict_count), late_count = sum(late_count) by window_start
-| extend alert = evaluated_at >= window_start + window_size + grace and paid_cents >= paid_threshold_cents
-| project window_start, paid_count, paid_cents, cancelled_count, duplicate_count, conflict_count, late_count, alert
-// Ajouter « | where alert » pour ne garder que les fenêtres éligibles à l’alerte.
-| order by window_start asc
+let observed = union eligible_counts, late_counts
+    | summarize paid_count = sum(paid_count), paid_cents = sum(paid_cents),
+        cancelled_count = sum(cancelled_count), duplicate_count = sum(duplicate_count),
+        conflict_count = sum(conflict_count), late_count = sum(late_count) by evaluated_at, window_start
+    | extend alert = evaluated_at >= window_start + window_size + grace and paid_cents >= paid_threshold_cents;
+let expected = datatable(
+    evaluated_at:datetime, window_start:datetime, paid_count:long, paid_cents:long,
+    cancelled_count:long, duplicate_count:long, conflict_count:long, late_count:long, alert:bool
+) [
+    datetime(2026-01-03T10:06:59Z), datetime(2026-01-03T10:00:00Z), 2, 5000, 1, 1, 1, 0, false,
+    datetime(2026-01-03T10:06:59Z), datetime(2026-01-03T10:05:00Z), 1, 4999, 0, 0, 0, 0, false,
+    datetime(2026-01-03T10:07:00Z), datetime(2026-01-03T10:00:00Z), 2, 5000, 1, 1, 1, 0, true,
+    datetime(2026-01-03T10:07:00Z), datetime(2026-01-03T10:05:00Z), 1, 4999, 0, 0, 0, 0, false,
+    datetime(2026-01-03T10:07:01Z), datetime(2026-01-03T10:00:00Z), 2, 5000, 1, 1, 1, 1, true,
+    datetime(2026-01-03T10:07:01Z), datetime(2026-01-03T10:05:00Z), 1, 4999, 0, 0, 0, 0, false,
+    datetime(2026-01-03T10:12:00Z), datetime(2026-01-03T10:00:00Z), 2, 5000, 1, 1, 1, 1, true,
+    datetime(2026-01-03T10:12:00Z), datetime(2026-01-03T10:05:00Z), 1, 4999, 0, 0, 0, 0, false
+];
+let comparison = union (observed | extend from_reference = false), (expected | extend from_reference = true)
+    | summarize observed_copies = countif(not(from_reference)), expected_copies = countif(from_reference)
+        by evaluated_at, window_start, paid_count, paid_cents, cancelled_count, duplicate_count, conflict_count, late_count, alert;
+comparison
+| summarize observed_rows = sum(observed_copies), expected_rows = sum(expected_copies),
+    differences = countif(observed_copies != expected_copies), alert_rows = sumif(observed_copies, alert)
+| extend verdict = iff(observed_rows == 8 and expected_rows == 8 and differences == 0, "VALIDÉ", "ÉCART")
+| project verdict, observed_rows, expected_rows, differences, alert_rows
