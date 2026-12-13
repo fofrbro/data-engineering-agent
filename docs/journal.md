@@ -164,3 +164,7 @@ Le lanceur s’est arrêté avec un code de sortie `1` pendant la lecture de la 
 ## 2026-12-13 — DE-06, volume et minimisation vérifiés en local
 
 Deux cibles indépendantes ont chacune chargé 100 003 lignes en 101 lots, avec un total vérifié de 4 008 300 306 centimes de ventes payées. La dernière relance n’a ajouté aucun lot. L’API simulée a traité 103 requêtes et son plus gros JSON faisait 40 154 octets. Les contrôles ont vérifié les quatre colonnes cibles, la projection ligne à ligne et l’absence dans les réponses des sentinelles présentes dans les références client, noms, courriels fictifs et notes. Ces données synthétiques valident la suppression des identifiants directs. Le risque de recoupement et les performances d’une source distante restent à évaluer. [Procédure et exercice](specifications/DE-06-pilote-sql.md#essai-de-volume-et-minimisation)
+
+## 2026-12-13 — RAG-01 et cadrage DE-07
+
+Le référentiel OneLake a été vérifié dans les sources officielles Microsoft. Le protocole RAG-01 précise les deux sessions, la vérification des citations et les éléments du verdict public. L’exécution reste en attente de l’accès au RAG professionnel. Le cadrage DE-07 fixe huit livraisons synthétiques, deux fenêtres, une règle de retard et un seuil d’alerte, avec résultats de référence. La prochaine étape technique est le rejeu local avant la validation KQL et Fabric. [RAG-01](evaluations/RAG-01-permissions-onelake.md) · [Spécification DE-07](specifications/DE-07-observabilite-rti.md)

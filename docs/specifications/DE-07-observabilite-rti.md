@@ -1,0 +1,103 @@
+# DE-07 — Observabilité en temps réel
+
+## Objectif
+
+Rejouer les ventes synthétiques de DE-06 en flux et vérifier, sur une courte
+séquence, que les doublons, les conflits et le retard ne faussent ni le total
+payé ni la condition d’alerte. Le premier lot est une simulation locale. Les
+tableaux de bord Power BI restent à étudier après la validation du scénario.
+
+## Contrat et règles
+
+L’enveloppe contient `event_id`, `seq`, `sale_date`, `status`, `amount_cents`,
+`event_time` et `received_at`. L’identifiant d’événement est stable lors d’un
+réenvoi. `sale_date` est la date métier du pilote DE-06. Les deux horodatages
+du scénario sont en UTC. `event_time` situe l’événement dans la fenêtre et
+`received_at` représente l’heure de réception de chaque livraison, fixée par
+le simulateur. Avant un essai Fabric, préciser à quel point du flux cette
+heure est mesurée et vérifier sa cohérence avec la latence observée.
+
+- Regrouper par fenêtres de cinq minutes sur `event_time`. Chaque fenêtre
+  inclut son début et exclut sa fin. Elle se clôt deux minutes après sa fin.
+  Une livraison reçue à la clôture ou après est comptée comme tardive et ne
+  modifie pas le résultat clos.
+- À chaque évaluation, considérer les livraisons déjà reçues. Classer le
+  retard avant de dédupliquer les livraisons éligibles par `event_id`. Le contenu
+  comparé inclut la séquence, la date de vente, le statut, le montant et
+  l’heure d’événement. L’heure de réception peut changer avec un réenvoi.
+  Si plusieurs contenus éligibles portent le même identifiant dans ce
+  scénario, écarter cet identifiant et compter un conflit.
+- Compter les ventes `PAID` et sommer leurs montants entiers en centimes.
+  Compter séparément les annulations, les réenvois, les conflits et les
+  livraisons tardives. Les doublons exacts des identifiants en conflit ne
+  sont pas comptés séparément dans ce scénario. Retourner une ligne d’alerte
+  par fenêtre close qui atteint **5 000 centimes** ou plus.
+
+Le scénario est limité à un seul producteur synthétique dont chaque séquence
+correspond à un événement. Les réenvois des événements retenus restent dans
+la même fenêtre. Un changement d’heure d’événement lors du réenvoi qui
+déplacerait un identifiant entre deux fenêtres demande une règle de traitement
+supplémentaire avant un usage plus large.
+
+## Jeu de référence
+
+Les heures sont données en UTC pour une même journée. Les données sont livrées
+dans l’ordre de la colonne Réception. `e01` à `e06` correspondent aux séquences
+1 à 6. La date de vente est identique dans les huit livraisons.
+
+| ID | Heure de l’événement | Réception | Statut | Centimes |
+| --- | --- | --- | --- | ---: |
+| e01 | 10:00:10 | 10:00:20 | PAID | 2 000 |
+| e01 | 10:00:10 | 10:00:30 | PAID | 2 000 |
+| e05 | 10:03:00 | 10:03:10 | PAID | 8 000 |
+| e05 | 10:03:00 | 10:03:15 | PAID | 8 001 |
+| e03 | 10:04:59 | 10:05:00 | CANCELLED | 9 000 |
+| e06 | 10:05:00 | 10:05:05 | PAID | 4 999 |
+| e02 | 10:01:00 | 10:05:40 | PAID | 3 000 |
+| e04 | 10:02:00 | 10:07:01 | PAID | 10 000 |
+
+| Fenêtre UTC | Ventes payées | Total payé en centimes | Annulations | Doublons | Conflits | Retards | Lignes d’alerte |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [10:00, 10:05[ | 2 | 5 000 | 1 | 1 | 1 | 1 | 1 |
+| [10:05, 10:10[ | 1 | 4 999 | 0 | 0 | 0 | 0 | 0 |
+
+### Critères d’acceptation locaux
+
+- La première fenêtre ne produit aucune ligne d’alerte à 10:06:59 et produit
+  une seule ligne à 10:07:00 avec zéro retard observé à cet instant. Après
+  réception de `e04`, son diagnostic de retard augmente et son total payé
+  reste identique.
+- La seconde fenêtre rattache `e06` à 10:05 et reste sous le seuil après
+  sa clôture à 10:12:00. Une fenêtre sans vente payée ne déclenche rien.
+- Un nouveau rejeu du même jeu restitue les mêmes résultats. Ajouter des
+  tests aux bornes, dont la réception exactement à l’heure de clôture.
+- Les sorties locales contiennent les compteurs, les fenêtres et la décision
+  d’alerte simulée. La source contient exclusivement les champs du contrat.
+
+## Correspondance Fabric et arrêt du futur pilote
+
+1. **Eventstream** reçoit le flux synthétique via un point de terminaison
+   personnalisé. Le workspace doit disposer d’une capacité Fabric ou d’un
+   essai actif. L’identité de configuration doit pouvoir modifier les
+   éléments concernés. Vérifier le protocole et le périmètre des droits avant
+   toute connexion. [Source personnalisée Microsoft](https://learn.microsoft.com/en-us/fabric/real-time-intelligence/event-streams/add-source-custom-app)
+2. **Eventhouse** stocke les livraisons brutes dans une table KQL dédiée.
+   Un KQL Queryset calculera les fenêtres et les compteurs par rapprochement
+   avec le tableau de référence. [Destination Eventhouse Microsoft](https://learn.microsoft.com/en-us/fabric/real-time-intelligence/event-streams/add-destination-kql-database)
+3. **Activator** peut surveiller les résultats planifiés d’un KQL Queryset sur
+   Eventhouse. Une ligne renvoyée à plusieurs exécutions peut entraîner
+   plusieurs alertes. La simulation vérifie la décision par fenêtre. Lors
+   d’un essai approuvé, vérifier séparément la fréquence, les répétitions
+   et la désactivation de la règle. Microsoft signale qu’une cadence d’une
+   ou cinq minutes peut garder Eventhouse actif. [Alertes KQL et coûts](https://learn.microsoft.com/en-us/fabric/real-time-intelligence/data-activator/activator-alert-queryset)
+
+Le premier rejeu utilise une horloge et des livraisons synthétiques, sans
+connexion Fabric. Les paramètres d’une éventuelle expérimentation Fabric
+devront préciser le workspace, les ressources, la durée et les destinataires
+autorisés avant l’activation d’une action. Pour arrêter cet essai, couper
+l’émetteur synthétique et désactiver la règle, puis vérifier l’arrêt des
+exécutions planifiées.
+
+**Exercice DP-700.** Rattacher `e02`, `e04` et `e06` à leur fenêtre. Expliquer
+pourquoi `e02` compte malgré son arrivée après 10:05 et pourquoi plusieurs
+lectures de la même fenêtre risquent de produire plusieurs notifications.
