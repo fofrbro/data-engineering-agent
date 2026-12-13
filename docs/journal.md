@@ -184,3 +184,7 @@ La capture du mainteneur affiche `VALIDÉ`, `observed_rows = 8`, `expected_rows 
 ## 2026-12-13 — DE-07, amorçage de l’inspecteur Eventstream
 
 Dans Fabric, l’inspecteur JSON de la destination attend un événement. Le lanceur préparé réserve une tentative durable par phase et sépare l’événement d’amorçage des huit livraisons de validation. Les contrôles hors réseau vérifient la séparation, le verrou local, le refus après une soumission incertaine et le filtrage de la requête par lot. La compatibilité du format de lot a été vérifiée avec le SDK Azure Event Hubs 5.15.1. L’envoi et la réception réels restent à vérifier. [Procédure du pilote](specifications/DE-07-pilote-eventstream.md)
+
+## 2026-12-13 — DE-07, diagnostic de l’amorçage Eventstream
+
+Le mainteneur a signalé qu’une relance est bloquée par l’état durable `SUBMISSION_UNKNOWN`. Cette tentative a utilisé le lanceur qui enregistrait l’incertitude avant la préparation du lot. Sa réception reste à vérifier dans Fabric. La version suivante distingue l’ouverture du lien Event Hubs et la soumission du lot. Elle réserve la tentative après la préparation et apporte un diagnostic qui ouvre le lien sans envoyer d’événement. Les essais locaux vérifient la séparation des phases et le maintien du verrou sur les tentatives antérieures. [Diagnostic](specifications/DE-07-pilote-eventstream.md#diagnostiquer-une-tentative-incertaine)

@@ -1,9 +1,9 @@
-from contextlib import closing
+from contextlib import closing, contextmanager
 import sqlite3
 
 import pytest
 
-from scripts.run_eventstream_pilot import PilotError, _query, submit_once
+from scripts.run_eventstream_pilot import PilotError, _query, probe_connection, submit_once
 from src.fabric.private_sqlite import PrivateSqliteError
 
 
@@ -13,13 +13,21 @@ _FAKE_CONNECTION = (
 )
 
 
+def _sender(send):
+    @contextmanager
+    def prepare(connection, records, transport):
+        yield lambda: send(records)
+
+    return prepare
+
+
 def test_preview_is_separate_from_eight_deliveries(tmp_path):
     state = tmp_path / "de07"
     calls = []
 
     def submit(phase):
         return submit_once(state, phase, read_connection=lambda: _FAKE_CONNECTION,
-                           prepare_sender=lambda _: calls.append)
+                           prepare_sender=_sender(calls.append))
 
     preview = submit("preview")
     batch = submit("send")
@@ -44,7 +52,7 @@ def test_uncertain_attempt_cannot_be_resent(tmp_path, capsys):
 
     with pytest.raises(PilotError, match="SUBMISSION_UNKNOWN") as stopped:
         submit_once(state, "preview", read_connection=lambda: _FAKE_CONNECTION,
-                    prepare_sender=lambda _: uncertain)
+                    prepare_sender=_sender(uncertain))
     assert _FAKE_CONNECTION not in str(stopped.value) + capsys.readouterr().out
     with pytest.raises(PilotError, match="déjà enregistrée"):
         submit_once(state, "preview", read_connection=pytest.fail)
@@ -60,7 +68,7 @@ def test_parallel_attempt_is_blocked_by_local_lock(tmp_path):
         with pytest.raises(PrivateSqliteError, match="verrou"):
             submit_once(state, "preview", read_connection=pytest.fail)
 
-    submit_once(state, "preview", read_connection=lambda: _FAKE_CONNECTION, prepare_sender=lambda _: send)
+    submit_once(state, "preview", read_connection=lambda: _FAKE_CONNECTION, prepare_sender=_sender(send))
 
 
 def test_bad_endpoint_is_refused_before_reserving_attempt(tmp_path):
@@ -70,5 +78,36 @@ def test_bad_endpoint_is_refused_before_reserving_attempt(tmp_path):
                     prepare_sender=pytest.fail)
     sent = []
     submit_once(state, "preview", read_connection=lambda: _FAKE_CONNECTION,
-                prepare_sender=lambda _: sent.append)
+                prepare_sender=_sender(sent.append))
     assert len(sent) == 1
+
+
+def test_preparation_failure_leaves_no_submission_to_reconcile(tmp_path):
+    state = tmp_path / "de07"
+
+    def refuse(connection, records, transport):
+        raise PilotError("Préparation arrêtée avant envoi · TIMEOUT.")
+
+    with pytest.raises(PilotError, match="avant envoi"):
+        submit_once(state, "preview", read_connection=lambda: _FAKE_CONNECTION, prepare_sender=refuse)
+    with closing(sqlite3.connect(state / "eventstream.sqlite3")) as database:
+        assert database.execute("SELECT status FROM attempts").fetchall() == []
+
+    def send(records):
+        with closing(sqlite3.connect(state / "eventstream.sqlite3")) as database:
+            assert database.execute("SELECT status FROM attempts").fetchall() == [("SUBMISSION_UNKNOWN",)]
+
+    submit_once(state, "preview", read_connection=lambda: _FAKE_CONNECTION, prepare_sender=_sender(send))
+
+
+def test_probe_opens_an_empty_batch_without_sending():
+    calls = []
+
+    @contextmanager
+    def prepare(connection, records, transport):
+        calls.append((records, transport))
+        yield pytest.fail
+        calls.append("closed")
+
+    probe_connection("amqp", read_connection=lambda: _FAKE_CONNECTION, prepare_sender=prepare)
+    assert calls == [([], "amqp"), "closed"]
