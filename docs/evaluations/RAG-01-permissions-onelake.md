@@ -145,3 +145,42 @@ encore manquant pour les deux variantes est une citation sur la méthode
 d’accès direct, car la page API OneLake n’est retrouvée dans aucun des deux
 cas.
 
+### Enrichissement pour l’accès direct
+
+**Diagnostic.** La section « Autorisation » de la page API OneLake arrivait
+troisième en recherche vectorielle pour la question principale, mais le
+reranker la notait −1,83. Notée phrase par phrase, elle ne dépassait pas
+−1,15. Cette section traite de l’authentification, pas de l’application des
+rôles lors d’une lecture directe. Le corpus manquait donc de contenu, plus
+que la recherche de précision.
+
+**Enrichissement.** Deux pages Microsoft Learn ont été ajoutées :
+[Rôles, autorisations et portées de sécurité OneLake](https://learn.microsoft.com/fr-fr/fabric/onelake/security/data-access-control-model)
+et [Lire des données sécurisées](https://learn.microsoft.com/fr-fr/fabric/onelake/security/read-secured-data).
+Le corpus Microsoft passe de 48 à 79 passages. La numérotation est stable :
+les passages existants gardent leurs numéros et leur contenu, vérifié
+identique à la sauvegarde.
+
+**Seuil.** La calibration, rejouée avec deux questions de plus sur le
+nouveau contenu, conserve 32 passages pertinents sur 32 et n’accepte aucune
+des 10 questions hors corpus à −1,0. La marge côté hors corpus se réduit :
+une question sur un stockage chiffré d’un autre fournisseur monte à −1,94.
+Le seuil reste à −1,0.
+
+| Variante | Extraits retenus | Permissions | Résultat observé | Citations | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| Question principale | 3, tous de la nouvelle page : autorisations et espace de travail (3,83 et 1,84), lecture-écriture (2,08) | Satisfait, et précise que `ReadAll` seul n’accorde rien quand la sécurité OneLake est active | Partiel : le code de sortie `0` et le contrôle positif ne sont pas commentés | Satisfait : les API OneLake sont citées comme voie d’accès | **Partiel**, un critère manquant au lieu de deux |
+| Variante | 3 : lecture-écriture (2,44), autorisations et espace de travail (0,79), limitations (0,78, hors sujet) | Satisfait | Satisfait : lectures directes avec la même identité, résultats présentés comme attendus | Satisfait : API OneLake et explorateur de fichiers cités comme voies d’accès | **Validé**, avec une réserve |
+
+Toutes les citations vérifiées appuient leurs affirmations. Réserve sur la
+variante : elle affirme que les extraits ne garantissent pas la cohérence
+entre moteurs, alors que la section lecture-écriture indique que tous les
+moteurs de requête appliquent les lectures de manière cohérente. La
+citation sur l’accès direct repose sur une section consacrée à l’écriture.
+Aucune source du corpus ne décrit encore la réponse d’une lecture directe
+refusée.
+
+Le cas RAG-01 n’est pas encore validé : la question principale doit encore
+interpréter le code de sortie `0` comme un contrôle positif sans statut HTTP
+précis.
+
