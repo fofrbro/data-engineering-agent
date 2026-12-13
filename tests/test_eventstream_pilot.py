@@ -38,7 +38,11 @@ def test_preview_is_separate_from_eight_deliveries(tmp_path):
     assert {row["batch_id"] for row in calls[1]} == {batch}
     assert calls[0][0].keys() == calls[1][0].keys()
     query = _query(state)
-    assert f'where batch_id == "{batch}"' in query
+    assert f'where tostring(batch_id) == "{batch}"' in query
+    for column in ("delivery_index", "seq", "amount_cents"):
+        assert query.count(f"{column} = tostring({column})") == 2
+    for column in ("sale_date", "event_time", "received_at"):
+        assert f"{column} = todatetime({column})" in query
     assert preview not in query and _FAKE_CONNECTION not in query
     assert b"fiction==" not in (state / "eventstream.sqlite3").read_bytes()
 

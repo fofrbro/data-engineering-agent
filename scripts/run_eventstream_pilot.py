@@ -183,10 +183,13 @@ def _query(directory: Path) -> str:
     return f'''let expected = datatable(delivery_index:long, event_id:string, seq:long, sale_date:datetime,
     status:string, amount_cents:long, event_time:datetime, received_at:datetime) [
     {values}
-];
+]
+    | extend delivery_index = tostring(delivery_index), seq = tostring(seq), amount_cents = tostring(amount_cents);
 let observed = {_TABLE}
-    | where batch_id == "{batch_id}"
-    | project delivery_index, event_id, seq, sale_date, status, amount_cents, event_time, received_at;
+    | where tostring(batch_id) == "{batch_id}"
+    | project delivery_index = tostring(delivery_index), event_id = tostring(event_id), seq = tostring(seq),
+        sale_date = todatetime(sale_date), status = tostring(status), amount_cents = tostring(amount_cents),
+        event_time = todatetime(event_time), received_at = todatetime(received_at);
 union (observed | extend reference = false), (expected | extend reference = true)
 | summarize observed = countif(not(reference)), expected = countif(reference)
     by delivery_index, event_id, seq, sale_date, status, amount_cents, event_time, received_at
