@@ -256,3 +256,7 @@ Dix questions hors corpus proches du domaine ont été ajoutées au jeu de calib
 ## 2026-12-14 — RAG-01, préparation du rejeu sur le Worker OpenAI
 
 Le protocole de rejeu fixe la configuration de référence, une variante OneLake autonome et les contrôles d’abstention. Il distingue les questions filtrées avant génération des questions sur lesquelles le modèle doit s’abstenir malgré des extraits de thème voisin. Le rejeu du Worker reste en attente d’un accès de test depuis l’environnement Cloud. [Procédure de rejeu](evaluations/RAG-01-permissions-onelake.md#rejeu-sur-le-worker-openai)
+
+## 2026-12-14 — RAG-01, premier résultat sur le Worker local
+
+Le mainteneur a obtenu une réponse rédigée après le passage à `gpt-5.4-mini` avec `reasoning_effort` à `low`. Sur la question principale, la réponse s’abstient et aucun des trois critères OneLake n’est satisfait. La recherche a présenté des extraits DP-700. La présence de la documentation Microsoft dans le corpus interrogé et les réglages de recherche effectifs restent à vérifier avant de poursuivre le rejeu. [Résultat local](evaluations/RAG-01-permissions-onelake.md#premier-résultat-avec-wrangler-en-local)

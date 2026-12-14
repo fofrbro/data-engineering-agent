@@ -30,7 +30,7 @@ Avec la même identité de test, le fichier synthétique autorisé est lisible d
 
 ### Premier cas d’évaluation RAG et exercice DP-700
 
-Le cas RAG-01 propose un scénario avec preuve de refus API et une variante avec seules observations dans Fabric. Les critères vérifient les sources, l’explication des permissions et la distinction entre preuve et attente. L’exécution sur le RAG professionnel reste à effectuer. [Cas RAG-01](evaluations/RAG-01-permissions-onelake.md)
+Le cas RAG-01 propose un scénario avec preuve de refus API et une variante avec seules observations dans Fabric. Les critères vérifient les sources, l’explication des permissions et la distinction entre preuve et attente. [Cas RAG-01](evaluations/RAG-01-permissions-onelake.md)
 
 ### DE-03 — Cadrage du transfert
 
@@ -61,11 +61,11 @@ L’essai de volume a chargé 100 003 lignes en 101 lots sur chacun des parcours
 
 Toute validation de DE-06 sur une source distante dépendra d’un périmètre approuvé. [Plan d’action](plan-action-codex.md#suite-ordonnée-après-validation-de-de-01)
 
-### RAG-01 — Variante validée, question principale partielle
+### RAG-01 — Premier résultat sur le Worker local
 
 Claude a terminé le calibrage du RAG DP-700 avec 40 candidats et un seuil de −1,0. Le filtre conserve 34 passages pertinents sur 34 et laisse passer 9 des 10 questions hors corpus proches du domaine. Les réponses générées avec Claude valident la variante OneLake. La question principale reste partielle car elle omet le rôle du code de sortie `0` comme contrôle positif. [Résultats du calibrage](evaluations/RAG-01-permissions-onelake.md#questions-hors-corpus-proches-du-domaine) · [Verdicts OneLake](evaluations/RAG-01-permissions-onelake.md#passage-à-40-candidats)
 
-Le rejeu sur le Worker OpenAI est préparé. Il couvre les deux questions OneLake et l’abstention sur dix questions auxquelles le corpus ne répond pas. Depuis l’environnement Cloud, l’accès à une instance de test du Worker reste à établir. [Procédure de rejeu](evaluations/RAG-01-permissions-onelake.md#rejeu-sur-le-worker-openai)
+Sur le Worker local, la question principale a produit une abstention après le passage à `gpt-5.4-mini` avec `reasoning_effort` à `low`. Les trois critères restent à satisfaire. Vérifier la source sélectionnée, la présence des passages Microsoft dans le corpus interrogé et les réglages de recherche effectifs. Poursuivre ensuite avec les deux questions OneLake et les dix questions hors corpus. [Résultat local](evaluations/RAG-01-permissions-onelake.md#premier-résultat-avec-wrangler-en-local) · [Procédure de rejeu](evaluations/RAG-01-permissions-onelake.md#rejeu-sur-le-worker-openai)
 
 ### DE-07 — Calcul KQL et acheminement Eventstream validés dans Fabric
 
