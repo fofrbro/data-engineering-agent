@@ -539,9 +539,14 @@ Les deux fichiers du comparatif contiennent les questions intégrales et
 listent les mêmes passages dans le même ordre que celui rapporté pour le
 rejeu de référence. La consigne ajoutée invite le modèle à répondre à chaque
 volet, à distinguer les faits du scénario des résultats attendus et à
-vérifier l’appui de chaque citation. Le mainteneur rapporte `200` pour les
-deux appels. Les champs `model` et `finish_reason` ne figurent pas dans les
-JSON transmis.
+vérifier l’appui de chaque citation. Les traces transmises indiquent `200`
+sur les deux appels. OpenAI a renvoyé `gpt-5.4-mini-2026-03-17` et
+`finish_reason = stop` pour chacun, comme lors du rejeu de référence.
+
+| Question | Jetons en entrée | Jetons en sortie (dont raisonnement) |
+| --- | ---: | ---: |
+| Principale | 1 778 | 252 (36) |
+| Variante autonome | 1 624 | 380 (179) |
 
 | Critère | Question principale | Variante autonome |
 | --- | --- | --- |
@@ -551,8 +556,7 @@ JSON transmis.
 
 **Verdict.** Les deux questions restent non validées. Le code `0` est mieux
 exploité dans cette passe. Chaque consigne n’a été essayée qu’une fois par
-question et la trace de génération du comparatif reste à joindre. Le
-prochain essai conserve la consigne comparée et fournit des extraits ciblés
-sur `Read` au niveau de l’élément, la portée du rôle OneLake et l’accès direct
-par API. Les statuts particuliers des lectures viennent du scénario.
-[Autorisations et rôles](https://learn.microsoft.com/fr-fr/fabric/onelake/security/get-started-security) · [API OneLake](https://learn.microsoft.com/fr-fr/fabric/onelake/onelake-access-api)
+question. Le prochain essai conserve la consigne comparée et fournit des
+extraits ciblés sur `Read` au niveau de l’élément, la portée du rôle sur les
+dossiers et l’accès direct par API. Les statuts particuliers des lectures
+viennent du scénario. [Autorisations et rôles](https://learn.microsoft.com/fr-fr/fabric/onelake/security/get-started-security) · [Héritage des permissions](https://learn.microsoft.com/fr-fr/fabric/onelake/security/data-access-control-model) · [API OneLake](https://learn.microsoft.com/fr-fr/fabric/onelake/onelake-access-api)

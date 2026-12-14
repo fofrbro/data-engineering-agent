@@ -288,3 +288,7 @@ La copie locale a traité les deux questions entières après relèvement du pla
 ## 2026-12-14 — RAG-01, comparatif de consigne sur le Worker local
 
 Avec les mêmes questions et les mêmes extraits, la nouvelle consigne a donné deux réponses. La principale interprète désormais le code de sortie `0` comme une lecture réussie. La variante omet toujours les deux lectures directes avec la même identité. Aucune des deux questions ne satisfait tous les critères et les JSON transmis ne contiennent pas la trace de génération. Le prochain essai fournira une source Microsoft sur la lecture directe OneLake. [Comparatif](evaluations/RAG-01-permissions-onelake.md#comparatif-de-consigne-avec-les-mêmes-extraits)
+
+## 2026-12-14 — RAG-01, traçabilité du comparatif de consigne
+
+Le journal Wrangler confirme deux réponses `200` et deux fins `stop` avec `gpt-5.4-mini-2026-03-17`, le même modèle que lors du rejeu de référence. La principale a consommé 252 jetons en sortie et la variante 380. Les verdicts demeurent non validés. [Comparatif et traces](evaluations/RAG-01-permissions-onelake.md#comparatif-de-consigne-avec-les-mêmes-extraits)
