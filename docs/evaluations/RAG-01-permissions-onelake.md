@@ -259,3 +259,32 @@ section consacrée à l’écriture.
 Le cas RAG-01 n’est pas encore validé : il manque toujours à la question
 principale l’interprétation du code de sortie `0`.
 
+### Questions hors corpus proches du domaine
+
+**Ajout.** Dix questions hors corpus proches du domaine complètent le jeu de
+calibration : Snowflake, Unity Catalog, AWS Lake Formation, cycle de vie des
+blobs Azure, runtime d’intégration auto-hébergé, rotation de secrets Key
+Vault, distribution Synapse, géoréplication Azure SQL, partitions Kafka et
+rôles IAM BigQuery. Pour chacune, les meilleurs passages ont été relus :
+aucun n’y répond, ils partagent seulement le vocabulaire.
+
+**Résultat.** Le reranker ne les distingue pas des questions pertinentes.
+
+| Seuil | Passages pertinents gardés | Questions hors corpus acceptées |
+| --- | --- | --- |
+| −1,0 (actuel) | 34/34 | 9/20, toutes proches du domaine |
+| 0,5 | 34/34 | 3/20 |
+| 2,5 | 29/34 | 2/20 |
+| 3,0 | 27/34 | 0/20 |
+
+Les plus fortes sont la géoréplication Azure SQL (2,78, rapprochée d’une
+question d’examen sur la mise en miroir), AWS Lake Formation (2,50, rapprochée
+de la sécurité par colonne de Fabric) et le cycle de vie des blobs (2,06).
+Aucun seuil ne sépare les deux groupes : à 3,0, le passage DefaultReader
+de RAG-01 (2,29) serait perdu.
+
+**Décision.** Le seuil reste à −1,0. Il écarte les questions hors domaine,
+mais ne protège pas contre les questions proches du domaine : ce reranker
+mesure la proximité thématique, pas la capacité d’un passage à répondre.
+Contre ces questions, la protection repose sur la consigne d’abstention du
+prompt, à évaluer avec le générateur.
