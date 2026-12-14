@@ -69,7 +69,7 @@ Avec `gpt-5.4-mini` et `reasoning_effort` à `low`, le Worker local a retrouvé 
 
 Après le contrôle préliminaire, le Worker local a généré dix abstentions correctes sur les dix questions de calibration hors corpus. Aucune question du lot n’a été filtrée avant génération. Le bundle chargé configurait `gpt-5.4-mini`. [Résultat du lot complet](evaluations/RAG-01-permissions-onelake.md#rejeu-des-dix-questions-hors-corpus-en-local)
 
-Avec un plafond local relevé à 600 caractères, les deux questions de référence ont été rejouées en entier et se sont terminées normalement avec `gpt-5.4-mini-2026-03-17`. Les deux réponses expliquent `ReadAll` via `DefaultReader`, mais les critères sur le contrôle de lecture et les citations restent incomplets. La suite est de comparer deux consignes avec les mêmes questions et les mêmes extraits. [Rejeu intégral](evaluations/RAG-01-permissions-onelake.md#rejeu-intégral-des-deux-questions-onelake)
+Avec un plafond local relevé à 600 caractères, les deux questions de référence ont été rejouées en entier et se sont terminées normalement avec `gpt-5.4-mini-2026-03-17`. Le comparatif de consigne a gardé les mêmes extraits. La principale interprète désormais le code `0` comme une lecture réussie, et la variante omet toujours les deux lectures directes avec la même identité. Les deux questions restent non validées. Joindre la trace du comparatif, puis tester des extraits ciblés sur les permissions et la lecture directe. [Rejeu intégral](evaluations/RAG-01-permissions-onelake.md#rejeu-intégral-des-deux-questions-onelake) · [Comparatif](evaluations/RAG-01-permissions-onelake.md#comparatif-de-consigne-avec-les-mêmes-extraits)
 
 ### DE-07 — Calcul KQL et acheminement Eventstream validés dans Fabric
 

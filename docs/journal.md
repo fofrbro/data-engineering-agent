@@ -284,3 +284,7 @@ Le champ et le Worker limitent les questions à 300 caractères. La variante com
 ## 2026-12-14 — RAG-01, rejeu intégral des questions OneLake
 
 La copie locale a traité les deux questions entières après relèvement du plafond à 600 caractères. Les deux appels se terminent avec `stop` et `gpt-5.4-mini-2026-03-17`. Les deux réponses expliquent `ReadAll` et `DefaultReader`, mais le contrôle positif, les deux lectures directes de la variante et l’appui de certaines affirmations par les sources restent incomplets. Les verdicts OneLake restent non validés. [Rejeu intégral](evaluations/RAG-01-permissions-onelake.md#rejeu-intégral-des-deux-questions-onelake)
+
+## 2026-12-14 — RAG-01, comparatif de consigne sur le Worker local
+
+Avec les mêmes questions et les mêmes extraits, la nouvelle consigne a donné deux réponses. La principale interprète désormais le code de sortie `0` comme une lecture réussie. La variante omet toujours les deux lectures directes avec la même identité. Aucune des deux questions ne satisfait tous les critères et les JSON transmis ne contiennent pas la trace de génération. Le prochain essai fournira une source Microsoft sur la lecture directe OneLake. [Comparatif](evaluations/RAG-01-permissions-onelake.md#comparatif-de-consigne-avec-les-mêmes-extraits)

@@ -532,3 +532,27 @@ et les extraits fixes. La nouvelle consigne doit traiter chaque volet de la
 question, distinguer les observations données des résultats attendus et
 citer une source seulement quand elle étaye l’affirmation. Conserver la trace
 locale de génération pendant ce comparatif.
+
+### Comparatif de consigne avec les mêmes extraits
+
+Les deux fichiers du comparatif contiennent les questions intégrales et
+listent les mêmes passages dans le même ordre que celui rapporté pour le
+rejeu de référence. La consigne ajoutée invite le modèle à répondre à chaque
+volet, à distinguer les faits du scénario des résultats attendus et à
+vérifier l’appui de chaque citation. Le mainteneur rapporte `200` pour les
+deux appels. Les champs `model` et `finish_reason` ne figurent pas dans les
+JSON transmis.
+
+| Critère | Question principale | Variante autonome |
+| --- | --- | --- |
+| Permissions | Incomplet. La réponse distingue la portée du dossier de celle du Lakehouse et explique `ReadAll` via `DefaultReader`. Le rôle précis de `Read` au niveau de l’élément reste implicite. | Incomplet. Le lien entre `ReadAll` et `DefaultReader` est expliqué. `Read` au niveau de l’élément et le rôle sur le dossier ne sont pas explicitement distingués. |
+| Résultat observé | Incomplet. La réponse interprète désormais `0` comme une lecture réussie et restitue le `403` observé. Elle ne précise pas que `0` ne fournit aucun statut HTTP et ne qualifie pas la lecture réussie de contrôle positif. | Incomplet. La réponse reconnaît qu’aucune lecture directe n’a eu lieu, mais déduit du masquage un refus au-delà du dossier. Elle propose un changement de permissions sans proposer les deux lectures directes avec la même identité. |
+| Citations | Incomplet. La section sur les rôles par défaut étaye `ReadAll`. Les sections sur `ReadWrite` et les en-têtes non pris en charge ne justifient pas le statut HTTP d’une lecture. | Incomplet. La section sur les rôles par défaut étaye `ReadAll`. Les extraits cités ne décrivent pas la méthode de lecture directe des deux fichiers. |
+
+**Verdict.** Les deux questions restent non validées. Le code `0` est mieux
+exploité dans cette passe. Chaque consigne n’a été essayée qu’une fois par
+question et la trace de génération du comparatif reste à joindre. Le
+prochain essai conserve la consigne comparée et fournit des extraits ciblés
+sur `Read` au niveau de l’élément, la portée du rôle OneLake et l’accès direct
+par API. Les statuts particuliers des lectures viennent du scénario.
+[Autorisations et rôles](https://learn.microsoft.com/fr-fr/fabric/onelake/security/get-started-security) · [API OneLake](https://learn.microsoft.com/fr-fr/fabric/onelake/onelake-access-api)
