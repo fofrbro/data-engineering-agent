@@ -264,3 +264,7 @@ Le mainteneur a obtenu une réponse rédigée après le passage à `gpt-5.4-mini
 ## 2026-12-14 — RAG-01, question principale avec le corpus Microsoft local
 
 Une copie locale du Worker a accédé aux 163 passages Microsoft déjà indexés dans `dp700`. La question principale a retrouvé trois extraits Microsoft au seuil vectoriel de 0,80. La réponse omet encore le lien `ReadAll` et `DefaultReader` ainsi que le contrôle positif avec le code de sortie `0`. La source citée sur les opérations de gestion ne justifie pas le `403` de la lecture témoin. La question principale reste non validée. La suite est la variante autonome dans la même configuration. [Évaluation du résultat](evaluations/RAG-01-permissions-onelake.md#question-principale-avec-le-corpus-microsoft-en-local)
+
+## 2026-12-14 — RAG-01, variante de contrôle sur le Worker local
+
+La variante explique l’héritage dans le dossier autorisé et le masquage observé. Elle ne propose pas les deux lectures directes avec la même identité. La phrase sur `ReadAll` s’interrompt et aucun extrait retenu n’explique le lien avec `DefaultReader`. La variante reste non validée. La suite est le contrôle d’abstention hors corpus avec les mêmes réglages. [Évaluation de la variante](evaluations/RAG-01-permissions-onelake.md#variante-de-contrôle-avec-le-corpus-microsoft-en-local)
