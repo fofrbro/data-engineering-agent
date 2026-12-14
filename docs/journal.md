@@ -252,3 +252,7 @@ Le reranker reçoit désormais 40 candidats au lieu de 10. Recalibré, le seuil 
 ## 2026-12-14 — RAG-01, questions hors corpus proches du domaine
 
 Dix questions hors corpus proches du domaine ont été ajoutées au jeu de calibration. Aucun passage n’y répond, mais 9 sur 10 dépassent le seuil de −1,0 ; la plus forte obtient 2,78, au-dessus de nombreux passages pertinents. Aucun seuil ne sépare les deux groupes. Le seuil reste à −1,0 ; contre ces questions, la protection repose sur la consigne d’abstention du prompt. [Questions proches du domaine](evaluations/RAG-01-permissions-onelake.md#questions-hors-corpus-proches-du-domaine)
+
+## 2026-12-14 — RAG-01, préparation du rejeu sur le Worker OpenAI
+
+Le protocole de rejeu fixe la configuration de référence, une variante OneLake autonome et les contrôles d’abstention. Il distingue les questions filtrées avant génération des questions sur lesquelles le modèle doit s’abstenir malgré des extraits de thème voisin. Le rejeu du Worker reste en attente d’un accès de test depuis l’environnement Cloud. [Procédure de rejeu](evaluations/RAG-01-permissions-onelake.md#rejeu-sur-le-worker-openai)
