@@ -365,3 +365,29 @@ Vérifier la source sélectionnée dans l’interface, la présence de passages
 Microsoft dans la base de test et les extraits retenus pour la question
 principale. Rejouer ensuite les deux questions et le contrôle d’abstention
 avec la configuration relevée.
+
+### Question principale avec le corpus Microsoft en local
+
+Le comptage en lecture seule a confirmé que la table `passages` ne contenait
+que 100 passages de révisions et 16 passages de profil. Les 163 passages
+Microsoft enrichis se trouvaient dans `dp700`. Une copie locale du Worker a
+été configurée pour lire `dp700` sur les deux routes, sans réindexation.
+Le navigateur utilise `multilingual-e5-small` pour encoder la question et
+la recherche conserve trois candidats au seuil de similarité de 0,80.
+Ce réglage est distinct du reranking des 40 candidats testé avec Claude.
+
+La question principale a retrouvé trois extraits Microsoft Learn. Les deux
+premiers décrivent l’autorisation `ReadWrite` et les rôles par défaut OneLake.
+Le troisième traite des en-têtes et paramètres non pris en charge pour les
+opérations de gestion. [Modèle de contrôle d’accès](https://learn.microsoft.com/fr-fr/fabric/onelake/security/data-access-control-model) · [Parité des API OneLake](https://learn.microsoft.com/fr-fr/fabric/onelake/onelake-api-parity)
+
+| Critère | Évaluation de la réponse |
+| --- | --- |
+| Permissions | Incomplet. La réponse mentionne la portée du dossier et `DefaultReader`. Elle n’explique ni la distinction entre `Read` au niveau de l’élément et le rôle OneLake sur le dossier, ni l’accès potentiellement plus large de `ReadAll` via `DefaultReader`. |
+| Résultat observé | Incomplet. La réponse qualifie le `403` d’attendu. Elle omet le contrôle positif avec la même identité et la distinction entre le code de sortie `0` et le statut HTTP. |
+| Citations | Incomplet. La source sur `DefaultReader` est pertinente. La page sur les opérations de gestion ne justifie pas le statut HTTP d’une lecture refusée. |
+
+**Verdict.** Question principale non validée. La documentation OneLake est
+bien retrouvée, mais aucun critère n’est entièrement satisfait. Rejouer la
+variante autonome avec cette même configuration avant de modifier le prompt
+ou les réglages. Les tests hors corpus restent à effectuer.
