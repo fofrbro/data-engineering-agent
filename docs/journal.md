@@ -300,3 +300,7 @@ Les deux réponses distinguent correctement `Read` sur l’élément, le rôle s
 ## 2026-12-14 — RAG-01, consigne sur les contrôles de lecture
 
 Le rejeu avec les mêmes extraits améliore la description des contrôles avec la même identité. La question principale n’explicite toujours pas la limite du code de sortie `0` et laisse incomplet l’effet de `DefaultReader` sur le périmètre. La variante propose un contrôle sur le dossier voisin. La grille demande une lecture du fichier témoin. Les deux questions restent non validées. [Évaluation du rejeu](evaluations/RAG-01-permissions-onelake.md#rejeu-avec-une-consigne-sur-les-contrôles-de-lecture)
+
+## 2026-12-15 — RAG-01, réponse structurée en trois parties
+
+Avec les mêmes questions, passages et consigne de contrôle, la structure Permissions, Lectures et Sources améliore les deux réponses. La principale satisfait un critère sur trois et la variante deux. Il manque encore la limite du code de sortie `0` dans la principale et les résultats attendus des deux lectures dans la variante. Les dix questions hors corpus n’ont pas été rejouées. [Évaluation du rejeu](evaluations/RAG-01-permissions-onelake.md#rejeu-avec-une-réponse-structurée-en-trois-parties)
