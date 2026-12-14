@@ -276,3 +276,7 @@ Le Worker local a retenu trois extraits pour chacune des questions synthétiques
 ## 2026-12-14 — RAG-01, dix abstentions sur le Worker local
 
 Les dix questions proches du domaine ont toutes franchi le seuil vectoriel de 0,80, avec un score maximal par question compris entre 0,850 et 0,890. Le Worker a transmis trois extraits par question et les dix réponses se sont abstenues. Le contrôle d’abstention est validé pour ce lot et cette passe. Le bundle chargé configurait `gpt-5.4-mini`. Le modèle renvoyé par l’API n’a pas été consigné. Les deux questions OneLake restent non validées. [Résultat du lot](evaluations/RAG-01-permissions-onelake.md#rejeu-des-dix-questions-hors-corpus-en-local)
+
+## 2026-12-14 — RAG-01, limite de saisie des questions OneLake
+
+Le champ et le Worker limitent les questions à 300 caractères. La variante complète a reçu `400` avant l’appel au modèle. Son préfixe de 300 caractères omet la demande sur `ReadAll` et `DefaultReader`. Le rejeu de ce préfixe a obtenu `finish_reason = stop` avec `gpt-5.4-mini-2026-03-17`. Les questions de référence dépassent toutes deux la limite. Le prochain essai les enverra intégralement par l’API de la copie locale. [Diagnostic](evaluations/RAG-01-permissions-onelake.md#diagnostic-de-la-limite-de-saisie-onelake)

@@ -469,9 +469,31 @@ de la lecture du fichier d’origine. Le Worker ne conservait ni le modèle
 envoyé dans la requête OpenAI ni le champ `model` de la réponse. Le modèle
 configuré est donc établi et le modèle renvoyé par l’API reste non tracé.
 
-Les deux questions OneLake restent non validées. Pour le prochain essai,
-garder les extraits et le modèle configuré fixes, relever le modèle renvoyé
-et le motif de fin de génération, puis comparer une consigne qui distingue
-les faits donnés dans le scénario des affirmations qui exigent des sources.
-Rejouer les deux questions OneLake et le contrôle d’abstention après ce
-changement.
+Les deux questions OneLake restent non validées. Le diagnostic suivant
+précise comment obtenir un rejeu complet avant d’évaluer une modification de
+la consigne.
+
+### Diagnostic de la limite de saisie OneLake
+
+Le texte Markdown de la question principale compte 497 caractères. La
+variante autonome en compte 407 sans saut de ligne final. Le champ de saisie
+local limite les questions à 300 caractères et le Worker refuse les questions
+plus longues. L’envoi direct de la variante complète a obtenu `400` avant
+l’appel à OpenAI. Au 300ᵉ caractère, le texte Markdown s’arrête au début de la
+mention de `ReadAll`. La question sur `DefaultReader` et la demande de sources
+Microsoft disparaissent si ce texte est saisi dans le champ limité.
+
+Le rejeu du préfixe de 300 caractères a obtenu une fin `stop` avec le modèle
+`gpt-5.4-mini-2026-03-17`. L’usage rapporté est de 1 473 jetons en entrée et
+401 en sortie, dont 248 de raisonnement, pour un plafond de 1 200 jetons en
+sortie. La réponse traite de la lecture dans le dossier, du masquage et d’une
+tentative sur le dossier témoin. La trace confirme la fin normale pour le
+préfixe envoyé dans ce rejeu. Les traces des premiers essais OneLake ne
+permettent pas de leur attribuer rétrospectivement cette cause.
+
+Pour le rejeu de référence, relever `MAX_QUESTION` à 600 dans la copie locale
+et utiliser les deux questions du protocole par l’API locale. Conserver les
+réglages et la consigne actuels pendant cette première comparaison. Vérifier
+la longueur transmise et relever `model` et `finish_reason` pour chaque
+réponse. Les verdicts des deux questions complètes seront alors établis à
+partir de requêtes non tronquées.
