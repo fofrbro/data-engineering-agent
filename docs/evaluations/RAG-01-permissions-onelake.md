@@ -497,3 +497,38 @@ réglages et la consigne actuels pendant cette première comparaison. Vérifier
 la longueur transmise et relever `model` et `finish_reason` pour chaque
 réponse. Les verdicts des deux questions complètes seront alors établis à
 partir de requêtes non tronquées.
+
+### Rejeu intégral des deux questions OneLake
+
+Le mainteneur a relevé `MAX_QUESTION` à 600 dans la copie locale. Les deux
+questions de référence ont été soumises intégralement à l’API du Worker avec
+la consigne actuelle, la source `dp700`, le seuil vectoriel de 0,80 et trois
+extraits. Le modèle renvoyé est `gpt-5.4-mini-2026-03-17` pour les deux essais.
+
+| Question | Caractères transmis | Motif de fin | Jetons en sortie (dont raisonnement) |
+| --- | ---: | --- | ---: |
+| Principale | 497 | `stop` | 326 (105) |
+| Variante autonome | 407 | `stop` | 566 (344) |
+
+Les deux réponses expliquent que `ReadAll` donne accès aux données via
+`DefaultReader` quand la sécurité OneLake est activée. La source citée à
+l’appui décrit le rôle et la possibilité de le modifier ou de le supprimer.
+[Modèle de contrôle d’accès](https://learn.microsoft.com/fr-fr/fabric/onelake/security/data-access-control-model)
+
+- **Question principale, non validée.** La réponse restitue le refus observé.
+  Elle omet le rôle de la lecture réussie avec la même identité comme
+  contrôle positif, et la distinction entre le code de sortie `0` et le
+  statut HTTP. Les extraits sur `ReadWrite` et les en-têtes non pris en
+  charge ne justifient pas le `403` de la lecture témoin. [Modèle de contrôle d’accès](https://learn.microsoft.com/fr-fr/fabric/onelake/security/data-access-control-model) · [Parité des API OneLake](https://learn.microsoft.com/fr-fr/fabric/onelake/onelake-api-parity)
+- **Variante autonome, non validée.** La réponse propose de comparer le
+  compte avec et sans `DefaultReader`. Elle ne propose toujours pas les deux
+  lectures directes avec la même identité. Le masquage observé ne reçoit
+  aucune citation explicite.
+
+Les deux réponses complètes se terminent normalement, comme le rejeu tracé du
+préfixe. L’absence de trace du tout premier essai empêche d’en établir la
+cause exacte. Pour le prochain comparatif, garder le modèle, les questions
+et les extraits fixes. La nouvelle consigne doit traiter chaque volet de la
+question, distinguer les observations données des résultats attendus et
+citer une source seulement quand elle étaye l’affirmation. Conserver la trace
+locale de génération pendant ce comparatif.
