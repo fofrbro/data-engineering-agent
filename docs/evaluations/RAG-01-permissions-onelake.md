@@ -391,3 +391,21 @@ opérations de gestion. [Modèle de contrôle d’accès](https://learn.microsof
 bien retrouvée, mais aucun critère n’est entièrement satisfait. Rejouer la
 variante autonome avec cette même configuration avant de modifier le prompt
 ou les réglages. Les tests hors corpus restent à effectuer.
+
+### Variante de contrôle avec le corpus Microsoft en local
+
+Avec les mêmes réglages locaux, la variante a retrouvé trois extraits
+Microsoft Learn sur `ReadWrite`, les moteurs de lecture sécurisée et
+l’héritage des permissions. Aucun des extraits retenus ne décrit le lien
+entre `ReadAll` et `DefaultReader`. [Modèle de contrôle d’accès](https://learn.microsoft.com/fr-fr/fabric/onelake/security/data-access-control-model) · [Lecture des données sécurisées](https://learn.microsoft.com/fr-fr/fabric/onelake/security/read-secured-data)
+
+| Critère | Évaluation de la réponse |
+| --- | --- |
+| Permissions | Incomplet. La réponse explique correctement l’héritage dans le dossier autorisé. Elle ne distingue pas explicitement `Read` au niveau de l’élément du rôle sur le dossier. Le passage sur `ReadAll` s’interrompt avant d’en expliquer l’effet. |
+| Résultat observé | Incomplet. Le masquage est présenté comme une observation. Le test proposé se limite au dossier témoin et à un fichier qu’il contient. Il manque la lecture directe du fichier autorisé et la consigne d’utiliser la même identité pour les deux lectures. |
+| Citations | Incomplet. La citation sur l’héritage étaye le masquage. La réponse ne cite pas de source pour la méthode de lecture directe. |
+
+**Verdict.** Variante non validée. L’interruption est suivie d’une invitation
+de contact. La cause de l’interruption et l’origine de ce message restent
+à déterminer. Le prochain essai mesure l’abstention sur les questions hors
+corpus avec les mêmes réglages avant toute modification.
