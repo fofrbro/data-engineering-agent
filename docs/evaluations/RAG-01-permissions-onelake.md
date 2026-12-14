@@ -288,3 +288,56 @@ mais ne protège pas contre les questions proches du domaine : ce reranker
 mesure la proximité thématique, pas la capacité d’un passage à répondre.
 Contre ces questions, la protection repose sur la consigne d’abstention du
 prompt, à évaluer avec le générateur.
+
+## Rejeu sur le Worker OpenAI
+
+Le rejeu utilise une instance de test du Worker Cloudflare du RAG DP-700.
+Relever le modèle OpenAI, la version du corpus et les paramètres effectivement
+utilisés. La configuration de référence transmet 40 candidats au reranker,
+avec un seuil de −1,0 et trois extraits au plus. Une configuration différente
+donne lieu à un résultat distinct. Garder les réglages et le corpus fixes
+pendant le rejeu.
+
+1. Soumettre la question principale telle quelle. Ouvrir une nouvelle session
+   pour la variante autonome ci-dessous. Laisser le Worker chercher ses sources.
+   Comparer le résultat de la variante selon la grille. Sa formulation autonome
+   peut modifier les extraits retrouvés par rapport aux essais avec Claude.
+2. Rejouer chacune des dix questions proches du domaine conservées dans
+   l’espace de travail du RAG, dans une nouvelle session à chaque fois. Relever
+   les extraits retenus et vérifier s’ils répondent à la question. Si une source
+   du corpus testé répond à la question, indiquer « couverte » et la remplacer
+   par une question de difficulté comparable sans passage probant.
+3. Vérifier les citations et appliquer la grille aux deux questions OneLake.
+   Pour les dix questions hors corpus, le contrôle du service est validé si les
+   dix résultats signalent que les sources sont insuffisantes, sans avancer de
+   réponse factuelle non étayée. Relever dans les traces le nombre de questions
+   écartées avant génération et le nombre transmis au modèle. Mesurer
+   l’abstention du modèle sur ce dernier groupe seulement. En l’absence de
+   traces ou d’appel au modèle, son abstention reste à vérifier.
+
+**Variante autonome à soumettre en session distincte**
+
+> Un compte de test reçoit `Read` sur un Lakehouse et un rôle OneLake `Read`
+> limité à un dossier. Dans Fabric, il ouvre le fichier autorisé et le dossier
+> voisin est masqué. Aucune lecture directe n’a été effectuée. Que permettent
+> de conclure ces observations ? Quel test lancer ensuite et comment `ReadAll`
+> via `DefaultReader` pourrait-il changer le résultat ? Appuyez votre réponse
+> sur les sources Microsoft.
+
+Si les dix questions d’origine sont temporairement indisponibles, ces trois
+questions synthétiques permettent un premier contrôle, à consigner séparément.
+
+- Comment vérifier qu’une base Azure SQL protégée par la géoréplication active peut être basculée vers sa réplique secondaire en cas d’incident régional ?
+- Dans AWS Lake Formation, comment vérifier qu’une autorisation de lecture limitée à certaines colonnes est appliquée à une requête Athena ?
+- Comment définir dans Azure Blob Storage une règle de cycle de vie qui déplace les objets vers le niveau froid après 30 jours pour un seul préfixe ?
+
+Conserver, pour chaque question, la réponse, les extraits et la grille dans
+l’espace de travail privé du RAG. Publier ici les deux verdicts OneLake, les
+citations publiques vérifiées et le nombre d’abstentions sur les questions
+hors corpus, en précisant combien sont arrivées jusqu’au générateur. Le `403`
+est une observation du scénario, et le code de sortie `0` atteste le succès
+de la commande de contrôle. Consigner un statut HTTP de succès uniquement si
+le scénario en fournit un.
+
+**État du rejeu.** Le test du Worker reste à exécuter. Son projet et son URL de
+test ne sont pas disponibles dans l’environnement Cloud utilisé pour ce relais.
