@@ -296,3 +296,7 @@ Le journal Wrangler confirme deux réponses `200` et deux fins `stop` avec `gpt-
 ## 2026-12-14 — RAG-01, questions OneLake avec trois extraits ciblés
 
 Les deux réponses distinguent correctement `Read` sur l’élément, le rôle sur le dossier et `ReadAll` via `DefaultReader`. Les contrôles de lecture et les citations restent incomplets. Chaque question satisfait entièrement un critère sur trois. Le prochain essai garde les extraits et précise la consigne sur le contrôle positif, le témoin et leurs résultats. [Rejeu avec extraits ciblés](evaluations/RAG-01-permissions-onelake.md#rejeu-avec-trois-extraits-ciblés)
+
+## 2026-12-14 — RAG-01, consigne sur les contrôles de lecture
+
+Le rejeu avec les mêmes extraits améliore la description des contrôles avec la même identité. La question principale n’explicite toujours pas la limite du code de sortie `0` et laisse incomplet l’effet de `DefaultReader` sur le périmètre. La variante propose un contrôle sur le dossier voisin. La grille demande une lecture du fichier témoin. Les deux questions restent non validées. [Évaluation du rejeu](evaluations/RAG-01-permissions-onelake.md#rejeu-avec-une-consigne-sur-les-contrôles-de-lecture)
