@@ -248,3 +248,7 @@ Aucune page Microsoft Learn n’affirme qu’une lecture directe refusée par un
 ## 2026-12-14 — RAG-01, passage à 40 candidats
 
 Le reranker reçoit désormais 40 candidats au lieu de 10. Recalibré, le seuil reste à −1,0 : 34 passages pertinents sur 34 gardés, aucune des 10 questions hors corpus acceptée, marge d’environ 0,9 côté hors corpus. La variante récupère le passage sur `DefaultReader` et redevient validée, sans réserve. La question principale reste partielle : l’interprétation du code de sortie `0` manque toujours. [Passage à 40 candidats](evaluations/RAG-01-permissions-onelake.md#passage-à-40-candidats)
+
+## 2026-12-14 — RAG-01, questions hors corpus proches du domaine
+
+Dix questions hors corpus proches du domaine ont été ajoutées au jeu de calibration. Aucun passage n’y répond, mais 9 sur 10 dépassent le seuil de −1,0 ; la plus forte obtient 2,78, au-dessus de nombreux passages pertinents. Aucun seuil ne sépare les deux groupes. Le seuil reste à −1,0 ; contre ces questions, la protection repose sur la consigne d’abstention du prompt. [Questions proches du domaine](evaluations/RAG-01-permissions-onelake.md#questions-hors-corpus-proches-du-domaine)
