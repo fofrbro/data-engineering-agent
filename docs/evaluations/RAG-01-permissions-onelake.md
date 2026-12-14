@@ -604,3 +604,37 @@ décrit dans cette passe, mais les omissions restent visibles. Le prochain
 essai peut demander une réponse structurée en trois parties, correspondant
 aux permissions, aux deux lectures de fichiers et aux sources. Garder les
 mêmes questions et passages pour évaluer ce seul changement de consigne.
+
+### Rejeu avec une réponse structurée en trois parties
+
+Le rejeu garde les deux questions intégrales, les passages 1037, 1061 et
+1001, et la consigne sur les contrôles de lecture. Une seule consigne est
+ajoutée : structurer la réponse en trois parties titrées, **Permissions**,
+**Lectures** et **Sources**. Chaque partie reprend un point de la grille :
+l’effet possible de `DefaultReader` sur le périmètre lisible, le code de
+sortie et le statut HTTP de chaque lecture, la source de chaque affirmation
+importante, dont la méthode de lecture directe. Le journal Wrangler confirme
+`gpt-5.4-mini-2026-03-17` et `finish_reason = stop` pour les deux appels.
+Le script, les deux JSON et le journal restent dans l’espace de travail
+privé du RAG.
+
+| Question | Caractères envoyés | Jetons en entrée | Jetons en sortie (dont raisonnement) |
+| --- | ---: | ---: | ---: |
+| Principale | 497 | 1 812 | 366 (60) |
+| Variante autonome | 407 | 1 788 | 553 (121) |
+
+| Critère | Question principale | Variante autonome |
+| --- | --- | --- |
+| Permissions | Satisfait. La réponse distingue `Read` sur l’élément et le rôle sur le dossier. Elle indique que `ReadAll` via `DefaultReader` peut élargir le périmètre lisible. | Satisfait. `Read` sur l’élément donne les métadonnées sans les données OneLake. L’héritage s’applique au dossier autorisé. `DefaultReader` peut étendre le périmètre lisible. |
+| Résultat observé | Incomplet. La réponse présente le code `0` comme la preuve que l’accès est accordé. Elle ne précise pas que `0` ne fournit aucun statut HTTP et ne qualifie pas cette lecture de contrôle positif avec la même identité. | Incomplet. Le test compare la lecture directe du fichier autorisé et celle du fichier témoin, avec la même identité et les mêmes droits. La réponse note que ni code de sortie ni statut HTTP ne sont fournis. Les résultats attendus des deux lectures manquent. |
+| Citations | Incomplet. La méthode de lecture directe est rattachée à la page sur l’API OneLake. Les sources sur l’héritage et l’API sont aussi citées comme preuves du `0` et du `403`, qui viennent du scénario. | Satisfait. Les affirmations sur les permissions sont sourcées. La méthode d’accès par les API ADLS ou Blob est rattachée à la page sur l’API OneLake. |
+
+**Verdict.** Question principale non validée (1 critère entièrement
+satisfait sur 3). Variante non validée (2 sur 3). Par rapport au rejeu
+précédent, la structure fait apparaître l’élargissement par `DefaultReader`
+et la source de la lecture directe dans les deux réponses. Chaque question
+n’a été jouée qu’une fois. La variante dépasse la limite de 150 mots fixée
+par la consigne de base du Worker. La structure demandée entre en conflit
+avec cette limite. Les deux questions n’étant pas validées, le rejeu des dix
+questions hors corpus n’a pas été lancé. Les dix abstentions obtenues avec la
+consigne précédente restent la référence. [Autorisations et rôles](https://learn.microsoft.com/fr-fr/fabric/onelake/security/get-started-security) · [Héritage](https://learn.microsoft.com/fr-fr/fabric/onelake/security/data-access-control-model) · [API OneLake](https://learn.microsoft.com/fr-fr/fabric/onelake/onelake-access-api)
