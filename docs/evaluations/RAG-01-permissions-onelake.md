@@ -233,3 +233,29 @@ Le cas RAG-01 n’est toujours pas validé. Le critère manquant de la question
 principale ne semble pas atteignable avec ces modèles d’embedding et de
 reranking en ajoutant seulement des sources.
 
+### Passage à 40 candidats
+
+**Réglage.** Le reranker reçoit désormais 40 candidats de la recherche
+vectorielle au lieu de 10. La calibration utilise la même valeur que la
+recherche.
+
+**Seuil.** Sur le jeu de calibration, les 34 passages pertinents sont gardés
+et aucune des 10 questions hors corpus n’est acceptée à −1,0. Le passage
+pertinent le plus faible obtient 0,67 et la question hors corpus la plus
+forte −1,93. Avec plus de candidats, une question hors corpus passe de −4,60
+à −1,93 : la marge côté hors corpus reste d’environ 0,9. Le seuil reste à
+−1,0.
+
+| Variante | Extraits retenus | Permissions | Résultat observé | Citations | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| Question principale | Identiques au rejeu précédent (prompt identique) | Satisfait | Partiel | Satisfait | **Partiel**, inchangé |
+| Variante | 3 : lecture-écriture (2,44), autorisations et espace de travail (2,29, rang vectoriel 22), autorisations et éléments pris en charge (0,80) | Satisfait : distingue `Read` sur l’élément et le rôle sur le dossier, et relie `DefaultReader` à `ReadAll` | Satisfait : lectures directes avec le même compte, résultats présentés comme attendus | Satisfait : chaque affirmation est appuyée par l’extrait cité | **Validé**, sans réserve |
+
+La variante récupère le passage sur `DefaultReader` et `ReadAll`, et aucun
+extrait hors sujet n’est retenu. Les réserves précédentes sont levées : la
+réponse signale elle-même que les voies d’accès citées figurent dans une
+section consacrée à l’écriture.
+
+Le cas RAG-01 n’est pas encore validé : il manque toujours à la question
+principale l’interprétation du code de sortie `0`.
+

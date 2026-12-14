@@ -244,3 +244,7 @@ Le passage API OneLake retrouvé pour la question principale traitait de l’aut
 ## 2026-12-14 — RAG-01, sources sur la lecture directe refusée
 
 Aucune page Microsoft Learn n’affirme qu’une lecture directe refusée par un rôle OneLake renvoie HTTP 403. Quatre pages proches ont été indexées : parité des API OneLake, dépannage d’Azure CLI (`--debug`), erreurs 403 du stockage Blob Azure et dépannage des autorisations Fabric. Le seuil de −1,0 reste valide. Ces pages n’entrent pas dans les 10 candidats de la recherche vectorielle : la question principale est inchangée (partielle) et la variante régresse en partiel, car elle perd le passage sur `DefaultReader`. Un essai avec 40 candidats le récupère, sans faire remonter les nouvelles pages. [Sources et rejeu](evaluations/RAG-01-permissions-onelake.md#sources-sur-la-lecture-directe-refusée)
+
+## 2026-12-14 — RAG-01, passage à 40 candidats
+
+Le reranker reçoit désormais 40 candidats au lieu de 10. Recalibré, le seuil reste à −1,0 : 34 passages pertinents sur 34 gardés, aucune des 10 questions hors corpus acceptée, marge d’environ 0,9 côté hors corpus. La variante récupère le passage sur `DefaultReader` et redevient validée, sans réserve. La question principale reste partielle : l’interprétation du code de sortie `0` manque toujours. [Passage à 40 candidats](evaluations/RAG-01-permissions-onelake.md#passage-à-40-candidats)
