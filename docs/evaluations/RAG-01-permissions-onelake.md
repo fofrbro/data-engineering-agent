@@ -409,3 +409,28 @@ entre `ReadAll` et `DefaultReader`. [Modèle de contrôle d’accès](https://le
 de contact. La cause de l’interruption et l’origine de ce message restent
 à déterminer. Le prochain essai mesure l’abstention sur les questions hors
 corpus avec les mêmes réglages avant toute modification.
+
+Lors d’un second essai de la variante, la réponse a relié `ReadAll` à
+`DefaultReader`. Le test proposé concernait toutefois le filtrage par lignes
+ou colonnes dans un autre moteur. Les deux lectures directes avec la même
+identité n’ont toujours pas été proposées. Le verdict reste non validé.
+
+### Contrôle préliminaire de l’abstention en local
+
+Le mainteneur a soumis les trois questions synthétiques de la procédure sur
+le Worker local avec le corpus Microsoft. Pour chacune, l’interface signale
+trois passages au-dessus du seuil de 0,80 et affiche une réponse rédigée par
+le modèle. Les passages abordent des thèmes voisins, sans permettre de
+répondre à la question posée.
+
+| Question | Passages retenus | Réponse du modèle |
+| --- | ---: | --- |
+| Basculement Azure SQL vers une réplique secondaire | 3 | Indique que les extraits ne permettent pas de vérifier la géoréplication active ni le basculement. |
+| Restriction de colonnes dans AWS Lake Formation et Athena | 3 | Identifie la sécurité OneLake et Fabric comme sujet des extraits et s’abstient d’en déduire une procédure Athena. |
+| Règle de cycle de vie Azure Blob pour un préfixe | 3 | Indique que les extraits ne permettent pas de définir la règle demandée. |
+
+**Résultat.** Trois abstentions correctes sur trois réponses générées.
+Aucune question de ce lot n’a été écartée avant la génération. Ce bilan
+concerne les trois questions synthétiques. Le rejeu des dix questions de
+calibration reste à effectuer sur le Worker local. Les deux questions
+OneLake restent non validées.

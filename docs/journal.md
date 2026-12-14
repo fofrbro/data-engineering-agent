@@ -268,3 +268,7 @@ Une copie locale du Worker a accédé aux 163 passages Microsoft déjà indexés
 ## 2026-12-14 — RAG-01, variante de contrôle sur le Worker local
 
 La variante explique l’héritage dans le dossier autorisé et le masquage observé. Elle ne propose pas les deux lectures directes avec la même identité. La phrase sur `ReadAll` s’interrompt et aucun extrait retenu n’explique le lien avec `DefaultReader`. La variante reste non validée. La suite est le contrôle d’abstention hors corpus avec les mêmes réglages. [Évaluation de la variante](evaluations/RAG-01-permissions-onelake.md#variante-de-contrôle-avec-le-corpus-microsoft-en-local)
+
+## 2026-12-14 — RAG-01, contrôle préliminaire de l’abstention
+
+Le Worker local a retenu trois extraits pour chacune des questions synthétiques sur le basculement Azure SQL, la restriction de colonnes dans Athena et le cycle de vie Blob. Le modèle a produit trois abstentions correctes, sans procédure non étayée. Le rejeu du lot de dix questions de calibration reste à effectuer. [Résultat du contrôle](evaluations/RAG-01-permissions-onelake.md#contrôle-préliminaire-de-labstention-en-local)
