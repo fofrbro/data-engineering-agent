@@ -280,3 +280,7 @@ Les dix questions proches du domaine ont toutes franchi le seuil vectoriel de 0,
 ## 2026-12-14 — RAG-01, limite de saisie des questions OneLake
 
 Le champ et le Worker limitent les questions à 300 caractères. La variante complète a reçu `400` avant l’appel au modèle. Son préfixe de 300 caractères omet la demande sur `ReadAll` et `DefaultReader`. Le rejeu de ce préfixe a obtenu `finish_reason = stop` avec `gpt-5.4-mini-2026-03-17`. Les questions de référence dépassent toutes deux la limite. Le prochain essai les enverra intégralement par l’API de la copie locale. [Diagnostic](evaluations/RAG-01-permissions-onelake.md#diagnostic-de-la-limite-de-saisie-onelake)
+
+## 2026-12-14 — RAG-01, rejeu intégral des questions OneLake
+
+La copie locale a traité les deux questions entières après relèvement du plafond à 600 caractères. Les deux appels se terminent avec `stop` et `gpt-5.4-mini-2026-03-17`. Les deux réponses expliquent `ReadAll` et `DefaultReader`, mais le contrôle positif, les deux lectures directes de la variante et l’appui de certaines affirmations par les sources restent incomplets. Les verdicts OneLake restent non validés. [Rejeu intégral](evaluations/RAG-01-permissions-onelake.md#rejeu-intégral-des-deux-questions-onelake)
