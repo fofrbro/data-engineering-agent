@@ -67,7 +67,7 @@ Claude a terminé le calibrage du RAG DP-700 avec 40 candidats et un seuil de �
 
 Avec `gpt-5.4-mini` et `reasoning_effort` à `low`, le Worker local a retrouvé trois passages Microsoft Learn pour chaque question OneLake. La principale reste incomplète sur les permissions et le contrôle positif. La variante décrit le masquage et relie `ReadAll` à `DefaultReader` dans un second essai, mais omet toujours les deux lectures directes avec la même identité. Les deux verdicts restent non validés. [Question principale](evaluations/RAG-01-permissions-onelake.md#question-principale-avec-le-corpus-microsoft-en-local) · [Variante de contrôle](evaluations/RAG-01-permissions-onelake.md#variante-de-contrôle-avec-le-corpus-microsoft-en-local)
 
-Le modèle s’est abstenu correctement sur trois questions synthétiques hors corpus après avoir reçu trois extraits pour chacune. La suite est le rejeu des dix questions de calibration sur le Worker local. [Contrôle préliminaire](evaluations/RAG-01-permissions-onelake.md#contrôle-préliminaire-de-labstention-en-local)
+Après le contrôle préliminaire, le Worker local a généré dix abstentions correctes sur les dix questions de calibration hors corpus. Aucune question du lot n’a été filtrée avant génération. Le bundle chargé configurait `gpt-5.4-mini`. La suite consiste à relever le modèle renvoyé et le motif de fin de génération, puis à comparer deux consignes sur les mêmes extraits pour les questions OneLake et à mesurer l’abstention avec la consigne modifiée. [Résultat du lot complet](evaluations/RAG-01-permissions-onelake.md#rejeu-des-dix-questions-hors-corpus-en-local)
 
 ### DE-07 — Calcul KQL et acheminement Eventstream validés dans Fabric
 
