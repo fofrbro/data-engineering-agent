@@ -339,5 +339,29 @@ est une observation du scénario, et le code de sortie `0` atteste le succès
 de la commande de contrôle. Consigner un statut HTTP de succès uniquement si
 le scénario en fournit un.
 
-**État du rejeu.** Le test du Worker reste à exécuter. Son projet et son URL de
-test ne sont pas disponibles dans l’environnement Cloud utilisé pour ce relais.
+### Premier résultat avec Wrangler en local
+
+Le mainteneur a exécuté le Worker et l’interface sur sa machine de test. Le
+prévol CORS a renvoyé `204` et la recherche a renvoyé `200`. La génération a
+d’abord renvoyé `502` après un `404 model_not_found` d’OpenAI pour `gpt-5-mini`.
+Avec `gpt-5.4-mini`, l’API a ensuite refusé la valeur `minimal` du paramètre
+`reasoning_effort` (`400`). Le réglage local a été porté à `low`. [Modèles du SDK OpenAI](https://github.com/openai/openai-python/blob/main/src/openai/types/shared/chat_model.py)
+
+Après ces deux changements, l’interface a affiché une réponse rédigée qui
+signale l’insuffisance des extraits. Trois passages ont franchi le seuil affiché.
+Lors de la première recherche, les trois passages provenaient des révisions
+DP-700 et le mieux classé portait sur les permissions d’élément. Aucun de ces
+trois passages n’était une source Microsoft Learn sur les rôles OneLake ou
+l’accès direct. Seul l’extrait le mieux classé est visible dans la capture
+du résultat après génération.
+
+**Verdict sur la question principale.** Aucun des trois critères n’est
+satisfait. L’abstention est cohérente avec les extraits identifiés. La présence
+des passages Microsoft dans la base interrogée et l’application des réglages
+du reranker calibré restent à vérifier. Ce résultat porte sur la configuration
+locale observée. La variante et les questions hors corpus restent à rejouer.
+
+Vérifier la source sélectionnée dans l’interface, la présence de passages
+Microsoft dans la base de test et les extraits retenus pour la question
+principale. Rejouer ensuite les deux questions et le contrôle d’abstention
+avec la configuration relevée.
