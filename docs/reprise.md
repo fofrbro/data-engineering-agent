@@ -67,7 +67,9 @@ Claude a terminé le calibrage du RAG DP-700 avec 40 candidats et un seuil de �
 
 Avec `gpt-5.4-mini` et `reasoning_effort` à `low`, le Worker local a retrouvé trois passages Microsoft Learn pour chaque question OneLake. La principale reste incomplète sur les permissions et le contrôle positif. La variante décrit le masquage et relie `ReadAll` à `DefaultReader` dans un second essai, mais omet toujours les deux lectures directes avec la même identité. Les deux verdicts restent non validés. [Question principale](evaluations/RAG-01-permissions-onelake.md#question-principale-avec-le-corpus-microsoft-en-local) · [Variante de contrôle](evaluations/RAG-01-permissions-onelake.md#variante-de-contrôle-avec-le-corpus-microsoft-en-local)
 
-Après le contrôle préliminaire, le Worker local a généré dix abstentions correctes sur les dix questions de calibration hors corpus. Aucune question du lot n’a été filtrée avant génération. Le bundle chargé configurait `gpt-5.4-mini`. La suite consiste à relever le modèle renvoyé et le motif de fin de génération, puis à comparer deux consignes sur les mêmes extraits pour les questions OneLake et à mesurer l’abstention avec la consigne modifiée. [Résultat du lot complet](evaluations/RAG-01-permissions-onelake.md#rejeu-des-dix-questions-hors-corpus-en-local)
+Après le contrôle préliminaire, le Worker local a généré dix abstentions correctes sur les dix questions de calibration hors corpus. Aucune question du lot n’a été filtrée avant génération. Le bundle chargé configurait `gpt-5.4-mini`. [Résultat du lot complet](evaluations/RAG-01-permissions-onelake.md#rejeu-des-dix-questions-hors-corpus-en-local)
+
+Les deux questions OneLake dépassent les 300 caractères acceptés. Le rejeu de la variante tronquée s’est terminé normalement avec `gpt-5.4-mini-2026-03-17`. Relever la limite à 600 dans la copie locale, puis soumettre les deux questions entières par l’API locale avec la consigne actuelle et conserver la trace de génération. [Diagnostic de la limite](evaluations/RAG-01-permissions-onelake.md#diagnostic-de-la-limite-de-saisie-onelake)
 
 ### DE-07 — Calcul KQL et acheminement Eventstream validés dans Fabric
 
