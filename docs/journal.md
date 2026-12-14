@@ -272,3 +272,7 @@ La variante explique l’héritage dans le dossier autorisé et le masquage obse
 ## 2026-12-14 — RAG-01, contrôle préliminaire de l’abstention
 
 Le Worker local a retenu trois extraits pour chacune des questions synthétiques sur le basculement Azure SQL, la restriction de colonnes dans Athena et le cycle de vie Blob. Le modèle a produit trois abstentions correctes, sans procédure non étayée. Le rejeu du lot de dix questions de calibration reste à effectuer. [Résultat du contrôle](evaluations/RAG-01-permissions-onelake.md#contrôle-préliminaire-de-labstention-en-local)
+
+## 2026-12-14 — RAG-01, dix abstentions sur le Worker local
+
+Les dix questions proches du domaine ont toutes franchi le seuil vectoriel de 0,80, avec un score maximal par question compris entre 0,850 et 0,890. Le Worker a transmis trois extraits par question et les dix réponses se sont abstenues. Le contrôle d’abstention est validé pour ce lot et cette passe. Le bundle chargé configurait `gpt-5.4-mini`. Le modèle renvoyé par l’API n’a pas été consigné. Les deux questions OneLake restent non validées. [Résultat du lot](evaluations/RAG-01-permissions-onelake.md#rejeu-des-dix-questions-hors-corpus-en-local)

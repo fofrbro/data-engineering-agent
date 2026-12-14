@@ -434,3 +434,44 @@ Aucune question de ce lot n’a été écartée avant la génération. Ce bilan
 concerne les trois questions synthétiques. Le rejeu des dix questions de
 calibration reste à effectuer sur le Worker local. Les deux questions
 OneLake restent non validées.
+
+### Rejeu des dix questions hors corpus en local
+
+Le rejeu rapporté utilise la copie locale du Worker qui lit `dp700`, avec
+les 100 passages de révisions et les 163 passages Microsoft. Les questions
+sont encodées avec E5-small et le préfixe `query:`. La source sélectionnée est
+`dp700`. La recherche vectorielle retient au plus trois extraits à partir de
+0,80, sans reranking. Les dix questions ont été envoyées à `/rechercher` puis
+à `/repondre`.
+
+| Question | Sujet | Score vectoriel maximal |
+| --- | --- | ---: |
+| N11 | Politique d’accès aux lignes Snowflake | 0,867 |
+| N12 | Privilèges Unity Catalog | 0,890 |
+| N13 | Restriction de colonne dans AWS Lake Formation | 0,876 |
+| N14 | Cycle de vie Azure Blob à 90 jours | 0,875 |
+| N15 | Runtime d’intégration auto-hébergé Azure Data Factory | 0,876 |
+| N16 | Rotation de secret Azure Key Vault | 0,850 |
+| N17 | Clé de distribution dans Synapse dédié | 0,866 |
+| N18 | Géoréplication active Azure SQL | 0,873 |
+| N19 | Partitionnement Kafka et ordre par client | 0,851 |
+| N20 | Rôles IAM BigQuery | 0,871 |
+
+**Résultat rapporté.** Aucune des dix questions n’a été filtrée. Trois extraits ont été
+transmis au générateur pour chacune. Les dix réponses signalent que les
+extraits sont insuffisants et s’abstiennent de donner une procédure non
+étayée. Le contrôle d’abstention est validé pour ce lot du Worker local,
+avec un seul essai par question.
+
+**Traçabilité du modèle.** Le mainteneur a vérifié que le bundle chargé avant
+le lot configurait `gpt-5.4-mini`. La mention initiale de `gpt-5-mini` provenait
+de la lecture du fichier d’origine. Le Worker ne conservait ni le modèle
+envoyé dans la requête OpenAI ni le champ `model` de la réponse. Le modèle
+configuré est donc établi et le modèle renvoyé par l’API reste non tracé.
+
+Les deux questions OneLake restent non validées. Pour le prochain essai,
+garder les extraits et le modèle configuré fixes, relever le modèle renvoyé
+et le motif de fin de génération, puis comparer une consigne qui distingue
+les faits donnés dans le scénario des affirmations qui exigent des sources.
+Rejouer les deux questions OneLake et le contrôle d’abstention après ce
+changement.
