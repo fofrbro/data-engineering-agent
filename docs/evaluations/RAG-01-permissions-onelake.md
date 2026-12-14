@@ -583,3 +583,24 @@ avec la même identité et les mêmes droits, distinguer code de sortie et
 statut HTTP, et relier la citation à la méthode d’accès. Les résultats
 observés viennent du scénario. Les résultats de tests proposés restent
 présentés comme attendus.
+
+### Rejeu avec une consigne sur les contrôles de lecture
+
+Les deux JSON confirment les mêmes questions et les mêmes numéros de passage
+que dans le rejeu avec extraits ciblés. La consigne ajoutée demande une
+lecture de contrôle et une lecture témoin avec la même identité, puis la
+distinction entre code de sortie et statut HTTP. Les métadonnées de
+génération ne figurent pas dans les JSON transmis.
+
+| Critère | Question principale | Variante autonome |
+| --- | --- | --- |
+| Permissions | Incomplet. La réponse distingue les permissions et relie `ReadAll` à `DefaultReader`. Elle annonce un refus hors périmètre sans préciser que le périmètre effectif de `DefaultReader` peut aller au-delà du dossier initial et rendre le fichier témoin lisible. | Satisfait. La réponse distingue les permissions d’élément et de dossier et explique l’accès potentiel via `ReadAll` et `DefaultReader`. |
+| Résultat observé | Incomplet. La réponse compare maintenant le succès et le refus avec la même identité et les mêmes droits. Elle ne précise toujours pas que le code de sortie `0` ne fournit aucun statut HTTP. | Incomplet. Elle donne maintenant les résultats attendus de deux contrôles avec le même compte et les mêmes droits, mais propose une lecture du dossier voisin au lieu de la lecture du fichier témoin. |
+| Citations | Incomplet. Les sources sur `Read` et l’héritage sont citées. Aucune citation n’appuie la méthode d’accès direct. | Incomplet. Les sources sur `Read` et l’héritage sont citées. La méthode de lecture directe n’est toujours pas sourcée. |
+
+**Verdict.** Question principale non validée (0 critère entièrement
+satisfait sur 3). Variante non validée (1 sur 3). Le protocole est mieux
+décrit dans cette passe, mais les omissions restent visibles. Le prochain
+essai peut demander une réponse structurée en trois parties, correspondant
+aux permissions, aux deux lectures de fichiers et aux sources. Garder les
+mêmes questions et passages pour évaluer ce seul changement de consigne.
