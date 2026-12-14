@@ -260,3 +260,7 @@ Le protocole de rejeu fixe la configuration de référence, une variante OneLake
 ## 2026-12-14 — RAG-01, premier résultat sur le Worker local
 
 Le mainteneur a obtenu une réponse rédigée après le passage à `gpt-5.4-mini` avec `reasoning_effort` à `low`. Sur la question principale, la réponse s’abstient et aucun des trois critères OneLake n’est satisfait. La recherche a présenté des extraits DP-700. La présence de la documentation Microsoft dans le corpus interrogé et les réglages de recherche effectifs restent à vérifier avant de poursuivre le rejeu. [Résultat local](evaluations/RAG-01-permissions-onelake.md#premier-résultat-avec-wrangler-en-local)
+
+## 2026-12-14 — RAG-01, question principale avec le corpus Microsoft local
+
+Une copie locale du Worker a accédé aux 163 passages Microsoft déjà indexés dans `dp700`. La question principale a retrouvé trois extraits Microsoft au seuil vectoriel de 0,80. La réponse omet encore le lien `ReadAll` et `DefaultReader` ainsi que le contrôle positif avec le code de sortie `0`. La source citée sur les opérations de gestion ne justifie pas le `403` de la lecture témoin. La question principale reste non validée. La suite est la variante autonome dans la même configuration. [Évaluation du résultat](evaluations/RAG-01-permissions-onelake.md#question-principale-avec-le-corpus-microsoft-en-local)
