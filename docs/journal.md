@@ -292,3 +292,7 @@ Avec les mêmes questions et les mêmes extraits, la nouvelle consigne a donné 
 ## 2026-12-14 — RAG-01, traçabilité du comparatif de consigne
 
 Le journal Wrangler confirme deux réponses `200` et deux fins `stop` avec `gpt-5.4-mini-2026-03-17`, le même modèle que lors du rejeu de référence. La principale a consommé 252 jetons en sortie et la variante 380. Les verdicts demeurent non validés. [Comparatif et traces](evaluations/RAG-01-permissions-onelake.md#comparatif-de-consigne-avec-les-mêmes-extraits)
+
+## 2026-12-14 — RAG-01, questions OneLake avec trois extraits ciblés
+
+Les deux réponses distinguent correctement `Read` sur l’élément, le rôle sur le dossier et `ReadAll` via `DefaultReader`. Les contrôles de lecture et les citations restent incomplets. Chaque question satisfait entièrement un critère sur trois. Le prochain essai garde les extraits et précise la consigne sur le contrôle positif, le témoin et leurs résultats. [Rejeu avec extraits ciblés](evaluations/RAG-01-permissions-onelake.md#rejeu-avec-trois-extraits-ciblés)

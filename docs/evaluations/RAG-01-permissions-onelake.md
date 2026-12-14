@@ -560,3 +560,26 @@ question. Le prochain essai conserve la consigne comparée et fournit des
 extraits ciblés sur `Read` au niveau de l’élément, la portée du rôle sur les
 dossiers et l’accès direct par API. Les statuts particuliers des lectures
 viennent du scénario. [Autorisations et rôles](https://learn.microsoft.com/fr-fr/fabric/onelake/security/get-started-security) · [Héritage des permissions](https://learn.microsoft.com/fr-fr/fabric/onelake/security/data-access-control-model) · [API OneLake](https://learn.microsoft.com/fr-fr/fabric/onelake/onelake-access-api)
+
+### Rejeu avec trois extraits ciblés
+
+Les deux JSON contiennent les mêmes questions et la même consigne que le
+comparatif précédent. Les trois numéros de passage transmis correspondent,
+d’après le relevé du corpus, aux autorisations d’élément, à l’héritage des
+permissions sur les dossiers et à la connexion à OneLake par les API ADLS
+ou Blob. La trace de génération n’accompagne pas ces fichiers. [Autorisations et rôles](https://learn.microsoft.com/fr-fr/fabric/onelake/security/get-started-security) · [Héritage](https://learn.microsoft.com/fr-fr/fabric/onelake/security/data-access-control-model) · [API OneLake](https://learn.microsoft.com/fr-fr/fabric/onelake/onelake-access-api)
+
+| Critère | Question principale | Variante autonome |
+| --- | --- | --- |
+| Permissions | Satisfait. La réponse distingue `Read` sur l’élément, le rôle sur le dossier et l’accès potentiel via `ReadAll` et `DefaultReader`. | Satisfait. Elle explique les mêmes distinctions et l’héritage sur le dossier autorisé. |
+| Résultat observé | Incomplet. La réponse interprète `0` comme un succès et `403` comme un refus. Elle n’explicite ni le rôle du succès comme contrôle positif avec la même identité ni le fait que `0` ne donne pas le statut HTTP. | Incomplet. Elle propose de retirer des droits et de vérifier à nouveau l’interface. Il manque les deux lectures directes avec la même identité et leurs résultats attendus. |
+| Citations | Incomplet. Les passages sur les permissions et l’héritage appuient la réponse. La citation sur la connexion à OneLake figure à la suite du `403` observé. Elle étaye la méthode d’accès, sans établir le statut de la lecture témoin. | Incomplet. Les permissions et l’héritage sont sourcés. La lecture directe et sa source sont absentes de la réponse. |
+
+**Verdict.** Un critère sur trois est entièrement satisfait dans chaque
+réponse. Les deux questions restent non validées. Pour le prochain essai,
+conserver les trois passages et préciser la consigne sur les contrôles de
+lecture. Le test doit comparer le fichier autorisé et le fichier témoin
+avec la même identité et les mêmes droits, distinguer code de sortie et
+statut HTTP, et relier la citation à la méthode d’accès. Les résultats
+observés viennent du scénario. Les résultats de tests proposés restent
+présentés comme attendus.
