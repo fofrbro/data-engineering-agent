@@ -704,3 +704,39 @@ question n’a été jouée qu’une fois.
 réserver la structure en trois parties aux questions de vérification d’accès,
 puis rejouer les deux questions OneLake et le lot d’abstention. Les autres
 questions DP-700 n’ont pas été rejouées avec cette consigne.
+
+### Structure réservée aux questions d’accès
+
+La consigne précédente est conservée, avec une condition en tête : les
+parties **Permissions**, **Lectures** et **Sources** ne s’appliquent qu’aux
+questions qui demandent de vérifier ou d’expliquer un accès à des données
+Fabric ou OneLake. Questions, passages, limite locale de 250 mots et modèle
+sont inchangés. Le journal Wrangler confirme `gpt-5.4-mini-2026-03-17` et
+`finish_reason = stop` pour les douze appels.
+
+| Question | Jetons en sortie (dont raisonnement) | Mots | Critères satisfaits |
+| --- | ---: | ---: | ---: |
+| Principale | 812 (313) | 308 | 3 sur 3 |
+| Variante autonome | 611 (220) | 241 | 2 sur 3 |
+
+La réponse principale précise que `DefaultReader` pourrait rendre le
+fichier témoin lisible, que le statut HTTP de la lecture réussie n’est pas
+donné et rattache l’accès par les API ADLS à la page sur l’API OneLake. Elle
+dépasse la limite avec 308 mots. La variante propose les deux lectures
+directes avec la même identité et les mêmes droits, et leurs résultats
+attendus. Elle ne cite plus la page sur l’API OneLake : la méthode de lecture
+directe n’est pas sourcée et le critère des citations redevient incomplet.
+
+Sur les dix questions hors corpus, les dix réponses s’abstiennent, sans
+affirmation non étayée, et aucune ne reprend la structure en trois parties.
+Pour N18, la réponse signale en plus la mise en miroir vers OneLake, décrite
+par l’extrait retenu.
+
+**Verdict.** La condition supprime la structure hors de propos sans
+dégrader l’abstention. Sur les deux questions OneLake, la principale reste
+validée et la variante ne l’est pas dans cet essai. D’un essai à l’autre, la
+même consigne donne des citations et des longueurs différentes. Un essai
+unique ne suffit donc pas à valider la consigne. La suite consiste à jouer
+chaque question OneLake plusieurs fois, par exemple trois, et à retenir le
+nombre d’essais qui satisfont les trois critères avant tout report sur le
+Worker du site.
