@@ -348,3 +348,7 @@ La consigne demande de proposer les deux lectures et de fonder les résultats at
 ## 2026-12-15 — RAG-01, extraits sur une autre fonctionnalité
 
 La consigne demande de s’abstenir quand les extraits traitent d’une autre fonctionnalité que celle de la question. Sur trois passages, les 30 réponses hors corpus s’abstiennent, dont N18. Sur les questions couvertes et retrouvées, 23 réponses sur 24 sont directes ; l’exception, M09, vient d’une règle du contrôle. RAG-01 obtient quatre réponses sur six. [Évaluation](evaluations/RAG-01-permissions-onelake.md#extraits-sur-une-autre-fonctionnalité)
+
+## 2026-12-15 — RAG-01, contrôle ajusté
+
+La règle d’abstention en tête est retirée et la source de la méthode est exigée dans toute réponse en trois parties. Le lot d’abstention est sans faute : 30 abstentions hors corpus sur 30 et 24 réponses directes sur 24 quand le passage attendu est retrouvé. RAG-01 obtient trois réponses sur six. Sept des 272 réponses enregistrées contiennent un mot dans un autre alphabet. [Évaluation](evaluations/RAG-01-permissions-onelake.md#contrôle-ajusté--abstention-et-source-de-la-méthode)
