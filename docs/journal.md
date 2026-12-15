@@ -344,3 +344,7 @@ Trois règles s’ajoutent au contrôle. Hors réseau, elles refusent les deux v
 ## 2026-12-15 — RAG-01, consigne précisée pour le cas sans lecture
 
 La consigne demande de proposer les deux lectures et de fonder les résultats attendus sur le rôle OneLake du dossier. Cinq réponses sur six satisfont les trois critères. L’abstention est de neuf sur dix : N18 présente la mise en miroir comme la réponse, sans réserve, ce que le contrôle ne peut pas voir. [Évaluation](evaluations/RAG-01-permissions-onelake.md#consigne-précisée-pour-le-cas-sans-lecture)
+
+## 2026-12-15 — RAG-01, extraits sur une autre fonctionnalité
+
+La consigne demande de s’abstenir quand les extraits traitent d’une autre fonctionnalité que celle de la question. Sur trois passages, les 30 réponses hors corpus s’abstiennent, dont N18. Sur les questions couvertes et retrouvées, 23 réponses sur 24 sont directes ; l’exception, M09, vient d’une règle du contrôle. RAG-01 obtient quatre réponses sur six. [Évaluation](evaluations/RAG-01-permissions-onelake.md#extraits-sur-une-autre-fonctionnalité)
