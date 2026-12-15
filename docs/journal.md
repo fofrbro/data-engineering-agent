@@ -316,3 +316,7 @@ Une condition limite la structure Permissions, Lectures et Sources aux questions
 ## 2026-12-15 — RAG-01, stabilité sur trois essais
 
 Les deux questions OneLake ont été jouées trois fois avec la même consigne. La principale satisfait les trois critères dans un essai sur trois, la variante aussi. Les écarts portent sur les citations et la mention de la même identité. La principale dépasse 250 mots à chaque essai. Suite proposée : un contrôle déterministe de la longueur et de la source de la lecture directe. [Évaluation](evaluations/RAG-01-permissions-onelake.md#stabilité-sur-trois-essais)
+
+## 2026-12-15 — RAG-01, contrôle par code après génération
+
+Le rejeu local contrôle désormais chaque réponse structurée : longueur, source de la lecture directe, citations des résultats observés et mention de la même identité. Une réponse en défaut est renvoyée une fois au modèle avec la liste des défauts. Sur trois essais, trois réponses sur six satisfont les trois critères, contre deux sur six sans contrôle. Les dix questions hors corpus restent des abstentions. [Évaluation](evaluations/RAG-01-permissions-onelake.md#contrôle-par-code-après-génération)
