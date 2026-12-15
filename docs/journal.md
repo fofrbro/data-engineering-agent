@@ -320,3 +320,7 @@ Les deux questions OneLake ont été jouées trois fois avec la même consigne. 
 ## 2026-12-15 — RAG-01, contrôle par code après génération
 
 Le rejeu local contrôle désormais chaque réponse structurée : longueur, source de la lecture directe, citations des résultats observés et mention de la même identité. Une réponse en défaut est renvoyée une fois au modèle avec la liste des défauts. Sur trois essais, trois réponses sur six satisfont les trois critères, contre deux sur six sans contrôle. Les dix questions hors corpus restent des abstentions. [Évaluation](evaluations/RAG-01-permissions-onelake.md#contrôle-par-code-après-génération)
+
+## 2026-12-15 — RAG-01, contrôle étendu et limite de longueur
+
+Le contrôle après génération vérifie aussi `DefaultReader`, la limite du code de sortie et le fichier témoin. Quatre réponses sur six satisfont les trois critères, mais cinq dépassent 250 mots. Une réponse attribue le scénario au titulaire du site. Les dix questions hors corpus restent des abstentions. La limite de longueur est à arbitrer avec le mainteneur. [Évaluation](evaluations/RAG-01-permissions-onelake.md#contrôle-étendu-à-defaultreader-au-code-de-sortie-et-au-témoin)
