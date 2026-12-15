@@ -91,6 +91,8 @@ Le mainteneur a retenu un seuil de réécriture à 350 mots, la consigne restant
 
 Trois règles sur le dossier, le statut HTTP et l’effet de `DefaultReader` sont ajoutées. La principale satisfait les trois critères aux neuf derniers essais ; la variante une fois sur trois au dernier rejeu, avec de nouveaux défauts. Suite proposée : préciser la consigne pour le cas sans lecture effectuée (proposer les deux lectures, fonder le résultat attendu sur le rôle OneLake du dossier) plutôt qu’ajouter des règles. [Trois règles](evaluations/RAG-01-permissions-onelake.md#dossier-statut-http-et-effet-de-defaultreader)
 
+Avec la consigne précisée pour le cas sans lecture, cinq réponses sur six satisfont les trois critères. L’abstention est de neuf sur dix : N18 recommande la mise en miroir sans réserve. Suite proposée : demander dans la consigne générale de signaler d’abord que les extraits traitent d’une autre fonctionnalité, puis rejouer plusieurs fois le lot d’abstention avec des questions couvertes par le corpus. [Consigne sans lecture](evaluations/RAG-01-permissions-onelake.md#consigne-précisée-pour-le-cas-sans-lecture)
+
 ### DE-07 — Calcul KQL et acheminement Eventstream validés dans Fabric
 
 Le rejeu Python confirme 5 000 centimes pour la première fenêtre et 4 999 pour la seconde. Le mainteneur a obtenu le verdict KQL `VALIDÉ` dans Fabric aux quatre instants de référence, avec huit lignes observées, huit attendues, zéro différence et trois lignes répondant au seuil pour la même fenêtre. [Procédure Fabric](specifications/DE-07-observabilite-rti.md#vérifier-le-résultat-dans-fabric)
