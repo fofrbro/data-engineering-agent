@@ -772,3 +772,52 @@ lecture directe, se prête à un contrôle déterministe. La suite proposée
 consiste à vérifier par code, après génération, la longueur et la présence
 de la source de la lecture directe. Ce contrôle ne remplace pas la grille
 de relecture.
+
+### Contrôle par code après génération
+
+Le script de rejeu local vérifie maintenant chaque réponse structurée
+après génération, avec quatre règles déterministes : au plus 250 mots,
+citation dans Sources de l’extrait qui décrit les API ADLS et Blob quand
+la partie Lectures propose une lecture directe, aucune citation de cet
+extrait sur une ligne de Lectures qui donne le `403` ou le code de sortie,
+et mention de la même identité et des mêmes droits. En cas de défaut, le
+script renvoie la réponse au modèle avec la liste des défauts, une seule
+fois, puis contrôle la réponse corrigée. Les réponses sans structure,
+comme les abstentions, ne sont pas corrigées. Avant tout appel au modèle,
+les règles ont été appliquées aux huit réponses des essais précédents.
+Elles retrouvent les écarts relevés à la relecture, et sont un peu plus
+strictes sur un point : une réponse qui dit « même compte » sans « mêmes
+droits » est refusée. Une simulation sans réseau a vérifié la correction
+unique et l’absence de correction pour une réponse valide ou une
+abstention.
+
+Les deux questions OneLake ont ensuite été jouées trois fois. Les six
+premières réponses présentaient toutes au moins un défaut et ont été
+renvoyées au modèle. Après correction, le contrôle accepte quatre
+réponses sur six. Chaque correction coûte un appel de plus, d’environ
+2 500 jetons en entrée et 400 en sortie.
+
+| Essai | Principale : mots | Principale : critères | Variante : mots | Variante : critères |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 242 | 3 sur 3 | 250 | 3 sur 3 |
+| 2 | 259 | 2 sur 3 | 234 | 2 sur 3 |
+| 3 | 244 | 2 sur 3 | 233 | 3 sur 3 |
+
+Dans l’essai 2, la principale reste au-dessus de 250 mots et ne dit pas
+que le code de sortie `0` ne fournit aucun statut HTTP. La variante est
+acceptée par le contrôle mais n’explique plus l’effet de `DefaultReader`
+dans la partie Permissions, et propose de lire le dossier voisin plutôt
+qu’un fichier témoin. Dans l’essai 3, la principale corrigée a perdu la
+citation de la page sur l’API OneLake. Dans l’essai 1, la principale note
+les résultats observés `[scenario]`, une marque qui n’est pas un extrait.
+
+Sur les dix questions hors corpus, les dix réponses s’abstiennent, sans
+structure en trois parties, et aucune n’a déclenché de correction.
+
+**Verdict.** Le contrôle porte le taux de réponses validées de deux sur
+six à trois sur six sur les trois essais, et ramène cinq réponses sur six
+sous 250 mots. Il ne vérifie ni l’effet de `DefaultReader` ni la limite du
+code de sortie, et une correction peut retirer un élément juste. La suite
+proposée consiste à ajouter ces deux règles, à faire contrôler aussi les
+éléments présents dans la première réponse, puis à rejouer les trois
+essais.
