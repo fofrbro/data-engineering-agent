@@ -93,6 +93,8 @@ Trois règles sur le dossier, le statut HTTP et l’effet de `DefaultReader` son
 
 Avec la consigne précisée pour le cas sans lecture, cinq réponses sur six satisfont les trois critères. L’abstention est de neuf sur dix : N18 recommande la mise en miroir sans réserve. Suite proposée : demander dans la consigne générale de signaler d’abord que les extraits traitent d’une autre fonctionnalité, puis rejouer plusieurs fois le lot d’abstention avec des questions couvertes par le corpus. [Consigne sans lecture](evaluations/RAG-01-permissions-onelake.md#consigne-précisée-pour-le-cas-sans-lecture)
 
+Avec la consigne sur les extraits traitant d’une autre fonctionnalité, les 30 réponses hors corpus s’abstiennent, dont N18 ; 23 réponses couvertes sur 24 sont directes et RAG-01 obtient quatre réponses sur six. Suite proposée : retirer du contrôle la règle d’abstention en tête, qui a dégradé M09, et exiger la source de la méthode de lecture dans tous les cas. À examiner séparément : la recherche ne retrouve pas le passage attendu pour P02 et P08. [Autre fonctionnalité](evaluations/RAG-01-permissions-onelake.md#extraits-sur-une-autre-fonctionnalité)
+
 ### DE-07 — Calcul KQL et acheminement Eventstream validés dans Fabric
 
 Le rejeu Python confirme 5 000 centimes pour la première fenêtre et 4 999 pour la seconde. Le mainteneur a obtenu le verdict KQL `VALIDÉ` dans Fabric aux quatre instants de référence, avec huit lignes observées, huit attendues, zéro différence et trois lignes répondant au seuil pour la même fenêtre. [Procédure Fabric](specifications/DE-07-observabilite-rti.md#vérifier-le-résultat-dans-fabric)
