@@ -79,6 +79,8 @@ Avec la structure réservée aux questions d’accès, les dix questions hors co
 
 Sur trois essais supplémentaires avec la même consigne, la principale satisfait les trois critères une fois et la variante une fois. Avec l’essai précédent, cela donne deux sur quatre et un sur quatre. La source de la lecture directe manque souvent dans la variante et la principale dépasse toujours 250 mots. Suite proposée : vérifier par code, après génération, la longueur et la citation de la page sur l’API OneLake quand une lecture directe est proposée, puis rejouer les trois essais. Le report sur le Worker du site reste à décider avec le mainteneur. [Stabilité](evaluations/RAG-01-permissions-onelake.md#stabilité-sur-trois-essais)
 
+Un contrôle par code après génération, avec une correction unique, porte les réponses validées à trois sur six sur trois essais et garde dix abstentions sur dix. Il ne vérifie pas encore l’effet de `DefaultReader` ni la limite du code de sortie, et une correction peut retirer un élément juste. Suite proposée : ajouter ces deux règles, vérifier que la correction conserve les éléments déjà acceptés, puis rejouer les trois essais. [Contrôle après génération](evaluations/RAG-01-permissions-onelake.md#contrôle-par-code-après-génération)
+
 ### DE-07 — Calcul KQL et acheminement Eventstream validés dans Fabric
 
 Le rejeu Python confirme 5 000 centimes pour la première fenêtre et 4 999 pour la seconde. Le mainteneur a obtenu le verdict KQL `VALIDÉ` dans Fabric aux quatre instants de référence, avec huit lignes observées, huit attendues, zéro différence et trois lignes répondant au seuil pour la même fenêtre. [Procédure Fabric](specifications/DE-07-observabilite-rti.md#vérifier-le-résultat-dans-fabric)
