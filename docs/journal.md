@@ -340,3 +340,7 @@ Le contrôle ne demande plus de réécriture pour la longueur qu’au-delà de 3
 ## 2026-12-15 — RAG-01, dossier, statut HTTP et effet de DefaultReader
 
 Trois règles s’ajoutent au contrôle. Hors réseau, elles refusent les deux variantes fautives précédentes ; pendant le rejeu, aucune ne s’est déclenchée. La principale satisfait les trois critères aux trois essais, la variante une fois sur trois, avec de nouveaux défauts. La suite passe par la consigne plutôt que par d’autres règles. [Évaluation](evaluations/RAG-01-permissions-onelake.md#dossier-statut-http-et-effet-de-defaultreader)
+
+## 2026-12-15 — RAG-01, consigne précisée pour le cas sans lecture
+
+La consigne demande de proposer les deux lectures et de fonder les résultats attendus sur le rôle OneLake du dossier. Cinq réponses sur six satisfont les trois critères. L’abstention est de neuf sur dix : N18 présente la mise en miroir comme la réponse, sans réserve, ce que le contrôle ne peut pas voir. [Évaluation](evaluations/RAG-01-permissions-onelake.md#consigne-précisée-pour-le-cas-sans-lecture)
