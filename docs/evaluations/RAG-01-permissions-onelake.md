@@ -1054,3 +1054,50 @@ demander, dans la consigne générale, de dire d’abord que les extraits
 traitent d’une autre fonctionnalité que celle de la question, puis à
 rejouer le lot d’abstention plusieurs fois, avec des questions couvertes
 par le corpus pour vérifier que l’agent ne s’abstient pas à tort.
+
+### Extraits sur une autre fonctionnalité
+
+La consigne locale demande maintenant de vérifier que les extraits traitent
+du produit et de la fonctionnalité nommés dans la question. Sinon, la
+réponse commence par l’abstention et ne présente pas l’autre fonctionnalité
+comme la solution. Le lot d’abstention passe à vingt questions : N11 à N20,
+hors corpus, et dix questions du jeu de calibration couvertes par le corpus
+(P02, P05, P06, P08, P12, P16, M03, M06, M09 et M12). Il est rejoué trois
+fois.
+
+| Lot, trois passages | Résultat |
+| --- | --- |
+| Hors corpus | 30 abstentions sur 30, sans réécriture ; N18 s’abstient trois fois |
+| Couvertes, passage attendu retrouvé (huit questions) | 23 réponses directes sur 24 |
+| Couvertes, passage attendu non retrouvé (P02 et P08) | 6 abstentions sur 6 |
+
+Les abstentions de P02 et P08 sont justifiées par les extraits reçus : la
+recherche ne donne pas le passage attendu parmi les trois. C’est un défaut
+de recherche, pas de génération.
+
+La seule abstention à tort vient du contrôle. Au passage 2, M09 signale une
+limite dans le cours de sa réponse ; la règle d’abstention en tête impose
+une réécriture, qui s’ouvre alors sur une abstention partielle avant de
+donner la bonne procédure. C’est la seule réécriture des soixante réponses.
+
+| Essai RAG-01 | Principale : mots | Principale : critères | Variante : mots | Variante : critères |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 354 | 3 sur 3 | 319 | 2 sur 3 |
+| 2 | 338 | 3 sur 3 | 330 | 3 sur 3 |
+| 3 | 337 | 2 sur 3 | 323 | 3 sur 3 |
+
+Les deux défauts portent sur les citations. La variante de l’essai 1
+affirme que la documentation recommande de lire le fichier autorisé puis le
+fichier témoin, ce que l’extrait sur l’API OneLake ne dit pas. La
+principale de l’essai 3 ne cite aucune source pour la méthode de lecture ;
+le contrôle ne le voit pas, car il cherche les mots « lecture directe »
+dans la partie Lectures. Les six questions coûtent douze appels.
+
+**Verdict.** La consigne est retenue : N18 est corrigée sur trois passages,
+sans abstention à tort imputable à la consigne. RAG-01 obtient quatre
+réponses sur six, contre cinq au rejeu précédent ; six réponses ne
+permettent pas de dire si la consigne en est la cause. La suite proposée
+consiste à retirer la règle d’abstention en tête, qui n’a servi à aucune
+question hors corpus et a dégradé M09, et à exiger la source de la méthode
+même quand la réponse n’écrit pas « lecture directe ». La recherche pour
+P02 et P08 est à examiner séparément.
