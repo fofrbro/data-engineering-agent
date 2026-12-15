@@ -87,6 +87,8 @@ Le mainteneur a retenu une limite locale de 300 mots. La variante est alors vali
 
 Avec les règles sur le code de sortie du témoin et sur l’abstention en tête, les six réponses finales satisfont les trois critères et l’abstention revient à dix sur dix. Cinq réponses sur six dépassent encore 300 mots, et chaque question d’accès coûte deux appels. Décision attendue du mainteneur : ajouter une passe de raccourcissement ou accepter ces longueurs. [Code de sortie du témoin](evaluations/RAG-01-permissions-onelake.md#code-de-sortie-du-témoin-et-abstention-en-tête)
 
+Le mainteneur a retenu un seuil de réécriture à 350 mots, la consigne restant à 300. Les six questions coûtent neuf appels au lieu de douze, mais deux variantes acceptées sans réécriture échouent à la relecture : quatre réponses sur six satisfont les trois critères. Suite proposée : refuser par code un dossier comme cible du contrôle négatif, une citation rattachée au statut HTTP et une mention de `DefaultReader` sans effet sur le périmètre, puis rejouer. [Seuil de 350 mots](evaluations/RAG-01-permissions-onelake.md#seuil-de-réécriture-à-350-mots)
+
 ### DE-07 — Calcul KQL et acheminement Eventstream validés dans Fabric
 
 Le rejeu Python confirme 5 000 centimes pour la première fenêtre et 4 999 pour la seconde. Le mainteneur a obtenu le verdict KQL `VALIDÉ` dans Fabric aux quatre instants de référence, avec huit lignes observées, huit attendues, zéro différence et trois lignes répondant au seuil pour la même fenêtre. [Procédure Fabric](specifications/DE-07-observabilite-rti.md#vérifier-le-résultat-dans-fabric)

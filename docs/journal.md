@@ -332,3 +332,7 @@ La limite locale passe à 300 mots et le contrôle refuse l’attribution d’un
 ## 2026-12-15 — RAG-01, code de sortie du témoin et abstention en tête
 
 Le contrôle refuse un code de sortie attribué au fichier témoin et exige qu’une réponse qui s’abstient commence par l’abstention. Les six réponses finales satisfont les trois critères et l’abstention revient à dix sur dix, mais cinq réponses sur six dépassent 300 mots. [Évaluation](evaluations/RAG-01-permissions-onelake.md#code-de-sortie-du-témoin-et-abstention-en-tête)
+
+## 2026-12-15 — RAG-01, seuil de réécriture à 350 mots
+
+Le contrôle ne demande plus de réécriture pour la longueur qu’au-delà de 350 mots ; les six questions coûtent neuf appels au lieu de douze. La principale satisfait les trois critères aux trois essais, mais deux variantes acceptées sans réécriture échouent à la relecture : quatre réponses sur six au total. [Évaluation](evaluations/RAG-01-permissions-onelake.md#seuil-de-réécriture-à-350-mots)

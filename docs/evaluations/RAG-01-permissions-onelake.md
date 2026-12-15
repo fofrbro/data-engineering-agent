@@ -939,3 +939,42 @@ réponse, même quand le dépassement figure dans la liste des points à
 corriger. La décision suivante revient au mainteneur : ajouter une passe
 de raccourcissement, au prix d’un troisième appel, ou accepter ces
 longueurs pour les questions d’accès.
+
+### Seuil de réécriture à 350 mots
+
+La consigne au modèle reste à 300 mots, mais le contrôle ne demande plus
+de réécriture pour la longueur qu’au-delà de 350 mots. Hors réseau, ce
+seuil accepte les dix réponses finales des deux rejeux précédents, de 277 à
+345 mots.
+
+| Essai | Principale : mots | Principale : critères | Variante : mots | Variante : critères |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 327 | 3 sur 3 | 338 | 1 sur 3 |
+| 2 | 357 | 3 sur 3 | 300 | 2 sur 3 |
+| 3 | 341 | 3 sur 3 | 356 | 3 sur 3 |
+
+Trois premières réponses passent le contrôle sans réécriture ; les six
+questions coûtent neuf appels au lieu de douze. Deux réponses finales
+dépassent 350 mots de six ou sept mots.
+
+La principale satisfait les trois critères aux trois essais. En revanche,
+deux variantes acceptées par le code sans réécriture échouent à la
+relecture :
+
+- essai 1 : le contrôle négatif propose aussi d’« ouvrir ce dossier
+  voisin », et l’extrait [2] est cité pour dire que le statut HTTP n’est pas
+  donné ;
+- essai 2 : `DefaultReader` est cité sans dire qu’il peut élargir le
+  périmètre lisible.
+
+Au rejeu précédent, les six premières réponses avaient un défaut repéré par
+le code, et la réécriture corrigeait aussi ces points au passage. Le
+résultat de six sur six tenait donc en partie à cette réécriture
+systématique.
+
+**Verdict.** Le seuil de 350 mots économise des appels sans perte sur la
+principale. Il montre que le contrôle ne couvre pas tous les critères :
+quatre réponses sur six les satisfont à la relecture. La suite proposée
+consiste à refuser par code un dossier proposé comme cible du contrôle
+négatif, une citation rattachée au statut HTTP et une mention de
+`DefaultReader` sans effet sur le périmètre, puis à rejouer.
