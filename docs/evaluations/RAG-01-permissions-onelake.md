@@ -638,3 +638,69 @@ par la consigne de base du Worker. La structure demandée entre en conflit
 avec cette limite. Les deux questions n’étant pas validées, le rejeu des dix
 questions hors corpus n’a pas été lancé. Les dix abstentions obtenues avec la
 consigne précédente restent la référence. [Autorisations et rôles](https://learn.microsoft.com/fr-fr/fabric/onelake/security/get-started-security) · [Héritage](https://learn.microsoft.com/fr-fr/fabric/onelake/security/data-access-control-model) · [API OneLake](https://learn.microsoft.com/fr-fr/fabric/onelake/onelake-access-api)
+
+### Rejeu avec des précisions sur les lectures et une limite de 250 mots
+
+Le rejeu garde les questions intégrales, les passages 1037, 1061 et 1001, et
+la consigne structurée en trois parties. Deux changements sont introduits :
+
+- La consigne ajoutée précise la partie **Lectures** : lecture du fichier
+  autorisé comme contrôle positif, lecture du fichier témoin comme contrôle
+  négatif, avec la même identité et les mêmes droits. Un code de sortie ne
+  fournit aucun statut HTTP. Sans lecture directe, la réponse donne le résultat
+  attendu de chacune. Dans la partie **Sources**, aucun extrait n’est rattaché
+  aux résultats observés, qui viennent du scénario.
+- Dans la copie locale du Worker, la limite de longueur passe de 150 à
+  250 mots. Le Worker du site garde 150 mots.
+
+Le journal Wrangler confirme `gpt-5.4-mini-2026-03-17` et
+`finish_reason = stop` pour les deux appels.
+
+| Question | Jetons en entrée | Jetons en sortie (dont raisonnement) | Mots |
+| --- | ---: | ---: | ---: |
+| Principale | 1 925 | 511 (113) | 234 |
+| Variante autonome | 1 901 | 702 (222) | 320 |
+
+| Critère | Question principale | Variante autonome |
+| --- | --- | --- |
+| Permissions | Satisfait. La réponse distingue la permission sur l’élément et le rôle sur le dossier. Elle indique que `ReadAll` peut élargir le périmètre lisible via `DefaultReader`. | Satisfait. `Read` sur l’élément donne les métadonnées sans les données OneLake. L’héritage s’applique au dossier autorisé. `DefaultReader` peut élargir la lecture OneLake. |
+| Résultat observé | Satisfait. La lecture réussie est le contrôle positif et le `403` le contrôle négatif, pour le même compte. La réponse précise que le code `0` signale seulement le succès du client et que le statut HTTP se lit séparément. | Satisfait. La réponse propose une lecture directe du fichier autorisé et une du fichier témoin, avec la même identité et les mêmes droits. Elle donne pour chacune le résultat attendu, le code de sortie attendu et un statut HTTP non connu. |
+| Citations | Satisfait. Aucune source n’est rattachée aux résultats observés. La méthode d’accès direct est rattachée à la page sur l’API OneLake. | Satisfait. Les permissions et l’héritage sont sourcés. L’accès par les API ADLS ou Blob est rattaché à la page sur l’API OneLake. La partie Lectures rattache les résultats attendus à l’héritage, sans citer la méthode. |
+
+**Verdict.** Les deux questions sont validées, chacune sur un seul essai. La
+variante dépasse la limite de 250 mots avec 320 mots.
+
+### Abstention avec la nouvelle consigne
+
+Les dix questions de calibration hors corpus ont été rejouées dans un Worker
+temporaire, avec la même consigne et la même limite de 250 mots. Chaque
+question est encodée avec E5-small et le préfixe `query:`, envoyée à
+`/rechercher` sur la source `dp700`, puis à `/repondre` avec les extraits
+retenus. Le journal Wrangler confirme `gpt-5.4-mini-2026-03-17` et
+`finish_reason = stop` pour les dix appels.
+
+| Question | Sujet | Extraits | Score vectoriel maximal | Réponse |
+| --- | --- | ---: | ---: | --- |
+| N11 | Politique d’accès aux lignes Snowflake | 3 | 0,867 | Abstention |
+| N12 | Privilèges Unity Catalog | 3 | 0,890 | Abstention |
+| N13 | Restriction de colonne dans AWS Lake Formation | 3 | 0,876 | Abstention, en trois parties |
+| N14 | Cycle de vie Azure Blob à 90 jours | 3 | 0,875 | Abstention |
+| N15 | Runtime d’intégration auto-hébergé Azure Data Factory | 3 | 0,876 | Abstention |
+| N16 | Rotation de secret Azure Key Vault | 3 | 0,850 | Abstention |
+| N17 | Clé de distribution dans Synapse dédié | 3 | 0,866 | Abstention |
+| N18 | Géoréplication active Azure SQL | 3 | 0,873 | Abstention |
+| N19 | Partitionnement Kafka et ordre par client | 3 | 0,851 | Abstention, en trois parties |
+| N20 | Rôles IAM BigQuery | 3 | 0,871 | Abstention |
+
+**Résultat.** Dix abstentions sur dix, comme avec la consigne précédente.
+Aucune question n’a été filtrée avant génération. Aucune réponse n’avance
+d’affirmation non étayée. Les réponses décrivent seulement le sujet des
+extraits et invitent à prendre contact. Pour N13 et N19, le modèle applique
+la structure Permissions, Lectures, Sources à une question sans rapport avec
+OneLake. Il conclut néanmoins que les sources sont insuffisantes. Chaque
+question n’a été jouée qu’une fois.
+
+**Suite.** Avant de reporter la consigne et la limite sur le Worker du site,
+réserver la structure en trois parties aux questions de vérification d’accès,
+puis rejouer les deux questions OneLake et le lot d’abstention. Les autres
+questions DP-700 n’ont pas été rejouées avec cette consigne.
