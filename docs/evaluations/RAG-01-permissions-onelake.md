@@ -1017,3 +1017,40 @@ rejeu : ajouter une règle par défaut constaté ne converge pas. La suite
 proposée consiste à préciser la consigne pour le cas sans lecture
 effectuée : proposer les deux lectures et fonder le résultat attendu sur le
 rôle OneLake du dossier, pas sur `Read` au niveau de l’élément.
+
+### Consigne précisée pour le cas sans lecture
+
+La consigne locale demande maintenant, quand aucune lecture directe n’a été
+faite, de proposer les deux lectures et de fonder les résultats attendus
+sur le rôle OneLake du dossier, car `Read` sur l’élément ne donne pas accès
+aux données dans OneLake. Le contrôle après génération ne change pas.
+
+| Essai | Principale : mots | Principale : critères | Variante : mots | Variante : critères |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 346 | 3 sur 3 | 280 | 3 sur 3 |
+| 2 | 331 | 3 sur 3 | 333 | 2 sur 3 |
+| 3 | 310 | 3 sur 3 | 321 | 3 sur 3 |
+
+Les trois variantes proposent les deux lectures et fondent les résultats
+attendus sur le rôle du dossier : les deux défauts visés ont disparu. Dans
+l’essai 2, la partie Sources finit par évoquer un « résultat observé »
+alors qu’aucune lecture n’a été faite, et cite les trois extraits à cet
+endroit. Les six premières réponses avaient un défaut repéré par le code :
+les six questions coûtent douze appels.
+
+L’abstention est de neuf sur dix. N18 présente la mise en miroir vers
+OneLake comme la réponse à une question sur la géoréplication active, sans
+aucune réserve. La règle d’abstention en tête ne peut pas le voir : elle ne
+s’applique qu’aux réponses qui s’abstiennent quelque part. Ce n’est pas un
+cas isolé : dans les quatre lots passés depuis la limite de 300 mots, la
+première réponse à N18 ne commence jamais par l’abstention ; dans les
+quatre lots précédents, elle le faisait toujours. Le lien avec la limite
+n’est pas établi.
+
+**Verdict.** La consigne précisée est retenue : cinq réponses sur six
+satisfont les trois critères, contre quatre aux deux rejeux précédents. Le
+point faible est maintenant l’abstention. La suite proposée consiste à
+demander, dans la consigne générale, de dire d’abord que les extraits
+traitent d’une autre fonctionnalité que celle de la question, puis à
+rejouer le lot d’abstention plusieurs fois, avec des questions couvertes
+par le corpus pour vérifier que l’agent ne s’abstient pas à tort.
