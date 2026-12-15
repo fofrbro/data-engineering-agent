@@ -859,3 +859,41 @@ plus haute pour ces questions et une consigne plus courte, à faire passer
 les défauts de contenu avant la longueur pour retenir une réponse, et à
 ajouter une règle contre l’attribution d’une question DP-700 au titulaire
 du site.
+
+### Limite de 300 mots
+
+Le mainteneur a choisi de relever la limite locale à 300 mots. La règle 7
+du Worker local et le contrôle après génération passent à 300 mots ; le
+Worker du site garde 150 mots. Deux changements s’ajoutent au contrôle :
+une réponse structurée ne doit pas attribuer le scénario au titulaire du
+site, et le choix entre la première réponse et la réponse corrigée se fait
+d’abord sur les défauts de contenu, puis sur la longueur. Hors réseau, la
+nouvelle règle refuse la seule réponse fautive des essais précédents et ne
+touche aucune abstention.
+
+| Essai | Principale : mots | Principale : critères | Variante : mots | Variante : critères |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 306 | 3 sur 3 | 295 | 3 sur 3 |
+| 2 | 345 | 2 sur 3 | 277 | 3 sur 3 |
+| 3 | 288 | 2 sur 3 | 265 | 3 sur 3 |
+
+La variante satisfait les trois critères aux trois essais, sous 300 mots.
+La principale ne les satisfait qu’une fois et dépasse 300 mots dans deux
+essais. Dans l’essai 2, elle affirme que le statut HTTP de la lecture
+réussie est indiqué, alors que le scénario ne le donne pas. Dans l’essai 3,
+la réponse corrigée passe le contrôle mais invente un code de sortie `0`
+pour la lecture refusée du fichier témoin.
+
+Sur les dix questions hors corpus, neuf réponses s’abstiennent. Pour N18,
+la réponse commence par recommander la mise en miroir vers OneLake avant
+de reconnaître que les extraits ne décrivent pas la géoréplication active,
+et contient un mot dans un autre alphabet. Les essais précédents
+signalaient cette piste après l’abstention, sans la présenter comme la
+réponse.
+
+**Verdict.** La limite de 300 mots convient à la variante, validée trois
+fois sur trois. La principale reste instable et la correction peut y
+introduire une erreur de fait. L’abstention passe à neuf sur dix. La
+suite proposée consiste à refuser par code un code de sortie attribué à la
+lecture du fichier témoin, à exiger qu’une réponse hors corpus commence
+par l’abstention, puis à rejouer la principale et le lot d’abstention.
