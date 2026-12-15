@@ -821,3 +821,41 @@ code de sortie, et une correction peut retirer un élément juste. La suite
 proposée consiste à ajouter ces deux règles, à faire contrôler aussi les
 éléments présents dans la première réponse, puis à rejouer les trois
 essais.
+
+### Contrôle étendu à DefaultReader, au code de sortie et au témoin
+
+Trois règles s’ajoutent au contrôle après génération : `DefaultReader`
+doit apparaître dans Permissions ou Lectures, une réponse qui parle du code
+de sortie doit dire qu’il ne fournit aucun statut HTTP, et la seconde
+lecture doit viser un fichier témoin. La consigne de correction demande
+aussi de garder ce qui était juste, et le code ne retient la réponse
+corrigée que si elle a moins de défauts que la première. Hors réseau, les
+règles ont été appliquées aux seize réponses déjà notées. Deux d’entre
+elles étaient refusées à tort, avec `DefaultReader` placé dans Lectures et
+un statut HTTP « lu séparément » : les règles ont été assouplies pour
+suivre la relecture. La simulation a révélé un motif mal écrit pour
+« aucun statut HTTP », corrigé avant tout appel au modèle.
+
+| Essai | Principale : mots | Principale : critères | Variante : mots | Variante : critères |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 247 | 2 sur 3 | 298 | 3 sur 3 |
+| 2 | 286 | 3 sur 3 | 276 | 3 sur 3 |
+| 3 | 325 | 2 sur 3 | 285 | 3 sur 3 |
+
+Quatre réponses sur six satisfont les trois critères, contre trois avec le
+contrôle précédent, mais une seule reste sous 250 mots. Les corrections
+règlent les défauts de contenu et allongent la réponse : quatre réponses
+finales sur six n’ont plus que la longueur comme défaut. Dans l’essai 1,
+la principale corrigée dépassait 250 mots et le code a gardé la première,
+qui ne cite pas la page sur l’API OneLake. Dans l’essai 3, la principale
+rattache la limite du code de sortie à cette page et attribue le scénario
+au titulaire du site, ce que la consigne interdit pour une question DP-700.
+Les dix questions hors corpus donnent dix abstentions, sans correction.
+
+**Verdict.** Le contrôle étendu améliore le contenu mais ne tient pas la
+limite de 250 mots : une réponse complète demande entre 270 et 300 mots.
+La suite proposée consiste à choisir avec le mainteneur entre une limite
+plus haute pour ces questions et une consigne plus courte, à faire passer
+les défauts de contenu avant la longueur pour retenir une réponse, et à
+ajouter une règle contre l’attribution d’une question DP-700 au titulaire
+du site.
