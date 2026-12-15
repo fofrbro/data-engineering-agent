@@ -312,3 +312,7 @@ Avec des précisions sur les contrôles de lecture et une limite locale portée 
 ## 2026-12-15 — RAG-01, structure réservée aux questions d’accès
 
 Une condition limite la structure Permissions, Lectures et Sources aux questions d’accès Fabric ou OneLake. Les dix questions hors corpus donnent dix abstentions, sans structure hors de propos. La question principale reste validée. La variante ne cite plus la page sur l’API OneLake et repasse à deux critères sur trois. Le prochain essai répète chaque question OneLake pour mesurer la stabilité. [Évaluation](evaluations/RAG-01-permissions-onelake.md#structure-réservée-aux-questions-daccès)
+
+## 2026-12-15 — RAG-01, stabilité sur trois essais
+
+Les deux questions OneLake ont été jouées trois fois avec la même consigne. La principale satisfait les trois critères dans un essai sur trois, la variante aussi. Les écarts portent sur les citations et la mention de la même identité. La principale dépasse 250 mots à chaque essai. Suite proposée : un contrôle déterministe de la longueur et de la source de la lecture directe. [Évaluation](evaluations/RAG-01-permissions-onelake.md#stabilité-sur-trois-essais)

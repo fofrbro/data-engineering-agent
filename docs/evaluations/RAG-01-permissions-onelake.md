@@ -740,3 +740,35 @@ unique ne suffit donc pas à valider la consigne. La suite consiste à jouer
 chaque question OneLake plusieurs fois, par exemple trois, et à retenir le
 nombre d’essais qui satisfont les trois critères avant tout report sur le
 Worker du site.
+
+### Stabilité sur trois essais
+
+Les deux questions OneLake ont été jouées trois fois de suite avec la
+consigne de la section précédente, sans autre changement. Les six appels se
+terminent par `stop` avec `gpt-5.4-mini-2026-03-17`.
+
+| Essai | Principale : mots | Principale : critères | Variante : mots | Variante : critères |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 285 | 2 sur 3 | 244 | 3 sur 3 |
+| 2 | 311 | 3 sur 3 | 255 | 2 sur 3 |
+| 3 | 312 | 2 sur 3 | 243 | 2 sur 3 |
+
+Les trois réponses de chaque question décrivent correctement les
+permissions, y compris l’élargissement possible par `DefaultReader`. Les
+écarts portent sur les deux autres critères. Dans l’essai 1, la principale
+rattache des résultats observés et la limite du code de sortie `0` à la page
+sur l’API OneLake. Dans l’essai 3, elle ne dit pas que les deux lectures
+utilisent la même identité et les mêmes droits. Dans les essais 2 et 3, la
+variante ne cite pas la page sur l’API OneLake, donc la méthode de lecture
+directe n’est pas sourcée.
+
+La principale dépasse 250 mots à chaque essai, la variante une fois.
+
+**Verdict.** Avec l’essai de la section précédente, la principale satisfait
+les trois critères dans deux essais sur quatre et la variante dans un sur
+quatre. La consigne seule ne garantit ni les citations attendues ni la
+limite de longueur. Le défaut le plus fréquent, l’absence de source pour la
+lecture directe, se prête à un contrôle déterministe. La suite proposée
+consiste à vérifier par code, après génération, la longueur et la présence
+de la source de la lecture directe. Ce contrôle ne remplace pas la grille
+de relecture.

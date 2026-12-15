@@ -61,7 +61,7 @@ L’essai de volume a chargé 100 003 lignes en 101 lots sur chacun des parcours
 
 Toute validation de DE-06 sur une source distante dépendra d’un périmètre approuvé. [Plan d’action](plan-action-codex.md#suite-ordonnée-après-validation-de-de-01)
 
-### RAG-01 — Questions OneLake sur le Worker local, stabilité à mesurer
+### RAG-01 — Questions OneLake sur le Worker local, réponses instables
 
 Claude a terminé le calibrage du RAG DP-700 avec 40 candidats et un seuil de −1,0. Le filtre conserve 34 passages pertinents sur 34 et laisse passer 9 des 10 questions hors corpus proches du domaine. Les réponses générées avec Claude valident la variante OneLake. La question principale reste partielle car elle omet le rôle du code de sortie `0` comme contrôle positif. [Résultats du calibrage](evaluations/RAG-01-permissions-onelake.md#questions-hors-corpus-proches-du-domaine) · [Verdicts OneLake](evaluations/RAG-01-permissions-onelake.md#passage-à-40-candidats)
 
@@ -76,6 +76,8 @@ Avec une réponse structurée en trois parties (Permissions, Lectures, Sources),
 Avec des précisions sur les contrôles de lecture et une limite locale de 250 mots, les deux questions OneLake sont validées en local, chacune sur un seul essai. La variante atteint 320 mots. Avec la même consigne, les dix questions hors corpus donnent dix abstentions sur dix. Deux d’entre elles reprennent la structure en trois parties hors de propos. Le Worker du site garde la consigne d’origine et la limite de 150 mots. Suite proposée : limiter la structure aux questions de vérification d’accès, rejouer une fois les deux questions et le lot d’abstention pour confirmer, puis décider avec le mainteneur du report sur le Worker du site. [Questions validées](evaluations/RAG-01-permissions-onelake.md#rejeu-avec-des-précisions-sur-les-lectures-et-une-limite-de-250-mots) · [Abstention](evaluations/RAG-01-permissions-onelake.md#abstention-avec-la-nouvelle-consigne)
 
 Avec la structure réservée aux questions d’accès, les dix questions hors corpus donnent dix abstentions sans structure hors de propos. La question principale reste validée, mais la variante ne source plus la lecture directe dans cet essai. La validation dépend donc de l’essai. Suite proposée : jouer trois fois chaque question OneLake avec la même consigne, retenir le nombre d’essais valides et la longueur des réponses, puis décider avec le mainteneur du report sur le Worker du site. [Structure réservée](evaluations/RAG-01-permissions-onelake.md#structure-réservée-aux-questions-daccès)
+
+Sur trois essais supplémentaires avec la même consigne, la principale satisfait les trois critères une fois et la variante une fois. Avec l’essai précédent, cela donne deux sur quatre et un sur quatre. La source de la lecture directe manque souvent dans la variante et la principale dépasse toujours 250 mots. Suite proposée : vérifier par code, après génération, la longueur et la citation de la page sur l’API OneLake quand une lecture directe est proposée, puis rejouer les trois essais. Le report sur le Worker du site reste à décider avec le mainteneur. [Stabilité](evaluations/RAG-01-permissions-onelake.md#stabilité-sur-trois-essais)
 
 ### DE-07 — Calcul KQL et acheminement Eventstream validés dans Fabric
 
