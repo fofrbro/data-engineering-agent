@@ -1101,3 +1101,55 @@ consiste à retirer la règle d’abstention en tête, qui n’a servi à aucune
 question hors corpus et a dégradé M09, et à exiger la source de la méthode
 même quand la réponse n’écrit pas « lecture directe ». La recherche pour
 P02 et P08 est à examiner séparément.
+
+### Contrôle ajusté : abstention et source de la méthode
+
+Deux règles du contrôle changent. La règle d’abstention en tête est
+retirée : l’abstention relève de la consigne seule. La source de la méthode
+de lecture est exigée dans toute réponse en trois parties, même si elle
+n’écrit pas « lecture directe » ; le message de correction précise que
+l’extrait ne recommande pas de comparer deux fichiers. Sur 66 réponses
+enregistrées, la règle élargie n’en signale qu’une de plus : la principale
+fautive du rejeu précédent.
+
+| Lot, trois passages | Résultat |
+| --- | --- |
+| Hors corpus | 30 abstentions sur 30, dont N18 trois fois |
+| Couvertes, passage attendu retrouvé (huit questions) | 24 réponses directes sur 24 |
+| Couvertes, passage attendu non retrouvé (P02 et P08) | 6 abstentions sur 6 |
+
+Aucune des soixante réponses n’est réécrite. Au passage 1, M09 signale une
+limite en fin de réponse et garde son ouverture directe.
+
+| Essai RAG-01 | Principale : mots | Principale : critères | Variante : mots | Variante : critères |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 326 | 3 sur 3 | 374 | 3 sur 3 |
+| 2 | 349 | 3 sur 3 | 319 | 2 sur 3 |
+| 3 | 328 | 2 sur 3 | 302 | 2 sur 3 |
+
+Essai 2, variante : elle ne dit pas ce que prouve le masquage observé dans
+l’interface.
+
+Essai 3, principale : la réécriture corrige trois défauts mais perd la
+source de la méthode. Le contrôle le voit ; l’adaptateur ne permet qu’une
+seule réécriture.
+
+Essai 3, variante : elle cite l’extrait sur l’API OneLake pour dire que la
+méthode n’est pas détaillée. Le contrôle vérifie la présence du numéro, pas
+le sens de la phrase.
+
+Dans deux variantes, la précision ajoutée au message de correction est
+recopiée dans la réponse. Elle est à retirer du message. Les six questions
+coûtent onze appels.
+
+**Caractères étrangers.** Sept des 272 réponses finales enregistrées
+contiennent un mot dans un autre alphabet, dont quatre dans ce rejeu : les
+trois réponses à M09 et une à N14. Aucun contrôle ne le vérifie.
+
+**Verdict.** Le retrait de la règle d’abstention est retenu : il supprime la
+dégradation de M09 sans perdre d’abstention. RAG-01 obtient trois réponses
+sur six, contre quatre puis cinq aux rejeux précédents ; l’ajustement
+n’améliore pas ce cas. La suite proposée consiste à refuser les caractères
+d’un autre alphabet dans toutes les réponses, à retirer la précision
+recopiée et à permettre une seconde réécriture s’il reste un défaut de
+contenu.
