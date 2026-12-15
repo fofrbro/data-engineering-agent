@@ -308,3 +308,7 @@ Avec les mêmes questions, passages et consigne de contrôle, la structure Permi
 ## 2026-12-15 — RAG-01, questions OneLake validées en local
 
 Avec des précisions sur les contrôles de lecture et une limite locale portée à 250 mots, les deux questions OneLake satisfont les trois critères de la grille, chacune sur un seul essai. La variante atteint 320 mots. Les dix questions hors corpus ont été rejouées avec la même consigne : dix abstentions sur dix, sans affirmation non étayée. Deux réponses hors corpus reprennent toutefois la structure en trois parties. [Évaluation du rejeu](evaluations/RAG-01-permissions-onelake.md#rejeu-avec-des-précisions-sur-les-lectures-et-une-limite-de-250-mots) · [Abstention](evaluations/RAG-01-permissions-onelake.md#abstention-avec-la-nouvelle-consigne)
+
+## 2026-12-15 — RAG-01, structure réservée aux questions d’accès
+
+Une condition limite la structure Permissions, Lectures et Sources aux questions d’accès Fabric ou OneLake. Les dix questions hors corpus donnent dix abstentions, sans structure hors de propos. La question principale reste validée. La variante ne cite plus la page sur l’API OneLake et repasse à deux critères sur trois. Le prochain essai répète chaque question OneLake pour mesurer la stabilité. [Évaluation](evaluations/RAG-01-permissions-onelake.md#structure-réservée-aux-questions-daccès)
