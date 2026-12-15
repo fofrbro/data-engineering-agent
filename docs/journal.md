@@ -324,3 +324,7 @@ Le rejeu local contrôle désormais chaque réponse structurée : longueur, sour
 ## 2026-12-15 — RAG-01, contrôle étendu et limite de longueur
 
 Le contrôle après génération vérifie aussi `DefaultReader`, la limite du code de sortie et le fichier témoin. Quatre réponses sur six satisfont les trois critères, mais cinq dépassent 250 mots. Une réponse attribue le scénario au titulaire du site. Les dix questions hors corpus restent des abstentions. La limite de longueur est à arbitrer avec le mainteneur. [Évaluation](evaluations/RAG-01-permissions-onelake.md#contrôle-étendu-à-defaultreader-au-code-de-sortie-et-au-témoin)
+
+## 2026-12-15 — RAG-01, limite locale de 300 mots
+
+La limite locale passe à 300 mots et le contrôle refuse l’attribution d’une question DP-700 au titulaire du site. La variante est validée aux trois essais, sous 300 mots. La principale ne l’est qu’une fois : une correction invente un code de sortie pour la lecture refusée. L’abstention passe à neuf sur dix, N18 recommandant d’abord la mise en miroir. [Évaluation](evaluations/RAG-01-permissions-onelake.md#limite-de-300-mots)
