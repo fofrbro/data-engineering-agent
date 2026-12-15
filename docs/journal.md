@@ -304,3 +304,7 @@ Le rejeu avec les mêmes extraits améliore la description des contrôles avec l
 ## 2026-12-15 — RAG-01, réponse structurée en trois parties
 
 Avec les mêmes questions, passages et consigne de contrôle, la structure Permissions, Lectures et Sources améliore les deux réponses. La principale satisfait un critère sur trois et la variante deux. Il manque encore la limite du code de sortie `0` dans la principale et les résultats attendus des deux lectures dans la variante. Les dix questions hors corpus n’ont pas été rejouées. [Évaluation du rejeu](evaluations/RAG-01-permissions-onelake.md#rejeu-avec-une-réponse-structurée-en-trois-parties)
+
+## 2026-12-15 — RAG-01, questions OneLake validées en local
+
+Avec des précisions sur les contrôles de lecture et une limite locale portée à 250 mots, les deux questions OneLake satisfont les trois critères de la grille, chacune sur un seul essai. La variante atteint 320 mots. Les dix questions hors corpus ont été rejouées avec la même consigne : dix abstentions sur dix, sans affirmation non étayée. Deux réponses hors corpus reprennent toutefois la structure en trois parties. [Évaluation du rejeu](evaluations/RAG-01-permissions-onelake.md#rejeu-avec-des-précisions-sur-les-lectures-et-une-limite-de-250-mots) · [Abstention](evaluations/RAG-01-permissions-onelake.md#abstention-avec-la-nouvelle-consigne)
