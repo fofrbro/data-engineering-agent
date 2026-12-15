@@ -95,6 +95,8 @@ Avec la consigne précisée pour le cas sans lecture, cinq réponses sur six sat
 
 Avec la consigne sur les extraits traitant d’une autre fonctionnalité, les 30 réponses hors corpus s’abstiennent, dont N18 ; 23 réponses couvertes sur 24 sont directes et RAG-01 obtient quatre réponses sur six. Suite proposée : retirer du contrôle la règle d’abstention en tête, qui a dégradé M09, et exiger la source de la méthode de lecture dans tous les cas. À examiner séparément : la recherche ne retrouve pas le passage attendu pour P02 et P08. [Autre fonctionnalité](evaluations/RAG-01-permissions-onelake.md#extraits-sur-une-autre-fonctionnalité)
 
+Avec le contrôle ajusté, le lot d’abstention est sans faute sur trois passages, mais RAG-01 obtient trois réponses sur six. Suite proposée : refuser les caractères d’un autre alphabet, retirer du message de correction la précision recopiée dans les réponses et permettre une seconde réécriture s’il reste un défaut de contenu. La recherche pour P02 et P08 reste à examiner séparément. [Contrôle ajusté](evaluations/RAG-01-permissions-onelake.md#contrôle-ajusté--abstention-et-source-de-la-méthode)
+
 ### DE-07 — Calcul KQL et acheminement Eventstream validés dans Fabric
 
 Le rejeu Python confirme 5 000 centimes pour la première fenêtre et 4 999 pour la seconde. Le mainteneur a obtenu le verdict KQL `VALIDÉ` dans Fabric aux quatre instants de référence, avec huit lignes observées, huit attendues, zéro différence et trois lignes répondant au seuil pour la même fenêtre. [Procédure Fabric](specifications/DE-07-observabilite-rti.md#vérifier-le-résultat-dans-fabric)
