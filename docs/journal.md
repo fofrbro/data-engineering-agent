@@ -336,3 +336,7 @@ Le contrôle refuse un code de sortie attribué au fichier témoin et exige qu�
 ## 2026-12-15 — RAG-01, seuil de réécriture à 350 mots
 
 Le contrôle ne demande plus de réécriture pour la longueur qu’au-delà de 350 mots ; les six questions coûtent neuf appels au lieu de douze. La principale satisfait les trois critères aux trois essais, mais deux variantes acceptées sans réécriture échouent à la relecture : quatre réponses sur six au total. [Évaluation](evaluations/RAG-01-permissions-onelake.md#seuil-de-réécriture-à-350-mots)
+
+## 2026-12-15 — RAG-01, dossier, statut HTTP et effet de DefaultReader
+
+Trois règles s’ajoutent au contrôle. Hors réseau, elles refusent les deux variantes fautives précédentes ; pendant le rejeu, aucune ne s’est déclenchée. La principale satisfait les trois critères aux trois essais, la variante une fois sur trois, avec de nouveaux défauts. La suite passe par la consigne plutôt que par d’autres règles. [Évaluation](evaluations/RAG-01-permissions-onelake.md#dossier-statut-http-et-effet-de-defaultreader)

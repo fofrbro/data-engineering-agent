@@ -978,3 +978,42 @@ quatre réponses sur six les satisfont à la relecture. La suite proposée
 consiste à refuser par code un dossier proposé comme cible du contrôle
 négatif, une citation rattachée au statut HTTP et une mention de
 `DefaultReader` sans effet sur le périmètre, puis à rejouer.
+
+### Dossier, statut HTTP et effet de DefaultReader
+
+Trois règles s’ajoutent au contrôle : le contrôle négatif ne doit pas
+proposer d’ouvrir ou de lire un dossier ; une phrase de la partie Lectures
+sur le statut HTTP ne doit citer aucun extrait ; une réponse qui cite
+`DefaultReader` doit dire qu’il peut élargir le périmètre lisible.
+
+Hors réseau, sur 48 réponses enregistrées, ces règles en refusent sept,
+dont les deux variantes fautives du rejeu précédent. Un refus est
+discutable : l’extrait [2] y étaye le résultat attendu, mais il est placé
+après la mention du statut HTTP.
+
+| Essai | Principale : mots | Principale : critères | Variante : mots | Variante : critères |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 313 | 3 sur 3 | 271 | 2 sur 3 |
+| 2 | 333 | 3 sur 3 | 309 | 2 sur 3 |
+| 3 | 320 | 3 sur 3 | 308 | 3 sur 3 |
+
+Les six questions coûtent huit appels et aucune réponse finale ne dépasse
+350 mots. Les trois défauts visés ne sont pas réapparus, mais aucune des
+trois règles ne s’est déclenchée : ce rejeu ne prouve pas leur effet. Le
+lot d’abstention n’a pas été rejoué, car elles ne s’appliquent qu’aux
+réponses structurées.
+
+Deux variantes acceptées par le code ont un autre défaut à la relecture :
+
+- essai 1 : les deux résultats attendus sont donnés, mais seule la lecture
+  du fichier témoin est proposée comme test à lancer ;
+- essai 2 : la réussite attendue est attribuée à l’accès « à l’élément
+  et/ou au dossier », alors que l’extrait [1] dit que `Read` sur l’élément
+  ne donne pas accès aux données OneLake.
+
+**Verdict.** La principale satisfait les trois critères aux neuf derniers
+essais. La variante reste instable, avec des défauts différents à chaque
+rejeu : ajouter une règle par défaut constaté ne converge pas. La suite
+proposée consiste à préciser la consigne pour le cas sans lecture
+effectuée : proposer les deux lectures et fonder le résultat attendu sur le
+rôle OneLake du dossier, pas sur `Read` au niveau de l’élément.
