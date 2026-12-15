@@ -85,6 +85,8 @@ Avec trois règles de plus (`DefaultReader`, code de sortie, fichier témoin), q
 
 Le mainteneur a retenu une limite locale de 300 mots. La variante est alors validée aux trois essais ; la principale une fois sur trois, avec un code de sortie inventé après correction. L’abstention passe à neuf sur dix (N18). Suite proposée : refuser par code un code de sortie attribué au fichier témoin, exiger qu’une réponse hors corpus commence par l’abstention, puis rejouer la principale et le lot d’abstention. [Limite de 300 mots](evaluations/RAG-01-permissions-onelake.md#limite-de-300-mots)
 
+Avec les règles sur le code de sortie du témoin et sur l’abstention en tête, les six réponses finales satisfont les trois critères et l’abstention revient à dix sur dix. Cinq réponses sur six dépassent encore 300 mots, et chaque question d’accès coûte deux appels. Décision attendue du mainteneur : ajouter une passe de raccourcissement ou accepter ces longueurs. [Code de sortie du témoin](evaluations/RAG-01-permissions-onelake.md#code-de-sortie-du-témoin-et-abstention-en-tête)
+
 ### DE-07 — Calcul KQL et acheminement Eventstream validés dans Fabric
 
 Le rejeu Python confirme 5 000 centimes pour la première fenêtre et 4 999 pour la seconde. Le mainteneur a obtenu le verdict KQL `VALIDÉ` dans Fabric aux quatre instants de référence, avec huit lignes observées, huit attendues, zéro différence et trois lignes répondant au seuil pour la même fenêtre. [Procédure Fabric](specifications/DE-07-observabilite-rti.md#vérifier-le-résultat-dans-fabric)
