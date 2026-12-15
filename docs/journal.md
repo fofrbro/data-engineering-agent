@@ -328,3 +328,7 @@ Le contrôle après génération vérifie aussi `DefaultReader`, la limite du co
 ## 2026-12-15 — RAG-01, limite locale de 300 mots
 
 La limite locale passe à 300 mots et le contrôle refuse l’attribution d’une question DP-700 au titulaire du site. La variante est validée aux trois essais, sous 300 mots. La principale ne l’est qu’une fois : une correction invente un code de sortie pour la lecture refusée. L’abstention passe à neuf sur dix, N18 recommandant d’abord la mise en miroir. [Évaluation](evaluations/RAG-01-permissions-onelake.md#limite-de-300-mots)
+
+## 2026-12-15 — RAG-01, code de sortie du témoin et abstention en tête
+
+Le contrôle refuse un code de sortie attribué au fichier témoin et exige qu’une réponse qui s’abstient commence par l’abstention. Les six réponses finales satisfont les trois critères et l’abstention revient à dix sur dix, mais cinq réponses sur six dépassent 300 mots. [Évaluation](evaluations/RAG-01-permissions-onelake.md#code-de-sortie-du-témoin-et-abstention-en-tête)

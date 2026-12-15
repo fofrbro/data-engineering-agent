@@ -897,3 +897,45 @@ introduire une erreur de fait. L’abstention passe à neuf sur dix. La
 suite proposée consiste à refuser par code un code de sortie attribué à la
 lecture du fichier témoin, à exiger qu’une réponse hors corpus commence
 par l’abstention, puis à rejouer la principale et le lot d’abstention.
+
+### Code de sortie du témoin et abstention en tête
+
+Deux règles s’ajoutent au contrôle après génération. Dans la partie
+Lectures, une phrase qui porte sur le fichier témoin sans parler du fichier
+autorisé ne doit pas lui attribuer de code de sortie : le scénario n’en
+donne que pour la lecture réussie. Une réponse sans structure qui
+s’abstient doit commencer par l’abstention. Pour ces réponses, le Worker
+local demande désormais aussi une réécriture.
+
+Hors réseau, la première règle ne refuse que la réponse fautive de l’essai
+précédent. Appliquée ligne par ligne, elle refusait aussi trois réponses
+justes qui citaient les deux lectures dans la même phrase ; elle travaille
+donc phrase par phrase. La seconde règle ne refuse que les deux réponses
+N18 où l’abstention vient après une recommandation. Sa première forme
+ignorait le singulier « l’extrait ne donne pas » ; une N18 du lot suivant
+est passée ainsi, et le motif accepte maintenant le singulier.
+
+| Essai | Principale : mots | Principale : critères | Variante : mots | Variante : critères |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 343 | 3 sur 3 | 330 | 3 sur 3 |
+| 2 | 289 | 3 sur 3 | 307 | 3 sur 3 |
+| 3 | 336 | 3 sur 3 | 325 | 3 sur 3 |
+
+Les six premières réponses avaient au moins un défaut de contenu ; les six
+réponses corrigées n’en ont plus et satisfont les trois critères à la
+relecture. Aucune n’attribue de code de sortie au fichier témoin. En
+revanche, cinq sur six dépassent 300 mots. Chaque question d’accès coûte
+donc deux appels.
+
+Avec le motif élargi, le lot d’abstention donne dix abstentions sur dix.
+La réponse N18 a été réécrite : elle commence par l’abstention, puis
+présente la mise en miroir comme une piste voisine, sans mot dans un autre
+alphabet.
+
+**Verdict.** Le contenu est stable pour la première fois : six réponses
+sur six satisfont les trois critères, et l’abstention revient à dix sur
+dix. La longueur reste le seul défaut ; la correction ne raccourcit pas la
+réponse, même quand le dépassement figure dans la liste des points à
+corriger. La décision suivante revient au mainteneur : ajouter une passe
+de raccourcissement, au prix d’un troisième appel, ou accepter ces
+longueurs pour les questions d’accès.
