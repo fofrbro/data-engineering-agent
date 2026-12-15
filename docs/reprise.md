@@ -83,6 +83,8 @@ Un contrôle par code après génération, avec une correction unique, porte les
 
 Avec trois règles de plus (`DefaultReader`, code de sortie, fichier témoin), quatre réponses sur six satisfont les trois critères, mais cinq dépassent 250 mots et une attribue le scénario au titulaire du site. Les dix abstentions sont conservées. Décision attendue du mainteneur : relever la limite pour ces questions ou raccourcir la consigne. Suite proposée ensuite : retenir la réponse selon ses défauts de contenu avant sa longueur, et refuser l’attribution d’une question DP-700 au titulaire du site. [Contrôle étendu](evaluations/RAG-01-permissions-onelake.md#contrôle-étendu-à-defaultreader-au-code-de-sortie-et-au-témoin)
 
+Le mainteneur a retenu une limite locale de 300 mots. La variante est alors validée aux trois essais ; la principale une fois sur trois, avec un code de sortie inventé après correction. L’abstention passe à neuf sur dix (N18). Suite proposée : refuser par code un code de sortie attribué au fichier témoin, exiger qu’une réponse hors corpus commence par l’abstention, puis rejouer la principale et le lot d’abstention. [Limite de 300 mots](evaluations/RAG-01-permissions-onelake.md#limite-de-300-mots)
+
 ### DE-07 — Calcul KQL et acheminement Eventstream validés dans Fabric
 
 Le rejeu Python confirme 5 000 centimes pour la première fenêtre et 4 999 pour la seconde. Le mainteneur a obtenu le verdict KQL `VALIDÉ` dans Fabric aux quatre instants de référence, avec huit lignes observées, huit attendues, zéro différence et trois lignes répondant au seuil pour la même fenêtre. [Procédure Fabric](specifications/DE-07-observabilite-rti.md#vérifier-le-résultat-dans-fabric)
